@@ -131,6 +131,11 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
     from concurrent.futures import ThreadPoolExecutor
     now = time.time()
     items: list[dict] = []
+    # sursele citite prin Google News: o dată la 30 de minute (altfel Google răspunde cu 429 – prea multe cereri);
+    # știrile lor rămân oricum în fereastra de MAX_AGE_HOURS
+    minute = ro_dt().minute
+    if not DRY_RUN and minute % 30 >= 5:
+        feeds = [f for f in feeds if "news.google.com" not in f["url"]]
     with ThreadPoolExecutor(max_workers=12) as pool:  # sursele se descarcă în paralel
         results = list(pool.map(_download, feeds))
     ok, empty, failed = [], [], []
