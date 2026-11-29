@@ -37,17 +37,20 @@
   {
     "name": "HotNews Economie",
     "category": "ro",
-    "url": "https://hotnews.ro/c/economie/feed"
+    "url": "https://hotnews.ro/c/economie/feed",
+    "publisher": "HotNews"
   },
   {
     "name": "Digi24 Economie",
     "category": "ro",
-    "url": "https://www.digi24.ro/rss/stiri/economie"
+    "url": "https://www.digi24.ro/rss/stiri/economie",
+    "publisher": "Digi24"
   },
   {
     "name": "Mediafax Economic",
     "category": "ro",
-    "url": "https://www.mediafax.ro/rss/economic"
+    "url": "https://www.mediafax.ro/rss/economic",
+    "publisher": "Mediafax"
   },
   {
     "name": "Financial Intelligence",
@@ -57,7 +60,8 @@
   {
     "name": "CNBC Markets",
     "category": "int",
-    "url": "https://www.cnbc.com/id/15839069/device/rss/rss.html"
+    "url": "https://www.cnbc.com/id/15839069/device/rss/rss.html",
+    "publisher": "CNBC"
   },
   {
     "name": "MarketWatch",
@@ -67,17 +71,20 @@
   {
     "name": "Investing.com Stocks",
     "category": "int",
-    "url": "https://www.investing.com/rss/news_25.rss"
+    "url": "https://www.investing.com/rss/news_25.rss",
+    "publisher": "Investing.com"
   },
   {
     "name": "WSJ Markets",
     "category": "int",
-    "url": "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",
+    "publisher": "The Wall Street Journal"
   },
   {
     "name": "CNBC Economy",
     "category": "int",
-    "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html"
+    "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+    "publisher": "CNBC"
   },
   {
     "name": "OilPrice",
@@ -87,7 +94,8 @@
   {
     "name": "Investing.com Forex",
     "category": "fx",
-    "url": "https://www.investing.com/rss/news_1.rss"
+    "url": "https://www.investing.com/rss/news_1.rss",
+    "publisher": "Investing.com"
   },
   {
     "name": "ForexLive",
@@ -97,12 +105,14 @@
   {
     "name": "BCE (ECB)",
     "category": "macro",
-    "url": "https://www.ecb.europa.eu/rss/press.html"
+    "url": "https://www.ecb.europa.eu/rss/press.html",
+    "publisher": "Banca Centrală Europeană"
   },
   {
     "name": "Federal Reserve",
     "category": "macro",
-    "url": "https://www.federalreserve.gov/feeds/press_all.xml"
+    "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+    "publisher": "Federal Reserve"
   },
   {
     "name": "Wall-Street.ro",
@@ -167,7 +177,8 @@
     "url": "https://news.google.com/rss/search?q=site:bvb.ro+when:2d&hl=ro&gl=RO&ceid=RO:ro",
     "domain": "bvb.ro",
     "strip_suffix": true,
-    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)",
+    "publisher": "Bursa de Valori București"
   },
   {
     "name": "ASF",
@@ -175,7 +186,8 @@
     "url": "https://news.google.com/rss/search?q=site:asfromania.ro+when:2d&hl=ro&gl=RO&ceid=RO:ro",
     "domain": "asfromania.ro",
     "strip_suffix": true,
-    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)",
+    "publisher": "Autoritatea de Supraveghere Financiară"
   },
   {
     "name": "BNR comunicate",
@@ -184,12 +196,14 @@
     "ro": true,
     "domain": "bnr.ro",
     "strip_suffix": true,
-    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)",
+    "publisher": "Banca Națională a României"
   },
   {
     "name": "CNBC Finance",
     "category": "int",
-    "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html"
+    "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
+    "publisher": "CNBC"
   },
   {
     "name": "Yahoo Finance",
@@ -202,21 +216,25 @@
   {
     "name": "Bloomberg Markets",
     "category": "int",
-    "url": "https://feeds.bloomberg.com/markets/news.rss"
+    "url": "https://feeds.bloomberg.com/markets/news.rss",
+    "publisher": "Bloomberg"
   },
   {
     "name": "NYT Business",
     "category": "int",
-    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+    "publisher": "The New York Times"
   },
   {
     "name": "MarketWatch Realtime",
     "category": "int",
-    "url": "https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines"
+    "url": "https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines",
+    "publisher": "MarketWatch"
   },
   {
     "name": "SEC",
     "category": "macro",
-    "url": "https://www.sec.gov/news/pressreleases.rss"
+    "url": "https://www.sec.gov/news/pressreleases.rss",
+    "publisher": "U.S. Securities and Exchange Commission"
   }
 ]

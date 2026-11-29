@@ -136,6 +136,9 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
             title = clean(e.get("title", ""), 300)
             if feed.get("strip_suffix"):
                 title = re.sub(r"\s+[-–]\s+[^-–]{2,40}$", "", title).strip()  # titluri Google News: „… - Sursa”
+            title = re.sub(r"^[\s\-–—|:·•]+", "", title).strip()
+            if not title or not link or len(re.findall(r"[A-Za-zĂÂÎȘȚăâîșțşţ]{2,}", title)) < 4:
+                continue  # titlu gol sau generic (ex. „- BNR”, „Comunicate de presă”)
             if not title or not link:
                 continue
             ts_struct = e.get("published_parsed") or e.get("updated_parsed")
@@ -153,6 +156,7 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
                 "summary": clean(e.get("summary", "")),
                 "link": link,
                 "domain": feed.get("domain", ""),
+                "publisher": feed.get("publisher", ""),
                 "ts": ts,
             })
             count += 1
@@ -198,6 +202,11 @@ def pick_candidates(items: list[dict]) -> list[dict]:
         for m in members:
             m.update(relevance.score_item(m))
         best = max(members, key=lambda m: (m["score"], len(m["summary"])))
+        direct = [m for m in members if not m.get("domain")]  # surse citite direct, nu prin Google News
+        if best.get("domain") and direct:
+            alt = max(direct, key=lambda m: (m["score"], len(m["summary"])))
+            # linkul și sursa principală vin de la articolul direct; scorul rămâne cel mai bun din grup
+            best = dict(alt, score=max(best["score"], alt["score"]), level=best["level"])
         best["members"] = members
         reps.append(best)
     return sorted(reps, key=lambda r: r["score"], reverse=True)
@@ -385,14 +394,14 @@ def fallback_text(it: dict) -> str:
 def source_line(p: dict) -> str:
     """Atribuirea sursei, obligatorie în fiecare postare: publicația, site-ul și linkul articolului."""
     primary = next((m for m in p.get("members", []) if m.get("link") == p["link"]), p)
-    name = primary.get("source") or p.get("source", "")
+    name = primary.get("publisher") or primary.get("source") or p.get("source", "")
     name = re.sub(r"\s+[–-]\s+.*$", "", name).strip()  # „Bursa.ro – Titlurile zilei” -> „Bursa.ro”
     site = primary.get("domain") or relevance.domain_of(p["link"])
     label = name if site.split(".")[0].lower() in name.lower().replace(" ", "").replace("-", "") else f"{name} ({site})"
     line = f"📰 Sursa: {label}\n🔗 {p['link']}"
     others = []
     for m in p.get("members", []):
-        n = re.sub(r"\s+[–-]\s+.*$", "", m.get("source", "")).strip()
+        n = re.sub(r"\s+[–-]\s+.*$", "", m.get("publisher") or m.get("source", "")).strip()
         if n and n != name and n not in others:
             others.append(n)
     if others:
@@ -400,8 +409,22 @@ def source_line(p: dict) -> str:
     return line
 
 
+def source_substance(p: dict) -> int:
+    """Câte caractere de conținut real (titlu + rezumat, fără repetiții) au sursele știrii."""
+    seen, total = set(), 0
+    for m in p.get("members", [p]):
+        for part in (m.get("title", ""), m.get("summary", "")):
+            k = part.strip().lower()[:80]
+            if k and k not in seen:
+                seen.add(k)
+                total += len(part.strip())
+    return total
+
+
 def write_post(p: dict) -> tuple[str, str]:
     """Redactează postarea cu Gemini și o verifică. Întoarce (text, problemă); problemă goală = se poate publica."""
+    if source_substance(p) < 120:
+        return "", "sursa nu are conținut suficient (doar un titlu scurt)"
     text = ask_gemini(p)
     bad = violates_no_advice(text)
     if bad:
@@ -420,6 +443,8 @@ def write_post(p: dict) -> tuple[str, str]:
             return text, f"textul nu se potrivește cu sursa ({', '.join(wrong)})"
     if len(text) > 900:
         return text, "text prea lung"
+    if len(re.sub(r"#\w+", "", text).strip()) < 120:
+        return text, "textul generat nu are conținut informativ"
     return text, ""
 
 
@@ -572,7 +597,7 @@ def main() -> int:
             posted.append(f"cat:{p['category']}")
             posted.append(f"post:{time.time():.0f}")
             extras.append_log({"ts": time.time(), "kind": "news", "title": p["title"],
-                               "source": re.sub(r"\s+[–-]\s+.*$", "", p.get("source", "")).strip(),
+                               "source": re.sub(r"\s+[–-]\s+.*$", "", p.get("publisher") or p.get("source", "")).strip(),
                                "headline": text.splitlines()[0].strip(), "score": p["score"],
                                "category": p["category"], "region": p["region"], "link": p["link"],
                                "post_id": post_id})
