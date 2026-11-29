@@ -20,8 +20,8 @@ Variabile de mediu:
   POSTS_PER_RUN     implicit 1
   MAX_AGE_HOURS     implicit 8
   MIN_SCORE         pragul minim de relevanță pentru publicare (implicit 60)
-  MAX_PER_DAY       maximum de postări pe zi (implicit 8)
-  MIN_GAP_MIN       pauza minimă între două postări, în minute (implicit 30)
+  MAX_PER_DAY       maximum de postări pe zi (implicit 0 = fără limită; orice știre ≥ prag se publică)
+  MIN_GAP_MIN       pauza minimă între două postări, în minute (implicit 10)
   URGENT_SCORE      scorul de la care o știre poate sări peste pauză (implicit 85)
   DRY_RUN           "1" = afișează postarea, nu publică nimic
 """
@@ -58,8 +58,8 @@ GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v24.0")
 POSTS_PER_RUN = int(os.getenv("POSTS_PER_RUN", "1"))
 MAX_AGE_HOURS = float(os.getenv("MAX_AGE_HOURS", "8"))
 MIN_SCORE = int(os.getenv("MIN_SCORE", "60"))  # prag de publicare (RIDICAT)
-MAX_PER_DAY = int(os.getenv("MAX_PER_DAY", "8"))  # maximum de postări pe zi
-MIN_GAP_MIN = int(os.getenv("MIN_GAP_MIN", "30"))  # pauză minimă între postări (minute)
+MAX_PER_DAY = int(os.getenv("MAX_PER_DAY", "0"))  # 0 = fără limită zilnică
+MIN_GAP_MIN = int(os.getenv("MIN_GAP_MIN", "10"))  # pauză minimă între postări (minute)
 URGENT_SCORE = int(os.getenv("URGENT_SCORE", "85"))
 ACTIVE_FROM, ACTIVE_TO = 7, 22  # publicăm doar între 07:00 și 22:00, ora României
 RO_TZ = ZoneInfo("Europe/Bucharest")  # ora oficială a României, cu trecerea la ora de vară
@@ -217,6 +217,8 @@ def posting_budget(posted: list[str]) -> tuple[int, float]:
     today = ro_today()
     today_count = sum(1 for t in stamps if ro_dt(t).strftime("%Y-%m-%d") == today)
     since_last = (time.time() - max(stamps)) / 60 if stamps else 1e9
+    if MAX_PER_DAY <= 0:
+        return 10**6, since_last  # fără limită zilnică
     return MAX_PER_DAY - today_count, since_last
 
 
@@ -380,6 +382,24 @@ def fallback_text(it: dict) -> str:
     return f"📰 {it['title']}\n\nSursa: {it['source']}"
 
 
+def source_line(p: dict) -> str:
+    """Atribuirea sursei, obligatorie în fiecare postare: publicația, site-ul și linkul articolului."""
+    primary = next((m for m in p.get("members", []) if m.get("link") == p["link"]), p)
+    name = primary.get("source") or p.get("source", "")
+    name = re.sub(r"\s+[–-]\s+.*$", "", name).strip()  # „Bursa.ro – Titlurile zilei” -> „Bursa.ro”
+    site = primary.get("domain") or relevance.domain_of(p["link"])
+    label = name if site.split(".")[0].lower() in name.lower().replace(" ", "").replace("-", "") else f"{name} ({site})"
+    line = f"📰 Sursa: {label}\n🔗 {p['link']}"
+    others = []
+    for m in p.get("members", []):
+        n = re.sub(r"\s+[–-]\s+.*$", "", m.get("source", "")).strip()
+        if n and n != name and n not in others:
+            others.append(n)
+    if others:
+        line += "\nSubiect relatat și de: " + ", ".join(others[:4])
+    return line
+
+
 def write_post(p: dict) -> tuple[str, str]:
     """Redactează postarea cu Gemini și o verifică. Întoarce (text, problemă); problemă goală = se poate publica."""
     text = ask_gemini(p)
@@ -538,9 +558,9 @@ def main() -> int:
         else:
             log("Lipsește GEMINI_API_KEY – nu public.")
             return 1
-        message = f"{text}\n\n{DISCLAIMER}"
+        message = f"{text}\n\n{source_line(p)}\n\n{DISCLAIMER}"
         if DRY_RUN:
-            log(f"----- DRY RUN (scor {p['score']}, {p['level']}) -----\n{message}\n🔗 {p['link']}\n-------------------")
+            log(f"----- DRY RUN (scor {p['score']}, {p['level']}) -----\n{message}\n-------------------")
             published += 1
             continue
         try:
@@ -552,6 +572,7 @@ def main() -> int:
             posted.append(f"cat:{p['category']}")
             posted.append(f"post:{time.time():.0f}")
             extras.append_log({"ts": time.time(), "kind": "news", "title": p["title"],
+                               "source": re.sub(r"\s+[–-]\s+.*$", "", p.get("source", "")).strip(),
                                "headline": text.splitlines()[0].strip(), "score": p["score"],
                                "category": p["category"], "region": p["region"], "link": p["link"],
                                "post_id": post_id})

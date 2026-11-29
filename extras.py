@@ -263,7 +263,7 @@ def weekly_post(ask_gemini_text, page_token: str = "", graph_version: str = "v24
     if intro:
         lines += [intro, ""]
     lines.append("Cele mai importante subiecte:")
-    lines += [f"• {h}" for h in heads]
+    lines += [f"• {h} (sursa: {e['source']})" if e.get("source") else f"• {h}" for e, h in zip(top, heads)]
     try:
         _, now, _ = bnr_rates()
         lines += ["", f"💶 EUR/RON (BNR): {_fmt_ro(now['EUR'])} lei"]
