@@ -109,7 +109,7 @@
     "category": "ro",
     "url": "https://news.google.com/rss/search?q=site:wall-street.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
     "domain": "wall-street.ro",
-    "strip_suffix": " - Wall-Street.ro",
+    "strip_suffix": true,
     "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
@@ -117,7 +117,7 @@
     "category": "ro",
     "url": "https://news.google.com/rss/search?q=site:forbes.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
     "domain": "forbes.ro",
-    "strip_suffix": " - Forbes România",
+    "strip_suffix": true,
     "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
@@ -140,7 +140,7 @@
     "category": "ro",
     "url": "https://news.google.com/rss/search?q=site:bankingnews.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
     "domain": "bankingnews.ro",
-    "strip_suffix": " - BankingNews.ro",
+    "strip_suffix": true,
     "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
@@ -151,10 +151,10 @@
   {
     "name": "Energy-Center",
     "category": "ro",
-    "url": "https://news.google.com/rss/search?q=site:energy-center.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
+    "url": "https://news.google.com/rss/search?q=site:energy-center.ro+when:2d&hl=ro&gl=RO&ceid=RO:ro",
     "domain": "energy-center.ro",
-    "strip_suffix": " - Energy-Center",
-    "note": "prin Google News (site-ul blochează serverele GitHub)"
+    "strip_suffix": true,
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
   },
   {
     "name": "StartupCafe",
@@ -164,18 +164,27 @@
   {
     "name": "BVB",
     "category": "ro",
-    "url": "https://www.bvb.ro/rss/"
+    "url": "https://news.google.com/rss/search?q=site:bvb.ro+when:2d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "bvb.ro",
+    "strip_suffix": true,
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
   },
   {
     "name": "ASF",
     "category": "ro",
-    "url": "https://asfromania.ro/ro/rss/rss.xml"
+    "url": "https://news.google.com/rss/search?q=site:asfromania.ro+when:2d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "asfromania.ro",
+    "strip_suffix": true,
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
   },
   {
     "name": "BNR comunicate",
     "category": "macro",
-    "url": "https://www.bnr.ro/2627-comunicate-de-presa",
-    "ro": true
+    "url": "https://news.google.com/rss/search?q=site:bnr.ro+when:2d&hl=ro&gl=RO&ceid=RO:ro",
+    "ro": true,
+    "domain": "bnr.ro",
+    "strip_suffix": true,
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
   },
   {
     "name": "CNBC Finance",
@@ -185,7 +194,10 @@
   {
     "name": "Yahoo Finance",
     "category": "int",
-    "url": "https://finance.yahoo.com/news/rssindex"
+    "url": "https://news.google.com/rss/search?q=site:finance.yahoo.com+when:1d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "finance.yahoo.com",
+    "strip_suffix": true,
+    "note": "prin Google News (fluxul direct nu răspunde serverelor GitHub)"
   },
   {
     "name": "Bloomberg Markets",
