@@ -44,6 +44,7 @@ import requests
 
 import alerts
 import extras
+import rapoarte
 import revista
 import relevance
 
@@ -89,7 +90,9 @@ def load_state() -> list[str]:
 
 
 def save_state(keys: list[str]) -> None:
-    STATE_FILE.write_text(json.dumps(keys[-STATE_KEEP:], ensure_ascii=False, indent=0), encoding="utf-8")
+    keep = [k for k in keys if k.startswith("fh:")]  # istoricul urmăritorilor nu se taie
+    rest = [k for k in keys if not k.startswith("fh:")]
+    STATE_FILE.write_text(json.dumps(keep + rest[-STATE_KEEP:], ensure_ascii=False, indent=0), encoding="utf-8")
 
 
 def _h(text: str) -> str:
@@ -574,6 +577,61 @@ def run_revista(reps: list[dict], posted: list[str], slot: str) -> None:
                                   "link": r["link"]} for r in items]})
 
 
+def _due(posted: list[str], key: str, cond: bool, force: list[str], name: str) -> bool:
+    return (name in force) or (cond and key not in posted)
+
+
+def run_reports(posted: list[str], force: list[str]) -> None:
+    now = ro_dt()
+    today = now.strftime("%Y-%m-%d")
+    hm = now.hour * 60 + now.minute
+    # calendarul săptămânii: luni, 08:00–11:00
+    key = f"x:calendar:{today}"
+    if _due(posted, key, now.weekday() == 0 and 8 * 60 <= hm < 11 * 60, force, "calendar"):
+        try:
+            text = rapoarte.calendar_post(now)
+            message = f"{text}\n\n{DISCLAIMER}"
+            if DRY_RUN:
+                log(f"----- DRY RUN calendar -----\n{message}\n-------------------")
+            else:
+                pid = publish(message, None)
+                posted.append(key)
+                extras.append_log({"ts": time.time(), "kind": "calendar", "title": text.splitlines()[0],
+                                   "source": "calendare oficiale", "post_id": pid})
+                log(f"[calendar] publicat: {pid}")
+        except Exception as exc:
+            log(f"[calendar] nu am publicat: {exc}")
+    # completarea calendarului (BNR / INS) – o alertă, verificată o dată pe zi
+    gaps = rapoarte.calendar_gaps(now)
+    if gaps:
+        alerts.raise_alert(alerts.CALENDAR_GAP, "Calendarul economic (calendar.json) se termină curând pentru:\n\n- "
+                           + "\n- ".join(gaps) + "\n\nCere-i lui Claude să adauge datele noi după ce instituțiile "
+                           "își publică calendarele.", log, DRY_RUN)
+    else:
+        alerts.resolve_alert(alerts.CALENDAR_GAP, log=log, dry_run=DRY_RUN)
+    # rezumatul zilei: 21:30–22:00
+    key = f"x:zilnic:{today}"
+    if _due(posted, key, 21 * 60 + 30 <= hm < 22 * 60, force, "zilnic"):
+        entries = extras.load_log()
+        body = rapoarte.daily_summary([e for e in entries if e.get("post_id")],
+                                      [e for e in entries if e.get("kind") == "rejected"],
+                                      FEED_STATS, PAGE_TOKEN, GRAPH_VERSION)
+        alerts.post_report(f"📊 Rezumatul zilei – {now:%d.%m.%Y}", body, log, DRY_RUN)
+        if not DRY_RUN:
+            posted.append(key)
+    # raportul lunar: pe 1 ale lunii, 09:00–12:00
+    key = f"x:lunar:{now:%Y-%m}"
+    if _due(posted, key, now.day == 1 and 9 * 60 <= hm < 12 * 60, force, "lunar"):
+        hist = {k[3:10]: int(k[11:]) for k in posted if k.startswith("fh:")}
+        body, hist = rapoarte.monthly_report(extras.load_log(), PAGE_TOKEN, GRAPH_VERSION, hist)
+        alerts.post_report(f"📈 Raportul lunar al Paginii – {now:%m.%Y}", body, log, DRY_RUN)
+        if not DRY_RUN:
+            posted[:] = [k for k in posted if not k.startswith("fh:")] + [f"fh:{m}:{v}" for m, v in hist.items()]
+            posted.append(key)
+    if not DRY_RUN:
+        save_state(posted)
+
+
 # ---------- main ----------
 
 def main() -> int:
@@ -598,7 +656,7 @@ def _main() -> int:
 
     posted = load_state()
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
-    extras_force = [t for t in force if t != "revista"]
+    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar")]
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
                DRY_RUN, force=extras_force if force else None)
     if not DRY_RUN:
@@ -618,6 +676,9 @@ def _main() -> int:
         run_revista(reps, posted, slot)
         if not DRY_RUN:
             save_state(posted)
+
+    # --- calendarul săptămânii, rezumatul zilei, raportul lunar ---
+    run_reports(posted, force)
 
     for r in reps[:8]:
         extra = f" +{len(r['members']) - 1} surse" if len(r["members"]) > 1 else ""
@@ -680,6 +741,9 @@ def _main() -> int:
                 alerts.resolve_alert(alerts.GEMINI_DOWN, log=log, dry_run=DRY_RUN)
             if problem:
                 log(f"RESPINS [{p['score']}] {p['title'][:80]} – {problem}. Nu îl mai încerc; trec la următorul.")
+                if not DRY_RUN:
+                    extras.append_log({"ts": time.time(), "kind": "rejected", "title": p["title"],
+                                       "score": p["score"], "reason": problem})
                 if not DRY_RUN:
                     for m in p["members"]:
                         posted.extend([m["key"], m["tkey"]])

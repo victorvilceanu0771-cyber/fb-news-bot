@@ -69,6 +69,12 @@ def append_log(entry: dict) -> None:
     cutoff = time.time() - 60 * 86400
     log = [e for e in log if e.get("ts", 0) >= cutoff]
     LOG_FILE.write_text(json.dumps(log, ensure_ascii=False, indent=0), encoding="utf-8")
+    if entry.get("post_id"):
+        try:
+            import rapoarte
+            rapoarte.csv_append(entry)
+        except Exception:
+            pass
 
 
 # ------------------------------------------------------------------ curs BNR

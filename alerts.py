@@ -88,3 +88,25 @@ SOURCES_DOWN = "⚠️ Bot Facebook: multe surse RSS nu răspund"
 NO_POSTS = "⚠️ Bot Facebook: nicio postare de mai multe ore"
 PUBLISH_FAIL = "⚠️ Bot Facebook: publicarea pe Pagină eșuează"
 RUN_FAIL = "⚠️ Bot Facebook: rularea a eșuat"
+CALENDAR_GAP = "📅 Bot Facebook: calendarul economic trebuie completat"
+
+
+def post_report(title: str, body: str, log=print, dry_run: bool = False) -> None:
+    """Trimite un raport (issue deschis și închis imediat): ajunge pe e-mail, dar nu rămâne deschis."""
+    if dry_run:
+        log(f"----- DRY RUN raport „{title}” -----\n{body}\n-------------------")
+        return
+    cfg = _cfg()
+    if not cfg:
+        log(f"[raport] {title}: GitHub indisponibil")
+        return
+    repo, headers = cfg
+    try:
+        r = requests.post(f"{API}/repos/{repo}/issues", headers=headers, timeout=20,
+                          json={"title": title, "body": body, "labels": ["raport-bot"]})
+        r.raise_for_status()
+        num = r.json()["number"]
+        requests.patch(f"{API}/repos/{repo}/issues/{num}", headers=headers, json={"state": "closed"}, timeout=20)
+        log(f"[raport] trimis: {title}")
+    except Exception as exc:
+        log(f"[raport] nu am putut trimite „{title}”: {str(exc)[:150]}")

@@ -1,0 +1,381 @@
+{
+ "_despre": "Evenimente din calendarele oficiale. Ora e în fusul orar al instituției (tz); botul o convertește în ora României. Se completează când instituțiile publică noile calendare (BNR și INS pentru 2027).",
+ "evenimente": [
+  {
+   "date": "2026-12-04",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru noiembrie 2026",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2026/12_sched.htm"
+  },
+  {
+   "date": "2026-12-07",
+   "time": null,
+   "tz": "Europe/Bucharest",
+   "title": "INS: produsul intern brut în trimestrul III 2026 (date provizorii)",
+   "source": "Institutul Național de Statistică",
+   "url": "https://insse.ro/cms/files/statistici/comunicate/pib/a26/pib_tr3r2026.xlsx"
+  },
+  {
+   "date": "2026-12-09",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 8–9 decembrie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2026-12-10",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru noiembrie 2026",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2026/12_sched.htm"
+  },
+  {
+   "date": "2026-12-14",
+   "time": "09:00",
+   "tz": "Europe/Bucharest",
+   "title": "INS: indicele prețurilor de consum (inflația) pentru noiembrie 2026",
+   "source": "Institutul Național de Statistică",
+   "url": "https://insse.ro/cms/ro/comunicate-de-presa-view"
+  },
+  {
+   "date": "2026-12-17",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-01-08",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru decembrie 2026",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-01-13",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru decembrie 2026",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-01-19",
+   "time": null,
+   "tz": "Europe/Bucharest",
+   "title": "BNR: ședința Consiliului de administrație pe probleme de politică monetară",
+   "source": "Banca Națională a României",
+   "url": "https://agerpres.ro/economic/2026/11/12/bnr-anticipeaza-o-crestere-usoara-a-inflatiei-la-finalul-anului-si-revenirea-in-intervalul-tintei-in--1612795"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 26–27 ianuarie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-02-04",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-02-05",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru ianuarie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-02-11",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru ianuarie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-03-05",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru februarie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-03-10",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru februarie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-03-17",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 16–17 martie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-03-18",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-04-02",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru martie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-04-13",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru martie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-04-28",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 27–28 aprilie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-04-29",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-05-07",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru aprilie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-05-12",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru aprilie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-06-04",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru mai 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-06-09",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 8–9 iunie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-06-10",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru mai 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-06-10",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-07-02",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru iunie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-07-14",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru iunie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-07-22",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-07-28",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 27–28 iulie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-08-06",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru iulie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-08-11",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru iulie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-09-03",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru august 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-09-09",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-09-14",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru august 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-09-15",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 14–15 septembrie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-10-08",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru septembrie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-10-14",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru septembrie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-10-27",
+   "time": null,
+   "tz": "America/New_York",
+   "title": "Fed: ședința FOMC din 26–27 octombrie, dedicată strategiei, fără decizie de dobândă",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-10-28",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-11-05",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru octombrie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-11-10",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru octombrie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-11-17",
+   "time": "14:00",
+   "tz": "America/New_York",
+   "title": "Fed: decizia de politică monetară (ședința FOMC din 16–17 noiembrie)",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+   "date": "2027-12-03",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: raportul privind piața muncii (locuri de muncă, șomaj) pentru noiembrie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-12-10",
+   "time": "08:30",
+   "tz": "America/New_York",
+   "title": "SUA: inflația prețurilor de consum (CPI) pentru noiembrie 2027",
+   "source": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/schedule/2027/home.htm"
+  },
+  {
+   "date": "2027-12-16",
+   "time": "14:15",
+   "tz": "Europe/Berlin",
+   "title": "BCE: decizia de politică monetară, urmată de conferința de presă",
+   "source": "Banca Centrală Europeană",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  }
+ ]
+}

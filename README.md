@@ -60,3 +60,22 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 - **Recapitularea și raportul** exclud postările șterse de pe Pagină.
 - **Moderare:** ascunde spam (telefoane, WhatsApp/Telegram, „profit garantat” etc.); sumele de bani și linkurile către surse oficiale nu sunt considerate spam; verifică și răspunsurile la comentarii.
 - **Istoric sigur:** salvarea posted.json reîncearcă dacă repo-ul s-a modificat între timp.
+
+
+## Automatizări programate (actualizat 29.11.2026)
+
+| Ce | Când (ora României) | Unde |
+|---|---|---|
+| Știri cu scor ≥ 60 | permanent, 07:00–22:00, pauză minimă 10 min | Pagina Facebook |
+| Revista presei (scor 40–59, linkuri în comentariu) | 09:00, 14:00, 19:00 | Pagina Facebook |
+| Cursul BNR | zilele lucrătoare, după 13:15 | Pagina Facebook |
+| Calendarul săptămânii (`calendar.json`, surse oficiale) | luni, 08:00 | Pagina Facebook |
+| Recapitularea săptămânii | vineri seara | Pagina Facebook |
+| Rezumatul zilei | 21:30 | issue GitHub (e-mail), închis automat |
+| Raportul săptămânal / lunar | vineri seara / pe 1 ale lunii | issue GitHub (e-mail) |
+| Alerte (token, Gemini, surse, publicare, fără postări, calendar) | la nevoie | issue GitHub cu eticheta `alerta-bot`, închis automat |
+
+Arhiva completă a postărilor este în `posts_log.csv`. În Google Sheets:
+`=IMPORTDATA("https://raw.githubusercontent.com/victorvilceanu0771-cyber/fb-news-bot/main/posts_log.csv")`
+
+Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).
