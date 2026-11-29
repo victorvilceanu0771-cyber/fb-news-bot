@@ -43,9 +43,24 @@ def _publisher(m: dict) -> str:
     return re.sub(r"\s+[–-]\s+.*$", "", name).strip()
 
 
+# subiecte care nu țin de economie: sport, declarații de partid, armată, divertisment
+OFF_TOPIC = re.compile(
+    r"\b(fifa|fiba|uefa|eurobasket|meci|campionat|fotbal|baschet|handbal|tenis|olimpic|gol(?:ul|uri)?|"
+    r"armat[aă]|militar|r[aă]zboi|box office|film|vedet[aă]|horoscop|"
+    r"\((?:pnl|psd|usr|aur|udmr|sos|pot|reper)\))", re.I)
+NON_TOPIC_CATEGORIES = {"general"}
+
+
+def eligible(r: dict) -> bool:
+    if OFF_TOPIC.search(r.get("title", "")):
+        return False
+    # subiectele fără categorie de piață intră doar dacă au scor mai mare
+    return r.get("category") not in NON_TOPIC_CATEGORIES or r["score"] >= 50
+
+
 def select(reps: list[dict], max_score: int) -> list[dict]:
     """Subiectele pentru revistă: scor între MIN_SCORE și pragul individual, diversificate pe categorii."""
-    pool = [r for r in reps if MIN_SCORE <= r["score"] < max_score]
+    pool = [r for r in reps if MIN_SCORE <= r["score"] < max_score and eligible(r)]
     picked, per_cat = [], {}
     for r in sorted(pool, key=lambda x: x["score"], reverse=True):
         c = r.get("category", "general")
