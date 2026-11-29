@@ -130,7 +130,7 @@ def bnr_post() -> str:
 
 # ------------------------------------------------------------------ închidere BVB
 
-BVB_CLOSE_ENABLED = False
+BVB_CLOSE_ENABLED = True  # reactivat 29.11.2026: BET oficial BVB prin FinAnalytix (fără Yahoo)
 YAHOO_INDEX_CANDIDATES = ["^BETI", "^BET", "BET.RO"]
 BVB_STOCKS = {"TLV.RO": "Banca Transilvania", "H2O.RO": "Hidroelectrica", "SNP.RO": "OMV Petrom",
               "SNG.RO": "Romgaz", "BRD.RO": "BRD", "SNN.RO": "Nuclearelectrica", "TGN.RO": "Transgaz",
@@ -151,39 +151,32 @@ def yahoo_last(symbol: str) -> tuple[float, float, str]:
     return closes[-1], closes[-2], _ro_date(ts[-1])
 
 
+FINANALYTIX_MARKET = "https://finanalytix-pro.ai.studio/api/market-data"
+
+
+def _parse_ro_num(txt: str) -> float:
+    return float(txt.replace("%", "").replace(".", "").replace(",", ".").strip())
+
+
 def bvb_post() -> str:
-    index_line = ""
-    for sym in YAHOO_INDEX_CANDIDATES:
-        try:
-            last, prev, d = yahoo_last(sym)
-            if d == _today():
-                index_line = f"📊 Indicele BET: {_fmt_ro(last, 2)} puncte ({_pct(last, prev)})"
-            break
-        except Exception:
-            continue
-    moves = []
-    for sym, name in BVB_STOCKS.items():
-        try:
-            last, prev, d = yahoo_last(sym)
-            if d == _today() and prev:
-                moves.append((name, sym.split(".")[0], last, (last / prev - 1) * 100))
-        except Exception:
-            continue
-    if len(moves) < 5:
-        raise RuntimeError(f"cotații BVB indisponibile (doar {len(moves)} emitenți)")
-    moves.sort(key=lambda m: m[3], reverse=True)
-    up = [m for m in moves if m[3] > 0][:3]
-    down = [m for m in sorted(moves, key=lambda m: m[3]) if m[3] < 0][:3]
-    lines = [f"🔔 Închiderea Bursei de Valori București – {time.strftime('%d.%m.%Y', _ro_now())}", ""]
-    if index_line:
-        lines += [index_line, ""]
-    if up:
-        lines.append("Cele mai mari creșteri (din emitenții urmăriți):")
-        lines += [f"  ▲ {n} ({s}): {_fmt_ro(p, 2)} lei, {c:+.2f}%".replace(".", ",") for n, s, p, c in up]
-    if down:
-        lines.append("Cele mai mari scăderi (din emitenții urmăriți):")
-        lines += [f"  ▼ {n} ({s}): {_fmt_ro(p, 2)} lei, {c:+.2f}%".replace(".", ",") for n, s, p, c in down]
-    lines += ["", "Date de închidere; pot exista mici diferențe față de datele oficiale BVB.", "#BVB #BET #Bursa"]
+    """Închiderea BVB: indicele BET așa cum îl citește FinAnalytix direct de pe site-ul BVB.
+    Se publică doar dacă datele sunt de închidere și din ziua curentă (altfel se reîncearcă)."""
+    d = requests.get(FINANALYTIX_MARKET, timeout=20).json()
+    today = time.strftime("%d.%m.%Y", _ro_now())
+    value, change = d.get("betValue"), d.get("betChange")
+    if d.get("betSource") != "BVB" or not value or not change:
+        raise RuntimeError("BET indisponibil sau din altă sursă decât BVB")
+    if d.get("betDate") != today or not str(d.get("betStatus", "")).startswith("Închidere"):
+        raise RuntimeError(f"datele BET nu sunt încă de închidere pentru {today} ({d.get('betStatus')})")
+    val, chg = _parse_ro_num(value), _parse_ro_num(change)
+    if not (1000 < val < 200000) or abs(chg) > 15:
+        raise RuntimeError(f"valori neplauzibile: BET {value}, variație {change}")
+    arrow = "▲" if chg > 0 else "▼" if chg < 0 else "■"
+    sign = "+" if chg > 0 else ""
+    lines = [f"🔔 Închiderea Bursei de Valori București – {today}", "",
+             f"{arrow} Indicele BET: {value} puncte ({sign}{change})", "",
+             "📰 Sursa: Bursa de Valori București (bvb.ro), date preluate prin FinAnalytix Pro",
+             "#BVB #BET #Bursa"]
     return "\n".join(lines)
 
 
