@@ -125,14 +125,17 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
     items: list[dict] = []
     with ThreadPoolExecutor(max_workers=12) as pool:  # sursele se descarcă în paralel
         results = list(pool.map(_download, feeds))
+    ok, empty, failed = [], [], []
     for feed, (parsed, exc) in zip(feeds, results):
         if parsed is None or not parsed.entries:
-            log(f"[sursă ignorată] {feed['name']}: {exc or 'niciun articol în flux'}")
+            failed.append(f"{feed['name']} ({str(exc)[:60] if exc else 'flux gol/blocat'})")
             continue
         count = 0
         for e in parsed.entries[:30]:
             link = e.get("link", "")
             title = clean(e.get("title", ""), 300)
+            if feed.get("strip_suffix"):
+                title = re.sub(r"\s+[-–]\s+[^-–]{2,40}$", "", title).strip()  # titluri Google News: „… - Sursa”
             if not title or not link:
                 continue
             ts_struct = e.get("published_parsed") or e.get("updated_parsed")
@@ -149,10 +152,16 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
                 "title": title,
                 "summary": clean(e.get("summary", "")),
                 "link": link,
+                "domain": feed.get("domain", ""),
                 "ts": ts,
             })
             count += 1
-        log(f"{feed['name']}: {count} știri în fereastra de {MAX_AGE_HOURS:g}h")
+        (ok if count else empty).append(f"{feed['name']} {count}" if count else feed["name"])
+    log(f"Surse cu știri noi ({len(ok)}): " + ", ".join(ok))
+    if empty:
+        log(f"Surse fără știri în ultimele {MAX_AGE_HOURS:g}h ({len(empty)}): " + ", ".join(empty))
+    if failed:
+        log(f"Surse care nu au răspuns ({len(failed)}): " + "; ".join(failed))
     return items
 
 

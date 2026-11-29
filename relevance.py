@@ -409,7 +409,7 @@ def score_item(it: dict, now: float | None = None) -> dict:
     now = now or time.time()
     title, body = it.get("title", ""), it.get("summary", "")
     text = _norm(f"{title} {body}")
-    dom = domain_of(it.get("link", ""))
+    dom = it.get("domain") or domain_of(it.get("link", ""))
     title_n = _norm(title)
     tickers_title = extract_tickers(title_n)
     if not tickers_title:

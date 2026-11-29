@@ -107,12 +107,18 @@
   {
     "name": "Wall-Street.ro",
     "category": "ro",
-    "url": "https://www.wall-street.ro/rss"
+    "url": "https://news.google.com/rss/search?q=site:wall-street.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "wall-street.ro",
+    "strip_suffix": " - Wall-Street.ro",
+    "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
     "name": "Forbes România",
     "category": "ro",
-    "url": "https://www.forbes.ro/feed"
+    "url": "https://news.google.com/rss/search?q=site:forbes.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "forbes.ro",
+    "strip_suffix": " - Forbes România",
+    "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
     "name": "Business Magazin",
@@ -132,7 +138,10 @@
   {
     "name": "BankingNews",
     "category": "ro",
-    "url": "https://bankingnews.ro/feed"
+    "url": "https://news.google.com/rss/search?q=site:bankingnews.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "bankingnews.ro",
+    "strip_suffix": " - BankingNews.ro",
+    "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
     "name": "Curierul Fiscal",
@@ -142,7 +151,10 @@
   {
     "name": "Energy-Center",
     "category": "ro",
-    "url": "https://energy-center.ro/feed"
+    "url": "https://news.google.com/rss/search?q=site:energy-center.ro+when:1d&hl=ro&gl=RO&ceid=RO:ro",
+    "domain": "energy-center.ro",
+    "strip_suffix": " - Energy-Center",
+    "note": "prin Google News (site-ul blochează serverele GitHub)"
   },
   {
     "name": "StartupCafe",
