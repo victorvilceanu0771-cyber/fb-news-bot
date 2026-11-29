@@ -42,7 +42,9 @@ from pathlib import Path
 import feedparser
 import requests
 
+import alerts
 import extras
+import revista
 import relevance
 
 BASE = Path(__file__).resolve().parent
@@ -110,6 +112,9 @@ def clean(text: str, limit: int = 600) -> str:
     return text[:limit]
 
 
+FEED_STATS: dict = {"total": 0, "failed": []}
+
+
 def _download(feed: dict):
     try:
         resp = requests.get(feed["url"], headers={"User-Agent": UA}, timeout=15)
@@ -166,6 +171,7 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
         log(f"Surse fără știri în ultimele {MAX_AGE_HOURS:g}h ({len(empty)}): " + ", ".join(empty))
     if failed:
         log(f"Surse care nu au răspuns ({len(failed)}): " + "; ".join(failed))
+    FEED_STATS.update(total=len(feeds), failed=failed)
     return items
 
 
@@ -331,21 +337,28 @@ def gemini_text(prompt: str) -> str:
     """Apel Gemini generic, cu răspuns JSON {"text": ...}."""
     if not GEMINI_KEY:
         return "(rezumat indisponibil – lipsește cheia Gemini)"
+    return gemini_json(prompt, temperature=0.3).get("text", "").strip()
+
+
+def gemini_json(prompt: str, temperature: float = 0.1) -> dict:
+    """Apel Gemini care întoarce obiectul JSON din răspuns."""
+    if not GEMINI_KEY:
+        return {}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json"}}
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
     for attempt in range(3):
         try:
             r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=90)
             r.raise_for_status()
             raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
             data = json.loads(re.sub(r"^```(?:json)?|```$", "", raw.strip()).strip())
-            return (data[0] if isinstance(data, list) else data).get("text", "").strip()
+            return data[0] if isinstance(data, list) else data
         except Exception:
             if attempt == 2:
                 raise
             time.sleep(10 * (attempt + 1))
-    return ""
+    return {}
 
 
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
@@ -488,9 +501,21 @@ def resolve_page_token() -> str:
         log(f"Nu am putut verifica tokenul: {exc}")
         return PAGE_TOKEN
     log(f"Token din secret: tip={info.get('type')}, valid={info.get('is_valid')}, expiră: {_fmt_exp(info.get('expires_at'))}")
+    if not info.get("is_valid"):
+        alerts.raise_alert(alerts.TOKEN_BAD,
+                           "Tokenul Facebook din secretul FB_PAGE_TOKEN nu mai este valid, deci botul nu poate publica.\n\n"
+                           f"Detalii Meta: {info.get('error', {}).get('message', 'necunoscute')}\n\n"
+                           "Generează un token nou în Graph API Explorer și pune-l în secretul FB_PAGE_TOKEN.",
+                           log, DRY_RUN)
+    else:
+        alerts.resolve_alert(alerts.TOKEN_BAD, log=log, dry_run=DRY_RUN)
     exp = info.get("expires_at") or 0
     if exp and exp - time.time() < 7 * 86400:
         log("ATENȚIE: tokenul expiră în mai puțin de 7 zile – generează unul nou.")
+        alerts.raise_alert(alerts.TOKEN_EXPIRING, f"Tokenul Facebook expiră la {_fmt_exp(exp)}. "
+                           "Generează unul nou și actualizează secretul FB_PAGE_TOKEN.", log, DRY_RUN)
+    else:
+        alerts.resolve_alert(alerts.TOKEN_EXPIRING, log=log, dry_run=DRY_RUN)
     if info.get("type") != "USER":
         return PAGE_TOKEN
     resp = requests.get(
@@ -507,9 +532,58 @@ def resolve_page_token() -> str:
     raise RuntimeError(f"Pagina care conține „{PAGE_NAME}” nu a fost găsită: {[p.get('name') for p in pages] or resp}")
 
 
+def post_comment(post_id: str, message: str) -> None:
+    r = requests.post(f"https://graph.facebook.com/{GRAPH_VERSION}/{post_id}/comments",
+                      data={"message": message, "access_token": PAGE_TOKEN}, timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"Graph API {r.status_code}: {r.json().get('error', r.text)}")
+
+
+def run_revista(reps: list[dict], posted: list[str], slot: str) -> None:
+    items = revista.select(reps, MIN_SCORE)
+    if len(items) < revista.MIN_ITEMS:
+        log(f"[revista {slot}:00] doar {len(items)} subiecte între {revista.MIN_SCORE} și {MIN_SCORE}; mai aștept.")
+        return
+    titles = revista.translate_titles(items, gemini_json if GEMINI_KEY else None, unverified_numbers, log)
+    text, comment = revista.build(items, titles, slot)
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[revista] conține formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    if DRY_RUN:
+        log(f"----- DRY RUN revista {slot}:00 -----\n{message}\n--- primul comentariu ---\n{comment}\n-------------------")
+        return
+    post_id = publish(message, None)
+    log(f"[revista {slot}:00] publicată: {post_id} ({len(items)} subiecte)")
+    try:
+        post_comment(post_id, comment)
+    except Exception as exc:
+        log(f"[revista] comentariul cu linkuri a eșuat ({exc}); îl pun în postare.")
+        try:
+            requests.post(f"https://graph.facebook.com/{GRAPH_VERSION}/{post_id}",
+                          data={"message": f"{message}\n\n{comment}", "access_token": PAGE_TOKEN}, timeout=30)
+        except Exception:
+            pass
+    for r in items:
+        for m in r["members"]:
+            posted.extend([m["key"], m["tkey"]])
+    posted.append(f"x:revista-{slot}:{ro_today()}")
+    extras.append_log({"ts": time.time(), "kind": "revista", "title": text.splitlines()[0], "post_id": post_id,
+                       "items": [{"title": r["title"], "source": r.get("publisher") or r.get("source"),
+                                  "link": r["link"]} for r in items]})
+
+
 # ---------- main ----------
 
 def main() -> int:
+    rc = _main()
+    if rc == 0:
+        alerts.resolve_alert(alerts.RUN_FAIL, log=log, dry_run=DRY_RUN)
+    return rc
+
+
+def _main() -> int:
     if not DRY_RUN and not PAGE_TOKEN:
         log("Lipsește FB_PAGE_TOKEN (sau rulează cu DRY_RUN=1).")
         return 1
@@ -524,8 +598,9 @@ def main() -> int:
 
     posted = load_state()
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
+    extras_force = [t for t in force if t != "revista"]
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
-               DRY_RUN, force=force or None)
+               DRY_RUN, force=extras_force if force else None)
     if not DRY_RUN:
         save_state(posted)
 
@@ -542,6 +617,27 @@ def main() -> int:
         log(f"  [{r['score']:>3} {r['level']:<7}] {r['category']:<7} {r['region']:<6} {r['title'][:90]} ({r['source']}{extra})")
     for r in reps[:5]:
         log(f"Motive [{r['score']}] {r['title'][:60]}:\n    - " + "\n    - ".join(r["reasons"]))
+
+    # --- sănătatea botului ---
+    if FEED_STATS["total"] and len(FEED_STATS["failed"]) / FEED_STATS["total"] > 0.4:
+        alerts.raise_alert(alerts.SOURCES_DOWN,
+                           f"{len(FEED_STATS['failed'])} din {FEED_STATS['total']} surse RSS nu au răspuns:\n\n- "
+                           + "\n- ".join(FEED_STATS["failed"]), log, DRY_RUN)
+    else:
+        alerts.resolve_alert(alerts.SOURCES_DOWN, log=log, dry_run=DRY_RUN)
+    if since_last > 6 * 60 and 10 <= ro_dt().hour < 21 and since_last < 1e8:
+        best = reps[0]["score"] if reps else 0
+        alerts.raise_alert(alerts.NO_POSTS,
+                           f"Nu s-a publicat nicio știre de {since_last / 60:.0f} ore. Cel mai bun subiect disponibil acum "
+                           f"are scorul {best} (pragul e {MIN_SCORE}). Dacă scorul e sub prag, e doar o perioadă fără știri "
+                           "importante; altfel verifică ultimele rulări din GitHub Actions.", log, DRY_RUN)
+
+    # --- revista presei (09:00, 14:00, 19:00) ---
+    slot = revista.due_slot(posted, force="revista" in force)
+    if slot:
+        run_revista(reps, posted, slot)
+        if not DRY_RUN:
+            save_state(posted)
 
     chosen = choose(reps, posted, min(POSTS_PER_RUN, max(left, 1) if DRY_RUN else left))
     if not chosen:
@@ -570,7 +666,18 @@ def main() -> int:
                 text, problem = write_post(p)
             except Exception as exc:
                 log(f"Gemini a eșuat ({exc}); nu public nimic la această rulare.")
+                fails = int(next((k[3:] for k in posted if k.startswith("gf:")), "0")) + 1
+                posted[:] = [k for k in posted if not k.startswith("gf:")] + [f"gf:{fails}"]
+                if fails >= 3:
+                    alerts.raise_alert(alerts.GEMINI_DOWN, f"Gemini a eșuat la {fails} rulări consecutive. "
+                                       f"Ultima eroare: {str(exc)[:300]}\n\nVerifică cheia GEMINI_API_KEY și cota.",
+                                       log, DRY_RUN)
+                if not DRY_RUN:
+                    save_state(posted)
                 return 1
+            if any(k.startswith("gf:") for k in posted):
+                posted[:] = [k for k in posted if not k.startswith("gf:")]
+                alerts.resolve_alert(alerts.GEMINI_DOWN, log=log, dry_run=DRY_RUN)
             if problem:
                 log(f"RESPINS [{p['score']}] {p['title'][:80]} – {problem}. Nu îl mai încerc; trec la următorul.")
                 if not DRY_RUN:
@@ -591,6 +698,8 @@ def main() -> int:
         try:
             post_id = publish(message, p["link"])
             published += 1
+            alerts.resolve_alert(alerts.NO_POSTS, log=log)
+            alerts.resolve_alert(alerts.PUBLISH_FAIL, log=log)
             log(f"Publicat: {post_id} ← [{p['score']}] {p['title']}")
             for m in p["members"]:
                 posted.extend([m["key"], m["tkey"]])
@@ -605,6 +714,9 @@ def main() -> int:
             errors += 1
             log(f"EROARE la publicare: {exc}")
 
+    if errors and not published:
+        alerts.raise_alert(alerts.PUBLISH_FAIL, f"Publicarea pe Pagină a eșuat. Ultima eroare e în jurnalul rulării "
+                           "din GitHub Actions (pasul „Rulează botul”).", log, DRY_RUN)
     if not DRY_RUN:
         save_state(posted)
     return 1 if errors and not published else 0
