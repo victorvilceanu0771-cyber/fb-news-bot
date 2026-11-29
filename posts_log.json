@@ -281,5 +281,17 @@
 "region": "ro",
 "link": "https://www.bursa.ro/grup-em-profit-aproape-de-buget-venituri-sub-ritm-07312160",
 "post_id": "1042739588919164_122130678273119031"
+},
+{
+"ts": 1795947054.3553798,
+"kind": "news",
+"title": "OPEC+ to Keep Oil Quotas Flat in Early 2027, Delegates Say",
+"source": "Bloomberg",
+"headline": "Cotele de producție OPEC+ rămân neschimbate 🛢️",
+"score": 67,
+"category": "oil",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-11-29/opec-to-keep-output-quotas-flat-in-first-quarter-delegates-say",
+"post_id": "1042739588919164_122130678993119031"
 }
 ]
