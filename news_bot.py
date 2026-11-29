@@ -193,8 +193,16 @@ def already_covered(title: str, posted_tokens: list[set[str]]) -> bool:
     t = relevance._tokens(title)
     if not t:
         return False
+    tp = {w[:5] for w in t}
     for p in posted_tokens:
-        if p and len(t & p) / len(t | p) >= POSTED_SIMILARITY:
+        if not p:
+            continue
+        if len(t & p) / len(t | p) >= POSTED_SIMILARITY:
+            return True
+        # același subiect formulat altfel: cel puțin 3 cuvinte-cheie comune (comparate pe rădăcină)
+        pp = {w[:5] for w in p}
+        common = tp & pp
+        if len(common) >= 3 and len(common) / len(tp | pp) >= 0.2:
             return True
     return False
 
