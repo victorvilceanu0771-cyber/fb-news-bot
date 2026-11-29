@@ -612,10 +612,17 @@ def _main() -> int:
     items = fetch_items(feeds, set(posted))
     reps = pick_candidates(items)
     log(f"Subiecte noi: {len(reps)} (din {len(items)} articole); prag de publicare: {MIN_SCORE}")
+    # --- revista presei (09:00, 14:00, 19:00) ---
+    slot = revista.due_slot(posted, force="revista" in force)
+    if slot:
+        run_revista(reps, posted, slot)
+        if not DRY_RUN:
+            save_state(posted)
+
     for r in reps[:8]:
         extra = f" +{len(r['members']) - 1} surse" if len(r["members"]) > 1 else ""
         log(f"  [{r['score']:>3} {r['level']:<7}] {r['category']:<7} {r['region']:<6} {r['title'][:90]} ({r['source']}{extra})")
-    for r in reps[:5]:
+    for r in reps[:3]:
         log(f"Motive [{r['score']}] {r['title'][:60]}:\n    - " + "\n    - ".join(r["reasons"]))
 
     # --- sănătatea botului ---
@@ -631,13 +638,6 @@ def _main() -> int:
                            f"Nu s-a publicat nicio știre de {since_last / 60:.0f} ore. Cel mai bun subiect disponibil acum "
                            f"are scorul {best} (pragul e {MIN_SCORE}). Dacă scorul e sub prag, e doar o perioadă fără știri "
                            "importante; altfel verifică ultimele rulări din GitHub Actions.", log, DRY_RUN)
-
-    # --- revista presei (09:00, 14:00, 19:00) ---
-    slot = revista.due_slot(posted, force="revista" in force)
-    if slot:
-        run_revista(reps, posted, slot)
-        if not DRY_RUN:
-            save_state(posted)
 
     chosen = choose(reps, posted, min(POSTS_PER_RUN, max(left, 1) if DRY_RUN else left))
     if not chosen:

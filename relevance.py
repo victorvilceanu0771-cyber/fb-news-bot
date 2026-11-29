@@ -389,7 +389,9 @@ MATERIAL_STEMS = ["acțiun", "actiun", "cotați", "cotati", "bursă", "bursa", "
                   "investiț", "investit", "tarif", "licitați", "licitati", "insolvenț", "insolvent", "amend",
                   "sancțiun", "sanctiun", "capital", "datori", "credit", "împrumut", "imprumut", "finanțar",
                   "finantar", "ebitda", "marj", "afaceri", "share", "stock", "price", "deal", "fine", "lawsuit",
-                  "proces", "litig", "rating", "prognoz", "estimar", "bugetul de investiți", "capex"]
+                  "proces", "litig", "rating", "prognoz", "estimar", "bugetul de investiți", "capex",
+                  "scump", "ieftin", "preț", "pret", "dividend", "achiziți", "achizit", "fuziun", "contract",
+                  "concedier", "restructur", "emisiun", "obligațiun", "obligatiun"]
 # subiecte fără legătură cu piața (cultură, CSR, evenimente)
 NON_MARKET = ["muzeu", "muzeul", "expoziți", "expoziti", "festival", "concert", "sponsoriz", "donați", "donati",
               "aniversar", "gală", "gala", "premiul", "premiu", "campanie socială", "campanie sociala",
