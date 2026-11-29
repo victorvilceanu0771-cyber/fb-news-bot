@@ -74,6 +74,17 @@ TICKERS: dict[str, list[str]] = {
     "TGN": ["transgaz"], "TEL": ["transelectrica"], "EL": ["electrica"], "AQ": ["aquila"],
     "ONE": ["one united"], "WINE": ["purcari"], "SFG": ["sphera"], "M": ["medlife"],
     "BNET": ["bittnet"], "COTE": ["conpet"], "ATB": ["antibiotice"],
+    "CFH": ["cris-tim", "cristim", "cris tim"], "PE": ["premier energy"], "TTS": ["transport trade services"],
+    "EAI": ["electro-alfa"], "ALR": ["alro"], "ARS": ["aerostar"], "AROBS": ["arobs"],
+    "BRK": ["brk financial"], "CMP": ["compa sibiu"], "DN": ["dn agrar"], "EVER": ["evergent"],
+    "IMP": ["impact developer"], "LION": ["lion capital"], "PBK": ["patria bank"], "SAFE": ["safetech"],
+    "SMTL": ["simtel"], "TBM": ["turbomecanica"], "TRANSI": ["transilvania investments"],
+    "INFINITY": ["infinity capital"], "ROCE": ["romcarbon"], "RMAH": ["farmaceutica remedia"],
+    "BIO": ["biofarm"], "SCD": ["zentiva"], "MILK": ["lactate natura"], "VNC": ["vrancart"],
+    "SNO": ["santierul naval orsova", "șantierul naval orșova"], "OIL": ["oil terminal"],
+    "CBC": ["carbochim"], "HAI": ["holde agri"], "SOCP": ["socep"], "AG": ["agroland"],
+    "MCAB": ["romcab"], "CEON": ["cemacon"], "EBS": ["erste group"], "VIG": ["vienna insurance"],
+    "ELMA": ["electromagnetica"], "TRIP": ["christian tour"], "BRD": ["brd"],
     # globale
     "AAPL": ["apple"], "MSFT": ["microsoft"], "NVDA": ["nvidia"], "AMZN": ["amazon"],
     "GOOGL": ["alphabet", "google"], "META": ["meta platforms", "meta"], "ASML": ["asml"],
@@ -84,7 +95,34 @@ TICKERS: dict[str, list[str]] = {
     "LLY": ["eli lilly"], "NVO": ["novo nordisk"], "2222.SR": ["saudi aramco", "aramco"],
 }
 BVB_SYMBOLS = {"H2O", "SNG", "SNP", "TLV", "BRD", "SNN", "FP", "DIGI", "TRP", "TGN", "TEL",
-               "EL", "AQ", "ONE", "WINE", "SFG", "M", "BNET", "COTE", "ATB"}
+               "EL", "AQ", "ONE", "WINE", "SFG", "M", "BNET", "COTE", "ATB", "CFH", "PE", "TTS", "EAI",
+               "ALR", "ARS", "AROBS", "BRK", "CMP", "DN", "EVER", "IMP", "LION", "PBK", "SAFE", "SMTL",
+               "TBM", "TRANSI", "INFINITY", "ROCE", "RMAH", "BIO", "SCD", "MILK", "VNC", "SNO", "OIL",
+               "CBC", "HAI", "SOCP", "AG", "MCAB", "CEON", "EBS", "VIG", "ELMA", "TRIP"}
+
+# „Nume Companie S.A. (BVB: XYZ)” în textul articolului: învățăm numele emitentului din articol,
+# ca orice companie listată să fie recunoscută, nu doar cele din lista de mai sus
+_BVB_NAMED_RX = re.compile(r"([a-z0-9ăâîșțşţ&'\-][a-z0-9ăâîșțşţ&'\-\. ]{2,70}?)\s*(?:s\.a\.|sa)?\s*,?\s*"
+                           r"\((?:bvb|simbol(?:ul)?(?: bvb)?)\s*:\s*([a-z0-9]{2,8})\)")
+_GENERIC_NAME = {"societatea", "compania", "grupul", "group", "holding", "family", "romania", "românia",
+                 "sa", "s.a.", "srl", "anunta", "anunță", "liderul", "pietei", "pieței", "operatorul",
+                 "producatorul", "producătorul", "banca", "fondul", "the", "and"}
+
+
+def named_bvb_issuers(text: str) -> list[tuple[str, str]]:
+    """Perechi (cuvânt distinctiv din numele emitentului, simbol) găsite ca „Nume (BVB: SIMBOL)”."""
+    out = []
+    for m in _BVB_NAMED_RX.finditer(text):
+        sym = m.group(2).upper()
+        words = [w for w in re.split(r"[\s\.,]+", m.group(1).strip()) if w]
+        words = words[-5:]  # numele e imediat înaintea parantezei
+        for w in words:
+            wf = _fold(w)
+            if len(wf) >= 4 and wf not in {_fold(g) for g in _GENERIC_NAME}:
+                out.append((wf, sym))
+                BVB_SYMBOLS.add(sym)
+                break
+    return out
 
 
 def extract_tickers(text: str) -> list[str]:
@@ -305,13 +343,15 @@ def cluster_items(items: list[dict], threshold: float = 0.45) -> None:
 
 # ---------------------------------------------------------------- 4. scor de importanță
 
-OFFICIAL_DOMAINS = ["bnr.ro", "bvb.ro", "insse.ro", "fitchratings.com", "moodys.com", "spglobal.com",
+OFFICIAL_DOMAINS = ["asfromania.ro", "sec.gov", "bnr.ro", "bvb.ro", "insse.ro", "fitchratings.com", "moodys.com", "spglobal.com",
                     "reuters.com", "bloomberg.com", "ecb.europa.eu", "ft.com", "mfinante.gov.ro",
                     "federalreserve.gov", "asfromania.ro"]
 HIGH_REP_DOMAINS = ["zf.ro", "economedia.ro", "profit.ro", "bursa.ro", "economica.net", "g4media.ro",
                     "digi24.ro", "yahoo.com", "marketwatch.com", "dowjones.com", "cnbc.com", "investing.com",
                     "forexlive.com", "wsj.com", "cursdeguvernare.ro", "hotnews.ro", "mediafax.ro",
-                    "financialintelligence.ro", "oilprice.com", "wall-street.ro", "agerpres.ro"]
+                    "financialintelligence.ro", "oilprice.com", "wall-street.ro", "agerpres.ro",
+                    "forbes.ro", "businessmagazin.ro", "newmoney.ro", "curierulnational.ro", "bankingnews.ro",
+                    "curierulfiscal.ro", "energy-center.ro", "startupcafe.ro", "bloomberg.com", "nytimes.com"]
 
 SPECIFIC_KW = ["hidroelectrica", "romgaz", "omv petrom", "petrom", "banca transilvania", "brd", "nuclearelectrica",
                "teraplast", "transgaz", "electrica", "aquila", "purcari", "sphera", "medlife", "bittnet", "digi",
@@ -372,6 +412,12 @@ def score_item(it: dict, now: float | None = None) -> dict:
     dom = domain_of(it.get("link", ""))
     title_n = _norm(title)
     tickers_title = extract_tickers(title_n)
+    if not tickers_title:
+        title_f = _fold(title_n)
+        for word, sym in named_bvb_issuers(text):
+            if re.search(r"\b" + re.escape(word) + r"\b", title_f):
+                tickers_title = [sym]
+                break
     tickers = tickers_title or extract_tickers(text)  # emitenți din titlu au prioritate
 
     if any(d in dom for d in OFFICIAL_DOMAINS):

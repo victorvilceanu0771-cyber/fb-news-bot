@@ -110,16 +110,24 @@ def clean(text: str, limit: int = 600) -> str:
     return text[:limit]
 
 
+def _download(feed: dict):
+    try:
+        resp = requests.get(feed["url"], headers={"User-Agent": UA}, timeout=15)
+        resp.raise_for_status()
+        return feedparser.parse(resp.content), None
+    except Exception as exc:  # o sursă căzută nu oprește botul
+        return None, exc
+
+
 def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
+    from concurrent.futures import ThreadPoolExecutor
     now = time.time()
     items: list[dict] = []
-    for feed in feeds:
-        try:
-            resp = requests.get(feed["url"], headers={"User-Agent": UA}, timeout=20)
-            resp.raise_for_status()
-            parsed = feedparser.parse(resp.content)
-        except Exception as exc:  # o sursă căzută nu oprește botul
-            log(f"[sursă ignorată] {feed['name']}: {exc}")
+    with ThreadPoolExecutor(max_workers=12) as pool:  # sursele se descarcă în paralel
+        results = list(pool.map(_download, feeds))
+    for feed, (parsed, exc) in zip(feeds, results):
+        if parsed is None or not parsed.entries:
+            log(f"[sursă ignorată] {feed['name']}: {exc or 'niciun articol în flux'}")
             continue
         count = 0
         for e in parsed.entries[:30]:

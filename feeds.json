@@ -103,5 +103,96 @@
     "name": "Federal Reserve",
     "category": "macro",
     "url": "https://www.federalreserve.gov/feeds/press_all.xml"
+  },
+  {
+    "name": "Wall-Street.ro",
+    "category": "ro",
+    "url": "https://www.wall-street.ro/rss"
+  },
+  {
+    "name": "Forbes România",
+    "category": "ro",
+    "url": "https://www.forbes.ro/feed"
+  },
+  {
+    "name": "Business Magazin",
+    "category": "ro",
+    "url": "https://www.businessmagazin.ro/rss-feed.xml"
+  },
+  {
+    "name": "NewMoney",
+    "category": "ro",
+    "url": "https://newmoney.ro/feed/"
+  },
+  {
+    "name": "Curierul Național",
+    "category": "ro",
+    "url": "https://curierulnational.ro/feed"
+  },
+  {
+    "name": "BankingNews",
+    "category": "ro",
+    "url": "https://bankingnews.ro/feed"
+  },
+  {
+    "name": "Curierul Fiscal",
+    "category": "ro",
+    "url": "https://www.curierulfiscal.ro/feed/"
+  },
+  {
+    "name": "Energy-Center",
+    "category": "ro",
+    "url": "https://energy-center.ro/feed"
+  },
+  {
+    "name": "StartupCafe",
+    "category": "ro",
+    "url": "https://www.startupcafe.ro/feed"
+  },
+  {
+    "name": "BVB",
+    "category": "ro",
+    "url": "https://www.bvb.ro/rss/"
+  },
+  {
+    "name": "ASF",
+    "category": "ro",
+    "url": "https://asfromania.ro/ro/rss/rss.xml"
+  },
+  {
+    "name": "BNR comunicate",
+    "category": "macro",
+    "url": "https://www.bnr.ro/2627-comunicate-de-presa",
+    "ro": true
+  },
+  {
+    "name": "CNBC Finance",
+    "category": "int",
+    "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html"
+  },
+  {
+    "name": "Yahoo Finance",
+    "category": "int",
+    "url": "https://finance.yahoo.com/news/rssindex"
+  },
+  {
+    "name": "Bloomberg Markets",
+    "category": "int",
+    "url": "https://feeds.bloomberg.com/markets/news.rss"
+  },
+  {
+    "name": "NYT Business",
+    "category": "int",
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+  },
+  {
+    "name": "MarketWatch Realtime",
+    "category": "int",
+    "url": "https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines"
+  },
+  {
+    "name": "SEC",
+    "category": "macro",
+    "url": "https://www.sec.gov/news/pressreleases.rss"
   }
 ]
