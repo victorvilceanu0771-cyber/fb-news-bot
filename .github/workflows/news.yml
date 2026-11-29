@@ -11,12 +11,12 @@ on:
         description: "Test fără publicare (1 = da)"
         default: "1"
       extras:
-        description: "Forțează postări programate (ex. bnr,bvb,weekly,report)"
+        description: "Forțează postări programate (ex. bnr,bvb,weekly,report,revista)"
         default: ""
 
 permissions:
   contents: write   # pentru a salva posted.json și posts_log.json
-  issues: write     # pentru raportul săptămânal
+  issues: write     # pentru raportul săptămânal și alerte
 
 concurrency:
   group: news-bot
@@ -61,3 +61,15 @@ jobs:
           done
           echo "::error::Nu am putut salva istoricul postărilor"
           exit 1
+
+      - name: Alertă dacă rularea a eșuat
+        if: failure() && github.event.inputs.dry_run != '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          T="⚠️ Bot Facebook: rularea a eșuat"
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=alerta-bot&per_page=100" --jq "[.[] | select(.title == \"$T\")] | length" || echo 0)
+          if [ "$open" = "0" ]; then
+            gh api "repos/${{ github.repository }}/issues" -f title="$T" -f "labels[]=alerta-bot" \
+              -f body="Rularea ${{ github.run_number }} a eșuat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} . Alerta se închide automat la prima rulare reușită."
+          fi
