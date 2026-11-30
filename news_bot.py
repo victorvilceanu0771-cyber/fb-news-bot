@@ -44,6 +44,7 @@ import requests
 
 import alerts
 import extras
+import orar
 import rapoarte
 import revista
 import relevance
@@ -150,7 +151,7 @@ DISCLAIMER = "ℹ️ Informație cu caracter general, nu reprezintă recomandare
 
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
-                    "Știre urgentă", "[moderare]")
+                    "Știre urgentă", "[moderare]", "[termen]", "[orar]")
 
 
 def log(msg: str) -> None:
@@ -176,8 +177,9 @@ def load_state() -> list[str]:
 
 
 def save_state(keys: list[str]) -> None:
-    keep = [k for k in keys if k.startswith("fh:")]  # istoricul urmăritorilor nu se taie
-    rest = [k for k in keys if not k.startswith("fh:")]
+    durable = ("fh:", "tm:")  # istoricul urmăritorilor și termenii deja publicați nu se taie
+    keep = [k for k in keys if k.startswith(durable)]
+    rest = [k for k in keys if not k.startswith(durable)]
     STATE_FILE.write_text(json.dumps(keep + rest[-STATE_KEEP:], ensure_ascii=False, indent=0), encoding="utf-8")
 
 
@@ -680,6 +682,46 @@ def run_revista(reps: list[dict], posted: list[str], slot: str) -> None:
                                   "link": r["link"]} for r in items]})
 
 
+TERMENI_FILE = Path(__file__).parent / "termeni.json"
+
+
+def termen_text(posted: list[str]) -> tuple[str, str]:
+    """Următorul termen nepublicat din glosar (când s-au terminat, se reia lista)."""
+    terms = json.loads(TERMENI_FILE.read_text(encoding="utf-8"))
+    done = {k[3:] for k in posted if k.startswith("tm:")}
+    left = [t for t in terms if t["id"] not in done] or terms
+    t = left[0]
+    parts = [f"📘 Termenul săptămânii: {t['titlu']}", "", t["text"]]
+    if t.get("exemplu"):
+        parts += ["", f"🧮 Exemplu ipotetic: {t['exemplu']}"]
+    parts += ["", f"📚 Sursă pentru detalii: {t['sursa']}", "", "#educatiefinanciara #termenulsaptamanii"]
+    return t["id"], "\n".join(parts)
+
+
+def run_termen(posted: list[str], key: str) -> None:
+    try:
+        tid, text = termen_text(posted)
+        bad = violates_no_advice(text)
+        if bad:
+            log(f"[termen] conține formulări de tip recomandare ({', '.join(bad)}); nu public.")
+            return
+        message = f"{text}\n\n{DISCLAIMER}"
+        if DRY_RUN:
+            log(f"----- DRY RUN termen -----\n{message}\n-------------------")
+            return
+        pid = publish(message, None)
+        terms_ids = [t["id"] for t in json.loads(TERMENI_FILE.read_text(encoding="utf-8"))]
+        used = {k[3:] for k in posted if k.startswith("tm:")}
+        if set(terms_ids) <= used:  # lista s-a terminat: începem un ciclu nou
+            posted[:] = [k for k in posted if not k.startswith("tm:")]
+        posted += [key, f"tm:{tid}"]
+        extras.append_log({"ts": time.time(), "kind": "termen", "title": text.splitlines()[0],
+                           "source": "glosar propriu, surse oficiale", "post_id": pid})
+        log(f"[termen] publicat: {pid} ({tid})")
+    except Exception as exc:
+        log(f"[termen] nu am publicat: {exc}")
+
+
 def _due(posted: list[str], key: str, cond: bool, force: list[str], name: str) -> bool:
     return (name in force) or (cond and key not in posted)
 
@@ -712,6 +754,23 @@ def run_reports(posted: list[str], force: list[str]) -> None:
                            "își publică calendarele.", log, DRY_RUN)
     else:
         alerts.resolve_alert(alerts.CALENDAR_GAP, log=log, dry_run=DRY_RUN)
+    # termenul săptămânii: miercuri, la ora învățată (3 ore fereastră)
+    week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
+    key = f"x:termen:{week}"
+    th = orar.termen_hour() * 60
+    if _due(posted, key, now.weekday() == 2 and th <= hm < th + 180, force, "termen"):
+        run_termen(posted, key)
+    # orele de postare: recalculate duminica dimineață din interacțiuni
+    if PAGE_TOKEN and ("orar" in force or orar.due_learning(now)):
+        try:
+            old = orar.load()
+            new, body = orar.learn(extras.load_log(), PAGE_TOKEN, GRAPH_VERSION)
+            log(f"[orar] revista {new['revista']}, rezumat vineri {new['weekly']}:00, termen miercuri "
+                f"{new['termen']}:00 (din {new['samples']} postări)")
+            if orar.changed(old, new) or "orar" in force:
+                alerts.post_report(f"🕒 Orele de postare – {now:%d.%m.%Y}", body, log, DRY_RUN)
+        except Exception as exc:
+            log(f"[orar] analiza a eșuat: {exc}")
     # rezumatul zilei: 21:30–22:00
     key = f"x:zilnic:{today}"
     if _due(posted, key, 21 * 60 + 30 <= hm < 22 * 60, force, "zilnic"):
@@ -759,7 +818,7 @@ def _main() -> int:
 
     posted = load_state()
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
-    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar")]
+    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "termen", "orar")]
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
                DRY_RUN, force=extras_force if force else None)
     if not DRY_RUN:

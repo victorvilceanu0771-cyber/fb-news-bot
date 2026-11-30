@@ -411,7 +411,9 @@ def due_tasks(posted: list[str]) -> list[str]:
     # Se reactivează doar cu o sursă de date BVB verificată.
     if BVB_CLOSE_ENABLED and wd < 5 and 18 * 60 <= hm < 21 * 60 and f"x:bvb:{today}" not in posted:
         tasks.append("bvb")
-    if wd == 4 and 18 * 60 + 30 <= hm < 21 * 60 + 30 and f"x:weekly:{today}" not in posted:
+    import orar
+    wh = orar.weekly_hour() * 60
+    if wd == 4 and wh <= hm < wh + 180 and f"x:weekly:{today}" not in posted:
         tasks.append("weekly")
     if wd == 4 and 19 * 60 <= hm < 22 * 60 and f"x:report:{today}" not in posted:
         tasks.append("report")

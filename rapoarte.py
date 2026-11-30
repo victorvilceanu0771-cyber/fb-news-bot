@@ -204,7 +204,7 @@ def monthly_report(log_entries: list[dict], page_token: str, graph_version: str,
         md += ["", "### Recomandare pentru orele revistei presei",
                "Orele cu cea mai bună interacțiune medie (minimum 3 postări): "
                + ", ".join(f"{h:02d}:00" for _, h in sorted(best, key=lambda x: x[1]))
-               + ". Orele actuale ale revistei sunt 09:00, 14:00 și 19:00; se schimbă doar cu aprobarea ta."]
+               + ". Orele revistei se ajustează automat în fiecare duminică (vezi schedule.json)."]
     md += ["", "*Interacțiune = reacții + 2×comentarii + 3×distribuiri.",
            "", f"Arhiva completă a postărilor (pentru Google Sheets): `=IMPORTDATA(\"{REPO_RAW}\")`"]
     if followers is not None:

@@ -1,0 +1,236 @@
+[
+ {
+  "id": "randament-dividend",
+  "titlu": "Randamentul dividendului",
+  "text": "Randamentul dividendului arată cât reprezintă dividendul anual al unei acțiuni din prețul ei de piață. Se calculează împărțind dividendul brut pe acțiune la prețul acțiunii. Pentru că prețul se schimbă zilnic, și randamentul se schimbă: dacă prețul scade, randamentul calculat crește, chiar dacă dividendul rămâne același. Un randament ridicat nu garantează nimic: dividendele viitoare depind de profit și de decizia acționarilor în AGA.",
+  "exemplu": "O acțiune costă 50 de lei, iar dividendul brut propus este de 4 lei pe acțiune. Randamentul dividendului este 4 / 50 = 8%.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "data-ex",
+  "titlu": "Data ex-dividend și data de înregistrare",
+  "text": "Data de înregistrare este ziua în care se stabilește lista acționarilor care primesc dividendul. Pentru că decontarea tranzacțiilor la BVB se face în prezent în a doua zi lucrătoare (T+2), acțiunile trebuie cumpărate cel târziu cu o zi lucrătoare înainte de data ex-dividend. Data ex-dividend este prima zi în care acțiunea se tranzacționează fără dreptul la dividendul respectiv. În acea zi, prețul se ajustează de obicei aproximativ cu valoarea dividendului.",
+  "exemplu": "Dacă data de înregistrare este joi, data ex-dividend este miercuri, iar ultima zi în care cumpărarea mai dă dreptul la dividend este marți (dacă toate sunt zile lucrătoare).",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "bet",
+  "titlu": "Indicele BET",
+  "text": "BET (Bucharest Exchange Trading) este principalul indice al Bursei de Valori București. Urmărește evoluția celor mai tranzacționate companii românești listate pe piața reglementată, ponderate în funcție de capitalizarea free float, cu limite de pondere ca nicio companie să nu domine indicele. Componența se revizuiește periodic. BET reflectă doar variația prețurilor; dividendele nu sunt incluse.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "bet-tr",
+  "titlu": "BET-TR (Total Return)",
+  "text": "BET-TR are aceleași companii ca BET, dar presupune că dividendele încasate sunt reinvestite în acțiuni. De aceea arată randamentul total al unui investitor, nu doar variația prețurilor. Pe termen lung, diferența dintre BET-TR și BET poate fi mare la o bursă cu dividende consistente, cum este BVB. Există și varianta BET-NTR, care ține cont de impozitul pe dividende.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "fidelis",
+  "titlu": "Titlurile de stat Fidelis",
+  "text": "Fidelis este programul prin care Ministerul Finanțelor vinde titluri de stat direct populației, prin intermediul BVB. Oricine are cont la un intermediar autorizat poate subscrie în perioada ofertei. Titlurile au o dobândă fixă, plătită periodic, și o scadență stabilită. După ofertă, se listează la bursă și pot fi vândute înainte de scadență, la prețul pieței de atunci, care poate fi peste sau sub valoarea nominală. Condițiile exacte (dobândă, scadență, regim fiscal) sunt cele din prospectul fiecărei emisiuni.",
+  "sursa": "Ministerul Finanțelor – mfinante.gov.ro; Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "obligatiune",
+  "titlu": "Obligațiunea și cuponul",
+  "text": "O obligațiune este un împrumut acordat unui stat sau unei companii. Investitorul primește dobânzi periodice, numite cupoane, iar la scadență primește înapoi valoarea nominală. Cuponul se calculează la valoarea nominală, nu la prețul pieței. Riscurile principale sunt neplata de către emitent și scăderea prețului obligațiunii când dobânzile din piață cresc.",
+  "exemplu": "O obligațiune cu valoarea nominală de 100 de lei și cupon anual de 6% plătește 6 lei pe an până la scadență, apoi 100 de lei la final.",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "pret-dobanda",
+  "titlu": "De ce scade prețul obligațiunilor când cresc dobânzile",
+  "text": "O obligațiune deja emisă are un cupon fix. Dacă dobânzile din piață cresc, obligațiunile noi plătesc cupoane mai mari, așa că cele vechi sunt mai puțin căutate și prețul lor scade până când randamentul lor se apropie de cel al pieței. Invers, când dobânzile scad, prețul obligațiunilor vechi crește. Efectul e mai puternic la obligațiunile cu scadență lungă.",
+  "exemplu": "O obligațiune perpetuă care plătește 5 lei pe an valorează aproximativ 100 de lei când dobânzile sunt 5% (5 / 0,05) și aproximativ 83,33 lei când dobânzile urcă la 6% (5 / 0,06).",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "per",
+  "titlu": "P/E (prețul raportat la profit)",
+  "text": "P/E arată de câte ori este cuprins profitul anual pe acțiune în prețul acțiunii. Se calculează împărțind prețul acțiunii la profitul pe acțiune (sau capitalizarea la profitul net). Un P/E mic poate însemna o companie ieftină, dar și o piață care se așteaptă ca profitul să scadă. Indicatorul se compară doar între companii din același sector și nu are sens când profitul este negativ.",
+  "exemplu": "O acțiune costă 30 de lei, iar profitul pe acțiune este de 3 lei. P/E = 30 / 3 = 10.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "pbv",
+  "titlu": "P/BV (prețul raportat la valoarea contabilă)",
+  "text": "P/BV compară prețul acțiunii cu valoarea contabilă (capitalurile proprii) pe acțiune. Un P/BV sub 1 înseamnă că piața evaluează compania sub valoarea din bilanț. Indicatorul e folosit mai ales la bănci și companii cu active mari. Valoarea contabilă poate să nu reflecte valoarea reală a activelor, așa că P/BV nu se interpretează singur.",
+  "exemplu": "Capitalizarea este 800 de milioane de lei, iar capitalurile proprii 1 miliard de lei. P/BV = 0,8.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "capitalizare",
+  "titlu": "Capitalizarea bursieră",
+  "text": "Capitalizarea bursieră este valoarea de piață a unei companii listate: numărul total de acțiuni înmulțit cu prețul acțiunii. Se schimbă la fiecare tranzacție. Capitalizarea nu este același lucru cu valoarea întreprinderii, care ține cont și de datorii și de numerar.",
+  "exemplu": "O companie are 100 de milioane de acțiuni, iar prețul este 12 lei. Capitalizarea este 1,2 miliarde de lei.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "free-float",
+  "titlu": "Free float",
+  "text": "Free float este partea din acțiunile unei companii care se tranzacționează efectiv la bursă, adică nu este deținută de acționari strategici, de stat sau de conducere. Un free float mic înseamnă de obicei o lichiditate redusă și prețuri care se pot mișca mai brusc. Indicii BVB folosesc capitalizarea free float pentru a stabili ponderile companiilor.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "lichiditate",
+  "titlu": "Lichiditatea unei acțiuni",
+  "text": "Lichiditatea arată cât de ușor poate fi cumpărată sau vândută o acțiune fără să miște mult prețul. Se vede în volumul zilnic tranzacționat, în numărul de tranzacții și în diferența dintre cel mai bun preț de cumpărare și cel mai bun preț de vânzare. La acțiunile puțin lichide, un ordin mare poate fi executat la prețuri mult diferite de ultimul preț afișat.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "spread",
+  "titlu": "Spread-ul bid-ask",
+  "text": "Bid este cel mai bun preț la care cineva vrea să cumpere, iar ask cel mai bun preț la care cineva vrea să vândă. Diferența dintre ele este spread-ul. Cine cumpără imediat plătește prețul ask, cine vinde imediat primește prețul bid, deci spread-ul este un cost ascuns al tranzacției. Acțiunile lichide au de obicei spread-uri mici.",
+  "exemplu": "Bid 9,90 lei și ask 10,00 lei: spread de 0,10 lei, adică 1% din prețul ask.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "tipuri-ordine",
+  "titlu": "Ordinul limită și ordinul la piață",
+  "text": "Un ordin limită stabilește prețul maxim de cumpărare sau minim de vânzare; se execută doar la acel preț sau la unul mai bun, dar poate să nu se execute deloc. Un ordin la piață se execută imediat, la prețurile disponibile în acel moment, dar prețul final nu este garantat. La acțiunile puțin lichide, diferența dintre cele două poate conta mult.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "decontare",
+  "titlu": "Decontarea T+2",
+  "text": "Decontarea este momentul în care acțiunile ajung efectiv în contul cumpărătorului și banii în contul vânzătorului. La BVB, decontarea se face în prezent la T+2, adică în a doua zi lucrătoare după ziua tranzacției (T). De aceea contează data ex-dividend: o acțiune cumpărată prea târziu nu ajunge în cont până la data de înregistrare.",
+  "sursa": "Depozitarul Central – roclear.ro; Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "diversificare",
+  "titlu": "Diversificarea",
+  "text": "Diversificarea înseamnă împărțirea banilor între mai multe instrumente, companii, sectoare sau clase de active, astfel încât o problemă la una dintre ele să nu afecteze întregul portofoliu. Diversificarea reduce riscul specific unei companii, dar nu elimină riscul de piață, care afectează aproape toate activele în același timp.",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "inflatie",
+  "titlu": "Rata inflației (IPC)",
+  "text": "Inflația măsoară cât de mult cresc prețurile în medie. În România se calculează de INS prin indicele prețurilor de consum (IPC), pe baza unui coș de bunuri și servicii. Rata anuală compară prețurile dintr-o lună cu aceeași lună a anului trecut. Inflația reduce puterea de cumpărare a banilor; de aceea contează randamentul real, adică randamentul după scăderea inflației.",
+  "exemplu": "Un depozit cu dobândă de 6% pe an, într-un an cu inflație de 4%, are un randament real de aproximativ 2%.",
+  "sursa": "Institutul Național de Statistică – insse.ro"
+ },
+ {
+  "id": "dobanda-bnr",
+  "titlu": "Rata dobânzii de politică monetară",
+  "text": "Rata dobânzii de politică monetară este dobânda principală stabilită de Banca Națională a României în ședințele de politică monetară. Influențează dobânzile din piața interbancară și, prin ele, dobânzile la credite și depozite. BNR o crește de regulă ca să tempereze inflația și o reduce când vrea să stimuleze creditarea și economia.",
+  "sursa": "Banca Națională a României – bnr.ro"
+ },
+ {
+  "id": "robor-ircc",
+  "titlu": "ROBOR și IRCC",
+  "text": "ROBOR este dobânda la care băncile își împrumută lei între ele pe piața interbancară, calculată zilnic pentru mai multe scadențe. IRCC (indicele de referință pentru creditele consumatorilor) se calculează trimestrial de BNR din tranzacțiile interbancare și se aplică la creditele noi în lei cu dobândă variabilă acordate persoanelor fizice. Ambele se modifică în timp, deci ratele creditelor legate de ele se pot schimba.",
+  "sursa": "Banca Națională a României – bnr.ro"
+ },
+ {
+  "id": "curs-bnr",
+  "titlu": "Cursul de referință BNR",
+  "text": "Cursul de referință este cursul de schimb comunicat de BNR în fiecare zi lucrătoare, pe baza cotațiilor din piața valutară interbancară. Este folosit ca reper în contracte, în contabilitate și în calculul unor taxe. Cursul la care o bancă vinde sau cumpără valută de la clienți este diferit și include marja băncii.",
+  "sursa": "Banca Națională a României – bnr.ro"
+ },
+ {
+  "id": "volatilitate",
+  "titlu": "Volatilitatea",
+  "text": "Volatilitatea măsoară cât de mult variază prețul unui activ într-o perioadă. Se exprimă de obicei ca abatere standard anualizată a randamentelor. Volatilitatea mare înseamnă mișcări mai ample în ambele direcții, adică un risc mai mare, nu neapărat pierderi. Volatilitatea istorică privește trecutul; volatilitatea implicită este cea dedusă din prețurile opțiunilor.",
+  "exemplu": "O volatilitate anualizată de 32% corespunde, aproximativ, unei variații zilnice tipice de 32% / √252 ≈ 2%.",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "etf",
+  "titlu": "ETF-ul",
+  "text": "Un ETF (exchange traded fund) este un fond de investiții ale cărui unități se tranzacționează la bursă, ca o acțiune. Cele mai multe ETF-uri urmăresc un indice, de exemplu un indice bursier sau unul de obligațiuni, și au costuri de administrare de obicei mai mici decât fondurile administrate activ. Valoarea unității urmează valoarea activelor din fond, dar prețul de pe bursă poate fi ușor diferit.",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro; Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "vuan",
+  "titlu": "VUAN (valoarea unitară a activului net)",
+  "text": "La un fond deschis de investiții, VUAN este valoarea unei unități de fond: activul net al fondului (activele minus datoriile) împărțit la numărul de unități. Se calculează de regulă zilnic, iar subscrierile și răscumpărările se fac la VUAN, la care se pot adăuga comisioane. Randamentul fondului se vede în evoluția VUAN.",
+  "exemplu": "Un fond are active nete de 50 de milioane de lei și 2 milioane de unități. VUAN = 25 de lei.",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "aga",
+  "titlu": "AGA (Adunarea Generală a Acționarilor)",
+  "text": "AGA este organul de conducere în care votează acționarii. Adunarea ordinară aprobă, printre altele, situațiile financiare anuale, repartizarea profitului și dividendele, iar adunarea extraordinară decide schimbări importante, precum majorările de capital sau modificarea actului constitutiv. Pentru companiile listate, convocarea, ordinea de zi și hotărârile se publică prin rapoarte curente.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "raport-curent",
+  "titlu": "Raportul curent",
+  "text": "Raportul curent este informarea publică pe care o companie listată o trimite bursei și ASF despre evenimentele care pot influența prețul acțiunilor: rezultate, dividende, contracte importante, schimbări în conducere, tranzacții cu părți afiliate. Rapoartele se publică pe site-ul BVB și sunt sursa oficială a acestor informații.",
+  "sursa": "Bursa de Valori București – bvb.ro; Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "majorare-capital",
+  "titlu": "Majorarea de capital și dreptul de preferință",
+  "text": "La o majorare de capital, compania emite acțiuni noi ca să atragă bani. Acționarii existenți primesc de regulă drepturi de preferință, care le permit să cumpere acțiuni noi proporțional cu deținerea, ca să nu fie diluați. Drepturile de preferință pot fi uneori tranzacționate la bursă într-o perioadă limitată.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "randament-total",
+  "titlu": "Randamentul total",
+  "text": "Randamentul total al unei investiții adună câștigul sau pierderea din preț și veniturile încasate (dividende sau cupoane) în perioada analizată. Comparat doar pe variația prețului, un activ cu dividende mari poate părea mai slab decât este în realitate.",
+  "exemplu": "Cumpărare la 100 de lei, dividend încasat de 5 lei, preț după un an 98 de lei. Randament total = (98 − 100 + 5) / 100 = 3%.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "dobanda-compusa",
+  "titlu": "Dobânda compusă",
+  "text": "Dobânda compusă înseamnă că dobânda câștigată se adaugă la suma inițială și produce, la rândul ei, dobândă. Pe perioade lungi, efectul crește mult valoarea finală față de dobânda simplă. Același principiu funcționează în sens invers pentru datorii și pentru comisioanele anuale.",
+  "exemplu": "1.000 de lei la 5% pe an, cu dobânda reinvestită: după 10 ani ≈ 1.629 de lei (1.000 × 1,05^10). Cu dobândă simplă ar fi 1.500 de lei.",
+  "sursa": "Banca Națională a României – bnr.ro"
+ },
+ {
+  "id": "fci",
+  "titlu": "Fondul de Compensare a Investitorilor",
+  "text": "Fondul de Compensare a Investitorilor (FCI) despăgubește investitorii, până la un plafon stabilit prin lege, dacă un intermediar autorizat (o firmă de brokeraj) devine incapabil să le returneze banii sau instrumentele financiare deținute în numele lor. FCI nu acoperă pierderile din scăderea prețurilor la bursă.",
+  "sursa": "Autoritatea de Supraveghere Financiară – asfromania.ro"
+ },
+ {
+  "id": "payout",
+  "titlu": "Rata de distribuire a dividendelor",
+  "text": "Rata de distribuire (payout ratio) arată ce parte din profitul net al anului se plătește acționarilor ca dividende. O rată mare înseamnă dividende generoase acum, dar mai puțini bani păstrați pentru investiții. O rată peste 100% înseamnă că se distribuie mai mult decât profitul anului, din rezerve.",
+  "exemplu": "Profit net de 200 de milioane de lei, dividende totale de 150 de milioane: rata de distribuire este 75%.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "eps",
+  "titlu": "Profitul pe acțiune (EPS)",
+  "text": "Profitul pe acțiune este profitul net al companiei împărțit la numărul de acțiuni. Permite compararea profitului cu prețul unei singure acțiuni și stă la baza indicatorului P/E. Dacă numărul de acțiuni crește, de exemplu printr-o majorare de capital, profitul pe acțiune poate scădea chiar dacă profitul total crește.",
+  "exemplu": "Profit net de 60 de milioane de lei și 20 de milioane de acțiuni: EPS = 3 lei pe acțiune.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "marja",
+  "titlu": "Marja de profit",
+  "text": "Marja netă arată ce procent din cifra de afaceri rămâne ca profit net după toate cheltuielile și impozitele. Marjele diferă mult între sectoare: comerțul are de obicei marje mici, iar unele companii de utilități sau tehnologie, marje mari. Evoluția marjei în timp spune adesea mai mult decât nivelul ei.",
+  "exemplu": "Cifră de afaceri de 500 de milioane de lei și profit net de 40 de milioane: marja netă este 8%.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "ebitda",
+  "titlu": "EBITDA",
+  "text": "EBITDA este profitul înainte de dobânzi, impozite, amortizare și depreciere. Arată cât generează activitatea de bază a companiei, fără efectul modului de finanțare și al investițiilor trecute. Nu este același lucru cu numerarul generat, pentru că nu ține cont de investițiile necesare și de variația capitalului de lucru.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "datorie-neta",
+  "titlu": "Datoria netă",
+  "text": "Datoria netă este datoria financiară a companiei (credite, obligațiuni emise) minus numerarul și echivalentele de numerar. O datorie netă negativă înseamnă că firma are mai mulți bani decât datorii. Raportul datorie netă / EBITDA arată în câți ani ar putea fi rambursată datoria din profitul operațional, cu toate limitele acestei aproximări.",
+  "exemplu": "Credite de 300 de milioane de lei și numerar de 120 de milioane: datoria netă este 180 de milioane de lei.",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ },
+ {
+  "id": "rating",
+  "titlu": "Ratingul de țară",
+  "text": "Ratingul de țară este evaluarea unei agenții (de exemplu S&P, Moody's sau Fitch) privind capacitatea unui stat de a-și plăti datoriile. Categoria „investment grade” începe la BBB− (S&P și Fitch), respectiv Baa3 (Moody's). Perspectiva (pozitivă, stabilă, negativă) arată direcția posibilă a următoarei modificări. Ratingul influențează costul la care statul și companiile se împrumută.",
+  "sursa": "Ministerul Finanțelor – mfinante.gov.ro"
+ },
+ {
+  "id": "split",
+  "titlu": "Splitul de acțiuni",
+  "text": "La un split, fiecare acțiune este împărțită în mai multe acțiuni noi, iar prețul se ajustează în aceeași proporție. Valoarea totală a deținerii nu se schimbă. Companiile fac split ca să reducă prețul unei acțiuni și să o facă mai accesibilă. Operațiunea inversă, comasarea acțiunilor, se numește reverse split.",
+  "exemplu": "La un split 1:10, cine avea 10 acțiuni la 200 de lei (2.000 de lei) are 100 de acțiuni la 20 de lei (tot 2.000 de lei).",
+  "sursa": "Bursa de Valori București – bvb.ro"
+ }
+]

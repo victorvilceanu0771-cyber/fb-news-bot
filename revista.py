@@ -1,4 +1,4 @@
-"""Revista presei: de 3 ori pe zi, o singură postare cu cele mai relevante subiecte care NU au trecut
+"""Revista presei: de 3 ori pe zi (orele vin din orar.py / schedule.json), o singură postare cu cele mai relevante subiecte care NU au trecut
 pragul de publicare individuală (scor 40–59), fiecare cu sursa trecută. Linkurile către articolele
 originale sunt puse în primul comentariu al postării.
 """
@@ -10,8 +10,9 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import orar
+
 RO = ZoneInfo("Europe/Bucharest")
-SLOTS = [(9, 0), (14, 0), (19, 0)]  # ora României
 SLOT_WINDOW_MIN = 40                # cât timp după ora fixă se mai poate publica revista
 MIN_ITEMS, MAX_ITEMS = 5, 10
 MIN_SCORE = 40
@@ -22,13 +23,14 @@ def due_slot(posted: list[str], force: bool = False) -> str | None:
     """Întoarce cheia slotului curent (ex. „09”) dacă revista e scadentă și nepublicată."""
     now = datetime.now(RO)
     today = now.strftime("%Y-%m-%d")
-    for h, m in SLOTS:
+    slots = [(h, 0) for h in orar.revista_hours()]  # ora României, învățate din statistici
+    for h, m in slots:
         start = now.replace(hour=h, minute=m, second=0, microsecond=0)
         delta = (now - start).total_seconds() / 60
         key = f"x:revista-{h:02d}:{today}"
         if (force or 0 <= delta < SLOT_WINDOW_MIN) and key not in posted:
             if force:
-                return f"{h:02d}" if 0 <= delta < 600 else f"{SLOTS[0][0]:02d}"
+                return f"{h:02d}" if 0 <= delta < 600 else f"{slots[0][0]:02d}"
             return f"{h:02d}"
     return None
 
