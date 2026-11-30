@@ -1,7 +1,11 @@
 {
- "revista": [9, 14, 19],
+ "revista": [
+  9,
+  14,
+  19
+ ],
  "weekly": 18,
  "termen": 12,
- "updated": "",
+ "updated": "2026-11-30",
  "samples": 0
 }
