@@ -475,5 +475,70 @@
 "region": "global",
 "link": "https://www.mediafax.ro/externe/opec-nu-reuseste-sa-ajunga-la-un-acord-pentru-2027-disputa-cu-irakul-complica-viitorul-pietei-petrolului-23851865",
 "post_id": "1042739588919164_122130766947119031"
+},
+{
+"ts": 1796022091.4196239,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 30.11.2026, ora 09:00",
+"post_id": "1042739588919164_122130768399119031",
+"items": [
+{
+"title": "Decizie discretă de creștere a salariilor la stat. Guvernul explică noile reguli privind majorările salariale și angajările: Avem un deficit de specialiști nerezolvat deoarece nu exista o asumare la nivelul Executivului",
+"source": "Profit.ro",
+"link": "https://www.profit.ro/stiri/politic/decizie-discreta-crestere-salariilor-stat-guvernul-explica-noile-reguli-privind-majorarile-salariale-angajarile-avem-deficit-specialisti-nerezolvat-deoarece-exista-asumare-nivelul-executivului-23018966?utm_source=Rss&utm_medium=Referral&utm_campaign=Cross"
+},
+{
+"title": "Bank of Japan flags monthly core inflation could exceed 3% in 2027, raising rate hike expectations",
+"source": "CNBC",
+"link": "https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html"
+},
+{
+"title": "Ce spune Guvernul despre angajările la stat. „Luni de zile, Romgaz sau Hidroelectrica nu și-au putut completa deficitul de specialiști”",
+"source": "Digi24",
+"link": "https://www.digi24.ro/stiri/actualitate/politica/ce-spune-guvernul-despre-angajarile-la-stat-luni-de-zile-romgaz-sau-hidroelectrica-nu-si-au-putut-completa-deficitul-de-specialisti-4057851"
+},
+{
+"title": "StanChart Set to Arrange Rare $600 Million Emerging-Market CLO",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-11-30/stanchart-set-to-arrange-rare-600-million-emerging-market-clo"
+},
+{
+"title": "FTSE 100 Live: UK Stocks to Rise as Global Stock Momentum Extends",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/live-blog/2026-11-30/ftse-100-live-updates-pound-gilts-oil-prices-ai-stocks-gbp-what-s-moving-uk-markets-right-now-markets-today"
+},
+{
+"title": "Battle for Control of Tata Group in Legal Limbo",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-11-30/battle-for-control-of-tata-group-in-legal-limbo-video"
+},
+{
+"title": "Blackstone Said to Near ShyaHsin Sale to CPE at $1 Billion Value",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-11-30/blackstone-said-to-near-shyahsin-sale-to-cpe-at-1-billion-value"
+},
+{
+"title": "Clariant Agrees to $4.7 Billion Acquisition of New-York Listed Ashland",
+"source": "The Wall Street Journal",
+"link": "https://www.wsj.com/business/deals/clariant-agrees-to-4-7-billion-acquisition-of-new-york-listed-ashland-b0897809?mod=rss_markets_main"
+},
+{
+"title": "Japan’s 2-Year Bond Sale Sees Weaker Demand as Ueda Signals Hike",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-11-30/japan-s-two-year-bond-sale-demand-weaker-than-12-month-average"
+},
+{
+"title": "Oil Prices Head for Monthly Loss Despite Escalating Middle East Tensions",
+"source": "OilPrice",
+"link": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Head-for-Monthly-Loss-Despite-Escalating-Middle-East-Tensions.html"
+}
+]
+},
+{
+"ts": 1796022091.427498,
+"kind": "rejected",
+"title": "Facturi mai mari la electricitate. Electrica Furnizare crește tarifele de la 1 ianuarie",
+"score": 71,
+"reason": "sursa nu are conținut suficient (doar un titlu scurt)"
 }
 ]
