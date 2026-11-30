@@ -57,6 +57,46 @@ PAGE_TOKEN = os.getenv("FB_PAGE_TOKEN", "")
 PAGE_NAME = os.getenv("FB_PAGE_NAME", "finan")  # o parte din numele Paginii
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# modele de rezervă, cu cote separate, folosite când modelul principal răspunde 429 (cotă epuizată)
+GEMINI_FALLBACKS = [m for m in os.getenv("GEMINI_FALLBACKS", "gemini-2.5-flash-lite,gemini-2.0-flash").split(",") if m]
+GEMINI_PAUSE_MIN = 60  # după epuizarea tuturor cotelor, botul nu mai cheamă Gemini o oră
+
+
+class GeminiQuota(Exception):
+    """Toate modelele Gemini au răspuns 429 (cotă epuizată)."""
+
+
+def _gemini_call(prompt: str, temperature: float) -> dict:
+    """Trimite promptul la Gemini; încearcă modelul principal, apoi modelele de rezervă.
+    Întoarce obiectul JSON din răspuns. Ridică GeminiQuota dacă toate cotele sunt epuizate."""
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
+    quota_hits, last_exc = 0, None
+    models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACKS if m != GEMINI_MODEL]
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for attempt in range(2):
+            try:
+                r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=90)
+                if r.status_code == 429:
+                    quota_hits += 1
+                    log(f"Gemini {model}: cotă epuizată (429).")
+                    break  # trecem la modelul următor
+                if r.status_code in (500, 503):
+                    raise requests.HTTPError(f"HTTP {r.status_code}")
+                r.raise_for_status()
+                raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                data = json.loads(re.sub(r"^```(?:json)?|```$", "", raw.strip()).strip())
+                if model != GEMINI_MODEL:
+                    log(f"Gemini: am folosit modelul de rezervă {model}.")
+                return data[0] if isinstance(data, list) else data
+            except (requests.Timeout, requests.ConnectionError, requests.HTTPError, ValueError, KeyError) as exc:
+                last_exc = exc
+                log(f"Gemini {model} – încercarea {attempt + 1} eșuată ({exc}).")
+                time.sleep(8 * (attempt + 1))
+    if quota_hits == len(models):
+        raise GeminiQuota("toate modelele Gemini au cota epuizată")
+    raise RuntimeError(f"Gemini nu a răspuns: {last_exc}")
 GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v24.0")
 POSTS_PER_RUN = int(os.getenv("POSTS_PER_RUN", "1"))
 MAX_AGE_HOURS = float(os.getenv("MAX_AGE_HOURS", "8"))
@@ -74,7 +114,19 @@ UA = "Mozilla/5.0 (compatible; VVFinanteNewsBot/1.0)"
 DISCLAIMER = "ℹ️ Informație cu caracter general, nu reprezintă recomandare de investiții."
 
 
+_SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
+                    "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
+                    "Știre urgentă", "[moderare]")
+
+
 def log(msg: str) -> None:
+    summary = os.getenv("GITHUB_STEP_SUMMARY")
+    if summary and any(m in msg for m in _SUMMARY_MARKERS):
+        try:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(f"- {time.strftime('%H:%M:%S')} {msg.splitlines()[0][:300]}\n")
+        except Exception:
+            pass
     print(msg, flush=True)
 
 
@@ -278,7 +330,9 @@ PROMPT = """Ești editorul Paginii de Facebook „Victor Vîlceanu finanțe”, 
 Scrie O postare în limba română despre știrea de mai jos (subiectul a fost deja ales de algoritmul de relevanță).
 
 Reguli:
-- primul rând: un titlu scurt, cu un emoji potrivit (📈 📉 🏦 💶 🛢️ 🌍);
+- primul rând: un titlu concret, cu un emoji potrivit (📈 📉 🏦 💶 🛢️ 🌍) la început: numește subiectul principal
+  (compania, instituția sau țara) și faptul-cheie, ideal cu cifra principală (ex. „📉 Hidroelectrica: cheltuieli de personal
+  de 191 mil. lei în T3, cu aproape 30% mai mici”). Evită titlurile vagi ca „Mișcări pe piața de capital” sau „Dinamica X”;
 - 2–4 propoziții de rezumat, factuale, cu cifrele din știre, scrise cu cuvintele tale (nu copia textul sursei);
 - dacă e relevant, o propoziție despre de ce contează pentru un investitor român (BVB, EUR/RON, dobânzi) – fără speculații;
 - conținut STRICT informativ: NU face recomandări de investiții (cumpărare/vânzare/păstrare), NU folosi imperative
@@ -309,29 +363,7 @@ def ask_gemini(item: dict, strict: bool = False, fix_numbers: list[str] | None =
         listing += ("\n\nATENȚIE: varianta anterioară conținea formulări care pot fi citite ca recomandare de investiții. "
                     "Scrie strict informativ: fapte și cifre, fără verbe la imperativ, fără „oportunitate”, „potențial”, "
                     "„atractiv”, „merită”, „buy/sell”, fără prețuri-țintă și fără aprecieri despre evoluția viitoare a prețului.")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    body = {
-        "contents": [{"parts": [{"text": PROMPT.format(items=listing)}]}],
-        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
-    }
-    resp = None
-    for attempt in range(3):  # Gemini mai are întârzieri ocazionale
-        try:
-            resp = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=90)
-            if resp.status_code in (429, 500, 503) and attempt < 2:
-                raise requests.HTTPError(f"HTTP {resp.status_code}")
-            resp.raise_for_status()
-            break
-        except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as exc:
-            if attempt == 2:
-                raise
-            log(f"Gemini – încercarea {attempt + 1} eșuată ({exc}), reîncerc...")
-            time.sleep(10 * (attempt + 1))
-    raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-    raw = re.sub(r"^```(?:json)?|```$", "", raw.strip()).strip()
-    data = json.loads(raw)
-    if isinstance(data, list):
-        data = data[0]
+    data = _gemini_call(PROMPT.format(items=listing), 0.1)
     text = (data.get("text") or "").strip()
     if not text:
         raise ValueError("Gemini a întors un text gol")
@@ -360,21 +392,7 @@ def gemini_json(prompt: str, temperature: float = 0.1) -> dict:
     """Apel Gemini care întoarce obiectul JSON din răspuns."""
     if not GEMINI_KEY:
         return {}
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
-    for attempt in range(3):
-        try:
-            r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=90)
-            r.raise_for_status()
-            raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            data = json.loads(re.sub(r"^```(?:json)?|```$", "", raw.strip()).strip())
-            return data[0] if isinstance(data, list) else data
-        except Exception:
-            if attempt == 2:
-                raise
-            time.sleep(10 * (attempt + 1))
-    return {}
+    return _gemini_call(prompt, temperature)
 
 
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
@@ -436,6 +454,44 @@ def source_line(p: dict) -> str:
     if others:
         line += "\nSubiect relatat și de: " + ", ".join(others[:4])
     return line
+
+
+# subiecte recurente: cel mult o postare despre fiecare la ENTITY_GAP_H ore
+TOPIC_KEYS = {"opec": "OPEC", "fed": "Fed", "rezerva federală": "Fed", "rezerva federala": "Fed",
+              "bce": "BCE", "ecb": "BCE", "lagarde": "BCE", "bnr": "BNR", "anaf": "ANAF", "fmi": "FMI", "imf": "FMI",
+              "s&p": "rating", "fitch": "rating", "moody": "rating", "deficit": "deficit", "inflați": "inflație",
+              "inflati": "inflație", "inflation": "inflație", "trump": "Trump", "nvidia": "NVDA", "spacex": "SpaceX"}
+ENTITY_GAP_H = 4
+
+
+def entities(p: dict) -> set[str]:
+    """Emitenții și subiectele recurente din titlul știrii (ex. {'H2O'}, {'OPEC'})."""
+    t = relevance._norm(p.get("title", ""))
+    ents = set(relevance.extract_tickers(t))
+    tf = relevance._fold(t)
+    for k, v in TOPIC_KEYS.items():
+        if re.search(r"(?<![a-z])" + re.escape(relevance._fold(k)) + r"(?![a-z])", tf):
+            ents.add(v)
+    return ents
+
+
+def recent_entities(posted: list[str] | None = None, hours: float = ENTITY_GAP_H) -> set[str]:
+    """Emitenții și subiectele știrilor publicate în ultimele `hours` ore (din jurnalul postărilor)."""
+    cutoff = time.time() - hours * 3600
+    out: set[str] = set()
+    for e in extras.load_log():
+        if e.get("kind") == "news" and e.get("ts", 0) >= cutoff:
+            out |= entities(e)
+    return out
+
+
+def gemini_paused(posted: list[str]) -> float:
+    """Minutele de pauză rămase după epuizarea cotei Gemini (0 = fără pauză)."""
+    ts = [float(k[3:]) for k in posted if k.startswith("gq:")]
+    if not ts:
+        return 0
+    left = GEMINI_PAUSE_MIN - (time.time() - max(ts)) / 60
+    return max(0, left)
 
 
 def source_substance(p: dict) -> int:
@@ -731,13 +787,38 @@ def _main() -> int:
 
     errors = published = 0
     floor = MIN_SCORE if backups_ok else URGENT_SCORE
-    attempts = chosen + [r for r in reps if r["score"] >= floor and r not in chosen][:2]
+    attempts = chosen + [r for r in reps if r["score"] >= floor and r not in chosen][:6]
+    paused = gemini_paused(posted)
+    if paused:
+        log(f"Gemini e în pauză după epuizarea cotei (mai sunt {paused:.0f} min); nu public știri la această rulare.")
+        return 0
+    recent_ents = recent_entities(posted)
     for p in attempts:
         if published >= len(chosen):
             break
+        # fără conținut suficient la sursă: nu cheltuim un apel Gemini; poate reapare mai complet din altă sursă
+        if source_substance(p) < 120:
+            log(f"Sar peste [{p['score']}] {p['title'][:70]} – sursa are doar titlul.")
+            continue
+        # același emitent / subiect publicat în ultimele ore: evităm șirurile de postări despre același lucru
+        clash = entities(p) & recent_ents
+        if clash:
+            log(f"Sar peste [{p['score']}] {p['title'][:70]} – am publicat de curând despre {', '.join(sorted(clash))}.")
+            continue
         if GEMINI_KEY:
             try:
                 text, problem = write_post(p)
+            except GeminiQuota as exc:
+                posted[:] = [k for k in posted if not k.startswith("gq:")] + [f"gq:{time.time():.0f}"]
+                log(f"Gemini: {exc}. Pauză {GEMINI_PAUSE_MIN} min, fără eroare de rulare.")
+                alerts.raise_alert(alerts.GEMINI_QUOTA,
+                                   "Cota gratuită Gemini (inclusiv modelele de rezervă) s-a epuizat, deci botul nu poate scrie "
+                                   f"postări noi. Reîncearcă automat la fiecare {GEMINI_PAUSE_MIN} de minute; cota zilnică se "
+                                   "resetează în jurul orei 10:00 (ora României). Alerta se închide singură când Gemini "
+                                   "răspunde din nou.", log, DRY_RUN)
+                if not DRY_RUN:
+                    save_state(posted)
+                return 0
             except Exception as exc:
                 log(f"Gemini a eșuat ({exc}); nu public nimic la această rulare.")
                 fails = int(next((k[3:] for k in posted if k.startswith("gf:")), "0")) + 1
@@ -749,9 +830,10 @@ def _main() -> int:
                 if not DRY_RUN:
                     save_state(posted)
                 return 1
-            if any(k.startswith("gf:") for k in posted):
-                posted[:] = [k for k in posted if not k.startswith("gf:")]
+            if any(k.startswith(("gf:", "gq:")) for k in posted):
+                posted[:] = [k for k in posted if not k.startswith(("gf:", "gq:"))]
                 alerts.resolve_alert(alerts.GEMINI_DOWN, log=log, dry_run=DRY_RUN)
+                alerts.resolve_alert(alerts.GEMINI_QUOTA, log=log, dry_run=DRY_RUN)
             if problem:
                 log(f"RESPINS [{p['score']}] {p['title'][:80]} – {problem}. Nu îl mai încerc; trec la următorul.")
                 if not DRY_RUN:

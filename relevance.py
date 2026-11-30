@@ -213,6 +213,8 @@ RECOMMENDATION = [
     "rally to follow", "% rally", "will rally", "set to soar", "could soar", "could double", "could triple",
     "should bottom", "bottom soon", "upside of", "% upside", "downside of", "% downside", "price forecast",
     "prognoză de preț", "prognoza de pret", "ar putea crește cu", "ar putea creste cu",
+    "what to buy", "here's what to buy", "stocks to own", "time to buy", "buy now", "should buy",
+    "ce să cumperi", "ce sa cumperi", "de cumpărat acum", "de cumparat acum",
 ]
 
 
@@ -393,7 +395,8 @@ MATERIAL_STEMS = ["acțiun", "actiun", "cotați", "cotati", "bursă", "bursa", "
                   "scump", "ieftin", "preț", "pret", "dividend", "achiziți", "achizit", "fuziun", "contract",
                   "concedier", "restructur", "emisiun", "obligațiun", "obligatiun"]
 # subiecte fără legătură cu piața (cultură, CSR, evenimente)
-NON_MARKET = ["muzeu", "muzeul", "expoziți", "expoziti", "festival", "concert", "sponsoriz", "donați", "donati",
+NON_MARKET = ["arheolog", "viking", "descoperit sub", "dinozaur", "tezaur viking", "tezaurul viking", "comoară", "comoara",
+              "fotbal", "meci", "campionat", "horoscop", "vedet", "muzeu", "muzeul", "expoziți", "expoziti", "festival", "concert", "sponsoriz", "donați", "donati",
               "aniversar", "gală", "gala", "premiul", "premiu", "campanie socială", "campanie sociala",
               "voluntar", "patrimoniu cultural", "trece în administrarea", "trece in administrarea",
               "institutul", "museum", "exhibition", "charity", "donation"]

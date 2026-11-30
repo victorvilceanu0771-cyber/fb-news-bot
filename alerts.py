@@ -84,6 +84,7 @@ def resolve_alert(title: str, note: str = "Problema nu mai apare; închid alerta
 TOKEN_BAD = "⚠️ Bot Facebook: tokenul nu mai este valid"
 TOKEN_EXPIRING = "⚠️ Bot Facebook: tokenul expiră în curând"
 GEMINI_DOWN = "⚠️ Bot Facebook: Gemini nu răspunde"
+GEMINI_QUOTA = "⚠️ Bot Facebook: cota Gemini s-a epuizat"
 SOURCES_DOWN = "⚠️ Bot Facebook: multe surse RSS nu răspund"
 NO_POSTS = "⚠️ Bot Facebook: nicio postare de mai multe ore"
 PUBLISH_FAIL = "⚠️ Bot Facebook: publicarea pe Pagină eșuează"
