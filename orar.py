@@ -79,34 +79,21 @@ def _score(v: dict) -> int:
 
 
 def fetch_engagement(post_ids: list[str], page_token: str, graph_version: str, log=print) -> dict[str, int]:
-    """Interacțiunea fiecărei postări, cerută în loturi de câte 50. Dacă un lot e refuzat (de obicei
-    pentru că o postare a fost ștearsă), lotul se cere postare cu postare."""
+    """Interacțiunea fiecărei postări (o cerere pe postare, 8 în paralel; parametrul „ids” e
+    retras în Graph API v26+). Postările șterse sau inaccesibile sunt ignorate."""
+    from concurrent.futures import ThreadPoolExecutor
     base = f"https://graph.facebook.com/{graph_version}"
-    out: dict[str, int] = {}
-    errors: list[str] = []
-    for i in range(0, len(post_ids), 50):
-        chunk = post_ids[i:i + 50]
+
+    def one(pid: str):
         try:
-            d = requests.get(f"{base}/", params={"ids": ",".join(chunk), "fields": FIELDS,
-                                                 "access_token": page_token}, timeout=40).json()
-        except Exception as exc:
-            d = {"error": {"message": str(exc)}}
-        if isinstance(d, dict) and "error" in d:
-            errors.append(str(d["error"].get("message", d["error"]))[:150])
-            for pid in chunk:
-                try:
-                    v = requests.get(f"{base}/{pid}", params={"fields": FIELDS, "access_token": page_token},
-                                     timeout=20).json()
-                except Exception:
-                    continue
-                if isinstance(v, dict) and "error" not in v:
-                    out[pid] = _score(v)
-            continue
-        for pid, v in (d or {}).items():
-            if isinstance(v, dict) and "error" not in v:
-                out[pid] = _score(v)
-    if errors:
-        log(f"[orar] Graph a refuzat {len(errors)} loturi ({errors[0]}); am cerut postările una câte una.")
+            v = requests.get(f"{base}/{pid}", params={"fields": FIELDS, "access_token": page_token},
+                             timeout=20).json()
+            return pid, (_score(v) if isinstance(v, dict) and "error" not in v else None)
+        except Exception:
+            return pid, None
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        out = {pid: sc for pid, sc in ex.map(one, post_ids) if sc is not None}
     log(f"[orar] interacțiuni citite pentru {len(out)} din {len(post_ids)} postări.")
     return out
 
