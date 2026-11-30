@@ -58,7 +58,31 @@ PAGE_NAME = os.getenv("FB_PAGE_NAME", "finan")  # o parte din numele Paginii
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 # modele de rezervă, cu cote separate, folosite când modelul principal răspunde 429 (cotă epuizată)
-GEMINI_FALLBACKS = [m for m in os.getenv("GEMINI_FALLBACKS", "gemini-2.5-flash-lite,gemini-2.0-flash").split(",") if m]
+GEMINI_FALLBACKS = [m for m in os.getenv("GEMINI_FALLBACKS", "").split(",") if m]  # opțional, altfel se descoperă automat
+_DISCOVERED: list[str] | None = None
+
+
+def _fallback_models() -> list[str]:
+    """Modelele „flash” disponibile pe cheia curentă (cerute o singură dată pe rulare), cele „lite” primele."""
+    global _DISCOVERED
+    if GEMINI_FALLBACKS:
+        return GEMINI_FALLBACKS
+    if _DISCOVERED is None:
+        _DISCOVERED = []
+        try:
+            r = requests.get("https://generativelanguage.googleapis.com/v1beta/models",
+                             headers={"x-goog-api-key": GEMINI_KEY}, params={"pageSize": 200}, timeout=30)
+            for m in r.json().get("models", []):
+                name = m.get("name", "").split("/")[-1]
+                methods = m.get("supportedGenerationMethods", [])
+                if ("generateContent" in methods and "flash" in name and name != GEMINI_MODEL
+                        and not re.search(r"image|tts|audio|live|embed|preview|exp|thinking", name)):
+                    _DISCOVERED.append(name)
+            _DISCOVERED.sort(key=lambda n: (0 if "lite" in n else 1, -len(n)))
+            log(f"Gemini: modele de rezervă disponibile: {', '.join(_DISCOVERED[:5]) or 'niciunul'}")
+        except Exception as exc:
+            log(f"Gemini: nu am putut lista modelele ({exc}).")
+    return _DISCOVERED[:3]
 GEMINI_PAUSE_MIN = 60  # după epuizarea tuturor cotelor, botul nu mai cheamă Gemini o oră
 
 
@@ -72,15 +96,25 @@ def _gemini_call(prompt: str, temperature: float) -> dict:
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
     quota_hits, last_exc = 0, None
-    models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACKS if m != GEMINI_MODEL]
-    for model in models:
+    models = [GEMINI_MODEL]
+    tried_fallbacks = False
+    i = 0
+    while i < len(models):
+        model = models[i]
+        i += 1
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         for attempt in range(2):
             try:
                 r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=90)
-                if r.status_code == 429:
-                    quota_hits += 1
-                    log(f"Gemini {model}: cotă epuizată (429).")
+                if r.status_code in (429, 404):
+                    if r.status_code == 429:
+                        quota_hits += 1
+                        log(f"Gemini {model}: cotă epuizată (429).")
+                    else:
+                        log(f"Gemini {model}: model indisponibil (404).")
+                    if not tried_fallbacks:
+                        tried_fallbacks = True
+                        models += [m for m in _fallback_models() if m not in models]
                     break  # trecem la modelul următor
                 if r.status_code in (500, 503):
                     raise requests.HTTPError(f"HTTP {r.status_code}")
@@ -94,8 +128,8 @@ def _gemini_call(prompt: str, temperature: float) -> dict:
                 last_exc = exc
                 log(f"Gemini {model} – încercarea {attempt + 1} eșuată ({exc}).")
                 time.sleep(8 * (attempt + 1))
-    if quota_hits == len(models):
-        raise GeminiQuota("toate modelele Gemini au cota epuizată")
+    if quota_hits:
+        raise GeminiQuota(f"cota Gemini e epuizată (modele încercate: {', '.join(models)})")
     raise RuntimeError(f"Gemini nu a răspuns: {last_exc}")
 GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v24.0")
 POSTS_PER_RUN = int(os.getenv("POSTS_PER_RUN", "1"))
