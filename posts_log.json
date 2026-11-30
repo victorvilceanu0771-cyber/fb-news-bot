@@ -456,5 +456,24 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/videos/2026-11-30/leon-opec-faces-surplus-as-oil-demand-slows-video",
 "post_id": "1042739588919164_122130766203119031"
+},
+{
+"ts": 1796019937.6999645,
+"kind": "rejected",
+"title": "Australia stocks higher at close of trade; S&P/ASX 200 up 1.08%",
+"score": 62,
+"reason": "sursa nu are conținut suficient (doar un titlu scurt)"
+},
+{
+"ts": 1796019946.179267,
+"kind": "news",
+"title": "OPEC+ nu reușește să ajungă la un acord pentru 2027. Disputa cu Irakul complică viitorul pieței petrolului",
+"source": "Mediafax",
+"headline": "OPEC+ și viitorul pieței petrolului 🛢️",
+"score": 60,
+"category": "oil",
+"region": "global",
+"link": "https://www.mediafax.ro/externe/opec-nu-reuseste-sa-ajunga-la-un-acord-pentru-2027-disputa-cu-irakul-complica-viitorul-pietei-petrolului-23851865",
+"post_id": "1042739588919164_122130766947119031"
 }
 ]
