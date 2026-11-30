@@ -68,25 +68,46 @@ def due_learning(now: datetime | None = None) -> bool:
     return now.strftime("%Y-%m-%d") != load().get("updated", "")
 
 
-def fetch_engagement(post_ids: list[str], page_token: str, graph_version: str) -> dict[str, int]:
-    """Interacțiunea fiecărei postări, cerută în loturi de câte 50 (un singur apel Graph pe lot)."""
+FIELDS = "reactions.summary(true).limit(0),comments.summary(true).limit(0),shares"
+
+
+def _score(v: dict) -> int:
+    rx = v.get("reactions", {}).get("summary", {}).get("total_count", 0)
+    cm = v.get("comments", {}).get("summary", {}).get("total_count", 0)
+    sh = v.get("shares", {}).get("count", 0)
+    return rx + 2 * cm + 3 * sh
+
+
+def fetch_engagement(post_ids: list[str], page_token: str, graph_version: str, log=print) -> dict[str, int]:
+    """Interacțiunea fiecărei postări, cerută în loturi de câte 50. Dacă un lot e refuzat (de obicei
+    pentru că o postare a fost ștearsă), lotul se cere postare cu postare."""
+    base = f"https://graph.facebook.com/{graph_version}"
     out: dict[str, int] = {}
+    errors: list[str] = []
     for i in range(0, len(post_ids), 50):
         chunk = post_ids[i:i + 50]
         try:
-            d = requests.get(f"https://graph.facebook.com/{graph_version}/",
-                             params={"ids": ",".join(chunk),
-                                     "fields": "reactions.summary(true).limit(0),comments.summary(true).limit(0),shares",
-                                     "access_token": page_token}, timeout=40).json()
-        except Exception:
+            d = requests.get(f"{base}/", params={"ids": ",".join(chunk), "fields": FIELDS,
+                                                 "access_token": page_token}, timeout=40).json()
+        except Exception as exc:
+            d = {"error": {"message": str(exc)}}
+        if isinstance(d, dict) and "error" in d:
+            errors.append(str(d["error"].get("message", d["error"]))[:150])
+            for pid in chunk:
+                try:
+                    v = requests.get(f"{base}/{pid}", params={"fields": FIELDS, "access_token": page_token},
+                                     timeout=20).json()
+                except Exception:
+                    continue
+                if isinstance(v, dict) and "error" not in v:
+                    out[pid] = _score(v)
             continue
         for pid, v in (d or {}).items():
-            if not isinstance(v, dict) or "error" in v:
-                continue  # postare ștearsă sau inaccesibilă
-            rx = v.get("reactions", {}).get("summary", {}).get("total_count", 0)
-            cm = v.get("comments", {}).get("summary", {}).get("total_count", 0)
-            sh = v.get("shares", {}).get("count", 0)
-            out[pid] = rx + 2 * cm + 3 * sh
+            if isinstance(v, dict) and "error" not in v:
+                out[pid] = _score(v)
+    if errors:
+        log(f"[orar] Graph a refuzat {len(errors)} loturi ({errors[0]}); am cerut postările una câte una.")
+    log(f"[orar] interacțiuni citite pentru {len(out)} din {len(post_ids)} postări.")
     return out
 
 
@@ -123,12 +144,12 @@ def compute(samples: list[tuple[int, int]], current: dict) -> tuple[dict, dict, 
     return new, scores, overall
 
 
-def learn(log_entries: list[dict], page_token: str, graph_version: str) -> tuple[dict, str]:
+def learn(log_entries: list[dict], page_token: str, graph_version: str, log=print) -> tuple[dict, str]:
     """Recalculează orarul; întoarce (orar nou, raport markdown). Salvează schedule.json."""
     now = time.time()
     recent = [e for e in log_entries if e.get("post_id")
               and now - LOOKBACK_DAYS * 86400 <= e.get("ts", 0) <= now - MIN_AGE_H * 3600]
-    eng = fetch_engagement([e["post_id"] for e in recent], page_token, graph_version)
+    eng = fetch_engagement([e["post_id"] for e in recent], page_token, graph_version, log)
     samples = [(datetime.fromtimestamp(e["ts"], RO).hour, eng[e["post_id"]]) for e in recent if e["post_id"] in eng]
     current = load()
     new, scores, overall = compute(samples, current)

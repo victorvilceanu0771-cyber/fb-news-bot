@@ -707,7 +707,7 @@ def run_termen(posted: list[str], key: str) -> None:
             return
         message = f"{text}\n\n{DISCLAIMER}"
         if DRY_RUN:
-            log(f"----- DRY RUN termen -----\n{message}\n-------------------")
+            log(f"[termen] DRY RUN ({tid}):\n{message}")
             return
         pid = publish(message, None)
         terms_ids = [t["id"] for t in json.loads(TERMENI_FILE.read_text(encoding="utf-8"))]
@@ -764,7 +764,7 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     if PAGE_TOKEN and ("orar" in force or orar.due_learning(now)):
         try:
             old = orar.load()
-            new, body = orar.learn(extras.load_log(), PAGE_TOKEN, GRAPH_VERSION)
+            new, body = orar.learn(extras.load_log(), PAGE_TOKEN, GRAPH_VERSION, log)
             log(f"[orar] revista {new['revista']}, rezumat vineri {new['weekly']}:00, termen miercuri "
                 f"{new['termen']}:00 (din {new['samples']} postări)")
             if orar.changed(old, new) or "orar" in force:
