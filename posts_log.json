@@ -1491,5 +1491,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-01/us-10-year-yield-rises-past-5-as-risk-assets-recover-oil-gains",
 "post_id": "1042739588919164_122130894573119031"
+},
+{
+"ts": 1796142947.1644278,
+"kind": "news",
+"title": "Exxon Seeks Iraq Expansion With 1 Million Barrel a Day Oil Field",
+"source": "Bloomberg",
+"headline": "🛢️ ExxonMobil: Negocieri pentru extinderea capacității de export de țiței a Irakului cu o cincime.",
+"score": 83,
+"category": "oil",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-01/exxon-seeks-iraq-expansion-with-1-million-barrel-a-day-oil-field",
+"post_id": "1042739588919164_122130895923119031"
 }
 ]
