@@ -1265,5 +1265,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/videos/2026-12-01/the-pulse-12-1-2026-video",
 "post_id": "1042739588919164_122130868965119031"
+},
+{
+"ts": 1796124051.2484539,
+"kind": "news",
+"title": "Comisia Europeană lansează o platformă de investiții pentru locuințe accesibile. Europa are un deficit anual de 150 de miliarde de euro",
+"source": "Economedia",
+"headline": "🏦 Comisia Europeană: lansează platforma de investiții pentru locuințe, deficit anual de 150 mld. euro",
+"score": 70,
+"category": "macro",
+"region": "ro",
+"link": "https://economedia.ro/comisia-europeana-lanseaza-o-platforma-de-investitii-pentru-locuinte-accesibile-europa-are-un-deficit-anual-de-150-de-miliarde-de-euro.html",
+"post_id": "1042739588919164_122130869823119031"
 }
 ]
