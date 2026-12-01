@@ -1479,5 +1479,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-01/petrobras-eyes-rare-budget-review-as-turbulence-clouds-outlook",
 "post_id": "1042739588919164_122130894303119031"
+},
+{
+"ts": 1796142073.4858582,
+"kind": "news",
+"title": "US 10-Year Yield Tops 5% as Wagers on Fed Rate Hikes Mount",
+"source": "Bloomberg",
+"headline": "📈 SUA: Randamentul obligațiunilor pe 10 ani depășește 5%",
+"score": 88,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-01/us-10-year-yield-rises-past-5-as-risk-assets-recover-oil-gains",
+"post_id": "1042739588919164_122130894573119031"
 }
 ]
