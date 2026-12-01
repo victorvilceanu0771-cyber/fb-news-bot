@@ -1383,5 +1383,17 @@
 "region": "global",
 "link": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html",
 "post_id": "1042739588919164_122130881913119031"
+},
+{
+"ts": 1796132472.2056313,
+"kind": "news",
+"title": "US Futures Rally as Nvidia’s Surge Ripples Across the AI Complex",
+"source": "Bloomberg",
+"headline": "📈 SUA: Futures-urile bursiere cresc, Nvidia avansează pe fondul AI.",
+"score": 88,
+"category": "tech",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-01/us-futures-rally-as-nvidia-s-surge-ripples-across-the-ai-complex",
+"post_id": "1042739588919164_122130883311119031"
 }
 ]
