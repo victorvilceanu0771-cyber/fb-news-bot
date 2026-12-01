@@ -1609,5 +1609,17 @@
 "region": "global",
 "link": "https://financialintelligence.ro/jensen-huang-ceo-ul-nvidia-audiat-in-congresul-sua-in-scandalul-de-spionaj-care-a-provocat-o-criza-la-conducerea-companiei-miza-este-securitatea-nationala-si-suprematia-tehnologica-a-sua-in-domeniu/",
 "post_id": "1042739588919164_122130900579119031"
+},
+{
+"ts": 1796149254.057058,
+"kind": "news",
+"title": "Cerebras shares dip after Amazon unveils rival AI inference chip",
+"source": "Investing.com",
+"headline": "📉 Cerebras: acțiunile au scăzut după ce Amazon a prezentat un cip rival pentru inferență AI",
+"score": 75,
+"category": "tech",
+"region": "global",
+"link": "https://www.investing.com/news/stock-market-news/cerebras-shares-dip-after-amazon-unveils-rival-ai-inference-chip-5059348",
+"post_id": "1042739588919164_122130903081119031"
 }
 ]
