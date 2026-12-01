@@ -1515,5 +1515,75 @@
 "region": "ro",
 "link": "https://www.profit.ro/povesti-cu-profit/energie/foto-hidroelectrica-a-decis-ca-cele-2-oferte-premiera-in-facturi-sa-fie-pastrate-si-in-decembrie-doua-preturi-diferite-unul-garantat-pe-o-perioada-mai-lunga-denumite-viitor-hidro-si-hidrofix-23022304?utm_source=Rss&utm_medium=Referral&utm_campaign=Cross",
 "post_id": "1042739588919164_122130896847119031"
+},
+{
+"ts": 1796144532.131108,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 01.12.2026, ora 19:00",
+"post_id": "1042739588919164_122130897999119031",
+"items": [
+{
+"title": "România domină topul bancar din Europa de Sud-Est: Banca Transilvania și BCR conduc clasamentul / Băncile prezente pe piața românească dețin aproape o treime din activele regiunii, dar au un randament sub media regională",
+"source": "Economedia",
+"link": "https://economedia.ro/romania-domina-topul-bancar-din-europa-de-sud-est-banca-transilvania-si-bcr-conduc-clasamentul-bancile-prezente-pe-piata-romaneasca-detin-aproape-o-treime-din-activele-regiunii-dar-au-un-randament.html"
+},
+{
+"title": "Nvidia CEO Jensen Huang Arrives on Capitol Hill for Day One of Testimony",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-01/bloomberg-surveillance-12-1-2026-video"
+},
+{
+"title": "The Fed Could Spoil a Surprisingly Decent Year for Stocks",
+"source": "The Wall Street Journal",
+"link": "https://www.wsj.com/finance/stocks/the-fed-could-spoil-a-surprisingly-decent-year-for-stocks-5e7c9143?mod=rss_markets_main"
+},
+{
+"title": "Nasdaq Ticks Higher at Open as Markets Continue to Stabilize",
+"source": "The Wall Street Journal",
+"link": "https://www.wsj.com/finance/stocks/stock-futures-hold-on-to-gains-as-nvidia-ceo-readies-for-congress-d8c80e62?mod=rss_markets_main"
+},
+{
+"title": "November USA final S&P Global PMI 53.8 vs 54.5 prelim",
+"source": "ForexLive",
+"link": "https://investinglive.com/news/november-usa-final-s-p-global-pmi-53-8-vs-54-5-prelim/"
+},
+{
+"title": "November Canada S&P Global PMI 50.1 vs 49.6 prior",
+"source": "ForexLive",
+"link": "https://investinglive.com/news/november-canada-s-p-global-pmi-50-1-vs-49-6-prior/"
+},
+{
+"title": "Socar’s Refinery in Turkey Ditches Russian Crude for Iraqi Oil",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-01/socar-s-refinery-in-turkey-ditches-russian-crude-for-iraqi-oil"
+},
+{
+"title": "Saga Nvidia continuă: Jensen Huang, CEO-ul Nvidia, declară în faţa Congresului american că nu ştia că Alice Huang, directoare a Megaspeed, ar fi fost spion chinez. „Cred că Nvidia a respectat toate legile”",
+"source": "Ziarul Financiar",
+"link": "https://www.zf.ro/business-international/saga-nvidia-continua-jensen-huang-ceo-ul-nvidia-declara-in-fata-congresului-american-ca-nu-stia-ca-alice-huang-directoare-a-megaspeed-ar-fi-fost-spion-chinez-cred-ca-nvidia-a-respectat-toate-legile-23293336"
+},
+{
+"title": "Reuters: Malaysia cere SUA informaţii despre importatorii de cipuri Nvidia",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/reuters-malaysia-cere-sua-informatii-despre-importatorii-de-cipuri-nvidia-29032161"
+},
+{
+"title": "Reuters: Nvidia lansează un supercomputer pentru centre de date spaţiale",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/reuters-nvidia-lanseaza-un-supercomputer-pentru-centre-de-date-spatiale-80822169"
+}
+]
+},
+{
+"ts": 1796144542.600448,
+"kind": "news",
+"title": "Arabia Saudită respinge speculaţiile privind destrămarea OPEC, după apariția informaţiilor că Irakul analizează posibilitatea retragerii sale din organizaţie",
+"source": "Economica.net",
+"headline": "🛢️ OPEC: Arabia Saudită respinge speculațiile privind destrămarea organizației",
+"score": 64,
+"category": "oil",
+"region": "global",
+"link": "https://www.economica.net/arabia-saudita-respinge-speculatiile-privind-destramarea-opec-dupa-aparitia-informatiilor-ca-irakul-analizeaza-posibilitatea-retragerii-sale-din-organizatie_1000754.html",
+"post_id": "1042739588919164_122130898041119031"
 }
 ]
