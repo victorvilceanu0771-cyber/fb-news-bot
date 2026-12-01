@@ -1621,5 +1621,17 @@
 "region": "global",
 "link": "https://www.investing.com/news/stock-market-news/cerebras-shares-dip-after-amazon-unveils-rival-ai-inference-chip-5059348",
 "post_id": "1042739588919164_122130903081119031"
+},
+{
+"ts": 1796150444.6983056,
+"kind": "news",
+"title": "BofA’s Subramanian Sets Street-Low 2027 S&P 500 Target of 7,800",
+"source": "Bloomberg",
+"headline": "📈 Bank of America: Savita Subramanian a stabilit o țintă de 7.800 pentru indicele S&P 500 la sfârșitul anului 2027.",
+"score": 86,
+"category": "rating",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-01/bofa-s-subramanian-sets-street-low-2027-s-p-500-target-of-7-800",
+"post_id": "1042739588919164_122130904605119031"
 }
 ]
