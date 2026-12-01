@@ -1099,5 +1099,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-01/gold-holds-drop-as-rate-hike-bets-offset-equity-driven-recovery",
 "post_id": "1042739588919164_122130848919119031"
+},
+{
+"ts": 1796104864.8776138,
+"kind": "news",
+"title": "Global Central Banks Hike Interest Rates Amid High Energy Prices",
+"source": "OilPrice",
+"headline": "🏦 Rezerva Federală a SUA: majorare a dobânzii cu 0,25% în septembrie",
+"score": 67,
+"category": "fed",
+"region": "global",
+"link": "https://oilprice.com/Energy/Oil-Prices/Global-Central-Banks-Hike-Interest-Rates-Amid-High-Energy-Prices.html",
+"post_id": "1042739588919164_122130850119119031"
 }
 ]
