@@ -1763,5 +1763,17 @@
 "region": "global",
 "link": "https://www.bursa.ro/reuters-actiunile-nvidia-cresc-cu-aproape-3-procente-dupa-ce-directorul-financiar-anunta-ca-planurile-de-crestere-raman-intacte-25432161",
 "post_id": "1042739588919164_122130942459119031"
+},
+{
+"ts": 1796198158.7660413,
+"kind": "news",
+"title": "ASF: Electrica, Transgaz şi Digi sunt acţiunile din BET care pierd cel mai mult în zilele de stres ale bursei. Într-o astfel de zi, Electrica scade în medie cu circa 2,7%",
+"source": "Ziarul Financiar",
+"headline": "📉 Electrica: pierdere medie de circa 2,7% în zilele de stres ale bursei, conform unui studiu ASF",
+"score": 95,
+"category": "bvb",
+"region": "ro",
+"link": "https://www.zf.ro/zf-24/asf-electrica-transgaz-si-digi-sunt-actiunile-din-bet-care-pierd-cel-mai-mult-in-zilele-de-stres-ale-bursei-intr-o-astfel-de-zi-electrica-scade-in-medie-cu-circa-2-7-23293849",
+"post_id": "1042739588919164_122130943161119031"
 }
 ]
