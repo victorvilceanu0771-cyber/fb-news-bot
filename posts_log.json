@@ -2122,5 +2122,17 @@
 "region": "ro",
 "link": "https://economedia.ro/badea-bnr-scumpirea-energiei-a-generat-69-din-cresterea-deficitului-comercial-al-romaniei-in-primele-noua-luni-din-2026.html",
 "post_id": "1042739588919164_122130967563119031"
+},
+{
+"ts": 1796223062.6464398,
+"kind": "news",
+"title": "Nasdaq 100 Slips With Chips Under Pressure After Marvell Miss",
+"source": "Bloomberg",
+"headline": "📉 Nasdaq 100: scădere după ce prognoza de vânzări Marvell a dezamăgit",
+"score": 70,
+"category": "tech",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-02/nasdaq-futures-fall-with-chips-under-pressure-after-marvell-miss",
+"post_id": "1042739588919164_122130968865119031"
 }
 ]
