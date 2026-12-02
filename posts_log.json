@@ -1859,5 +1859,24 @@
 "region": "global",
 "link": "https://www.bursa.ro/reuters-dolarul-se-mentine-la-maximul-ultimelor-21-de-luni-87532164",
 "post_id": "1042739588919164_122130949113119031"
+},
+{
+"ts": 1796205662.6179228,
+"kind": "termen",
+"title": "📘 Termenul săptămânii: Randamentul dividendului",
+"source": "glosar propriu, surse oficiale",
+"post_id": "1042739588919164_122130949641119031"
+},
+{
+"ts": 1796205669.0450273,
+"kind": "news",
+"title": "Deloitte România şi Reff & Asociaţii au asistat Premier Energy Group în una dintre cele mai mari tranzacţii din sectorul energetic, preluarea Grupului Evryo, inclusiv în etapa de structurare a finanţării record de 850 mil.euro",
+"source": "Ziarul Financiar",
+"headline": "⚡ Premier Energy Group: finanțare record de 850 mil. euro pentru preluarea Grupului Evryo",
+"score": 66,
+"category": "general",
+"region": "ro",
+"link": "https://www.zf.ro/zf-24/deloitte-romania-reff-asociatii-au-asistat-premier-energy-group-una-dintre-cele-mari-tranzactii-sectorul-energetic-preluarea-grupului-evryo-inclusiv-etapa-structurare-finantarii-record-850-mil-euro-23293904",
+"post_id": "1042739588919164_122130949671119031"
 }
 ]
