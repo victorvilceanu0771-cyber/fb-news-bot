@@ -1633,5 +1633,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-01/bofa-s-subramanian-sets-street-low-2027-s-p-500-target-of-7-800",
 "post_id": "1042739588919164_122130904605119031"
+},
+{
+"ts": 1796187669.1141407,
+"kind": "news",
+"title": "Yen’s Slide Past 160 Tests Tokyo as Traders Eye Fed Decision",
+"source": "Bloomberg",
+"headline": "📉 Japonia: Prăbușirea yenului dincolo de 160 testează tolerața autorităților",
+"score": 83,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-02/yen-s-slide-past-160-tests-tokyo-as-traders-eye-fed-decision",
+"post_id": "1042739588919164_122130934653119031"
 }
 ]
