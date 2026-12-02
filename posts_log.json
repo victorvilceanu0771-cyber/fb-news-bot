@@ -1956,5 +1956,17 @@
 "region": "global",
 "link": "https://www.mediafax.ro/tehnologie/victorie-importanta-pentru-apple-intr-un-proces-de-peste-jumatate-de-miliard-de-dolari-23853175",
 "post_id": "1042739588919164_122130958365119031"
+},
+{
+"ts": 1796212548.0341802,
+"kind": "news",
+"title": "Nasdaq Futures Weaken as Investors Parse Nvidia CEO’s Testimony",
+"source": "The Wall Street Journal",
+"headline": "📉 Nasdaq Futures: scăderi pe fondul declarațiilor directorului executiv Nvidia",
+"score": 86,
+"category": "tech",
+"region": "global",
+"link": "https://www.wsj.com/finance/stocks/nasdaq-futures-weaken-as-investors-parse-nvidia-ceos-testimony-7acfdcf5?mod=rss_markets_main",
+"post_id": "1042739588919164_122130959181119031"
 }
 ]
