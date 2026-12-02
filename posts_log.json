@@ -2207,5 +2207,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-02/anthropic-s-rapid-500-billion-rally-shows-leadership-potential",
 "post_id": "1042739588919164_122130973629119031"
+},
+{
+"ts": 1796229075.6147497,
+"kind": "news",
+"title": "Bursa a încheiat prima şedinţă de după minivacanţa de 1 Decembrie cu un avans de 1,8% al indicelui BET, susţinut de Electrica, OMV Petrom şi Transgaz, la un rulaj de 96 mil. lei",
+"source": "Ziarul Financiar",
+"headline": "📈 Bursa de Valori București: avans de 1,8% al indicelui BET",
+"score": 95,
+"category": "bvb",
+"region": "ro",
+"link": "https://www.zf.ro/burse-fonduri-mutuale/bursa-a-incheiat-prima-sedinta-de-dupa-minivacanta-de-1-decembrie-cu-un-avans-de-1-8-al-indicelui-bet-sustinut-de-electrica-omv-petrom-si-transgaz-la-un-rulaj-de-96-mil-lei-23294123",
+"post_id": "1042739588919164_122130974505119031"
 }
 ]
