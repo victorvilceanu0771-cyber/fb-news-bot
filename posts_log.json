@@ -1669,5 +1669,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-01/stock-market-today-dow-s-p-live-updates",
 "post_id": "1042739588919164_122130935895119031"
+},
+{
+"ts": 1796190349.1763492,
+"kind": "news",
+"title": "Zip Shares Slump on Payment Firm’s Plan to Spin Off US Business",
+"source": "Bloomberg",
+"headline": "📉 Zip Co.: acțiunile companiei australiene de plăți au scăzut după anunțul privind planul de separare și listare a diviziei din SUA pe Nasdaq.",
+"score": 60,
+"category": "general",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-02/zip-shares-slump-on-payment-firm-s-plan-to-spin-off-us-business",
+"post_id": "1042739588919164_122130936537119031"
 }
 ]
