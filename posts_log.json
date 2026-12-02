@@ -2373,5 +2373,17 @@
 "region": "global",
 "link": "https://www.nytimes.com/2026/12/02/business/tesla-california-racism-verdict.html",
 "post_id": "1042739588919164_122130980031119031"
+},
+{
+"ts": 1796237147.6917548,
+"kind": "news",
+"title": "SEC Publishes Guidance Regarding Proxy Voting Responsibilities for Investment Advisers",
+"source": "U.S. Securities and Exchange Commission",
+"headline": "🏦 SEC: Ghid suplimentar privind responsabilitățile de vot prin procuror pentru consilierii de investiții",
+"score": 67,
+"category": "general",
+"region": "global",
+"link": "https://www.sec.gov/newsroom/press-releases/2026-120-sec-publishes-guidance-regarding-proxy-voting-responsibilities-investment-advisers",
+"post_id": "1042739588919164_122130980589119031"
 }
 ]
