@@ -1751,5 +1751,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-02/bulls-look-wary-of-betting-gains-on-year-end-rally-taking-stock",
 "post_id": "1042739588919164_122130941811119031"
+},
+{
+"ts": 1796197550.8135178,
+"kind": "news",
+"title": "Reuters: Acţiunile Nvidia cresc cu aproape 3% după ce directorul financiar anunţă că planurile de creştere rămân intacte",
+"source": "Bursa.ro",
+"headline": "📈 Nvidia: creștere de aproape 3% a acțiunilor pe bursă, susținute de directorul financiar",
+"score": 91,
+"category": "tech",
+"region": "global",
+"link": "https://www.bursa.ro/reuters-actiunile-nvidia-cresc-cu-aproape-3-procente-dupa-ce-directorul-financiar-anunta-ca-planurile-de-crestere-raman-intacte-25432161",
+"post_id": "1042739588919164_122130942459119031"
 }
 ]
