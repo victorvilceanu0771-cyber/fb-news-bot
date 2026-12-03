@@ -2891,5 +2891,23 @@
 "region": "ro",
 "link": "https://newmoney.ro/prim-viceguvernator-bnr-dezvaluie-cea-mai-mare-problema-a-economiei-romaniei-leonardo-badea-problema-deficitelor-gemene-s-a-cronicizat-foto/",
 "post_id": "1042739588919164_122131060545119031"
+},
+{
+"ts": 1796313674.6427479,
+"kind": "bvb",
+"title": "🔔 Închiderea Bursei de Valori București – 03.12.2026",
+"post_id": "1042739588919164_122131061601119031"
+},
+{
+"ts": 1796313697.9880745,
+"kind": "news",
+"title": "Reuters: Meta lansează dispozitivul AI Muse Charm, la un preţ de 299 de dolari",
+"source": "Bursa.ro",
+"headline": "🤖 Meta: lansarea dispozitivului AI Muse Charm la prețul de 299 de dolari",
+"score": 75,
+"category": "tech",
+"region": "global",
+"link": "https://www.bursa.ro/reuters-meta-lanseaza-dispozitivul-ai-muse-charm-la-un-pret-de-299-de-dolari-24262161",
+"post_id": "1042739588919164_122131061649119031"
 }
 ]
