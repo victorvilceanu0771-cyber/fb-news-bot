@@ -2771,5 +2771,17 @@
 "region": "global",
 "link": "https://www.nytimes.com/2026/12/03/business/cybersecurity-encryption-ai-nsa.html",
 "post_id": "1042739588919164_122131030929119031"
+},
+{
+"ts": 1796302884.9298115,
+"kind": "news",
+"title": "Futures Slide With Huang Testimony Ahead, Mounting Crypto Fear",
+"source": "Bloomberg",
+"headline": "📉 SUA: futures în scădere pe fondul retragerii investitorilor din active de risc",
+"score": 61,
+"category": "general",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-03/futures-slide-with-huang-testimony-ahead-mounting-crypto-fear",
+"post_id": "1042739588919164_122131039125119031"
 }
 ]
