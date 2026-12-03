@@ -2783,5 +2783,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-03/futures-slide-with-huang-testimony-ahead-mounting-crypto-fear",
 "post_id": "1042739588919164_122131039125119031"
+},
+{
+"ts": 1796303145.1046417,
+"kind": "news",
+"title": "Reuters: Bursele din Asia avanseaza a sasea zi consecutiv, temperate de Fed si Nvidia",
+"source": "Bursa.ro",
+"headline": "📈 Bursele din Asia: avans pentru a șasea ședință consecutivă, susținute de piețele globale",
+"score": 100,
+"category": "fed",
+"region": "global",
+"link": "https://www.bursa.ro/reuters-bursele-din-asia-avanseaza-a-sasea-zi-consecutiv-temperate-de-fed-si-nvidia-64052168",
+"post_id": "1042739588919164_122131039605119031"
 }
 ]
