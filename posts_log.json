@@ -2623,5 +2623,17 @@
 "region": "global",
 "link": "https://www.wsj.com/finance/commodities-futures/treasury-eurozone-bond-yields-fall-rally-in-french-bonds-fades-429adfc0?mod=rss_markets_main",
 "post_id": "1042739588919164_122131021155119031"
+},
+{
+"ts": 1796293253.2489564,
+"kind": "news",
+"title": "Stournaras Says 'High Uncertainty' Makes ECB's 2027 Path Unsure",
+"source": "Bloomberg",
+"headline": "🏦 BCE: Creștere probabilă a costurilor de împrumut în această lună",
+"score": 77,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-03/stournaras-high-uncertainty-makes-2027-path-unsure-video",
+"post_id": "1042739588919164_122131021743119031"
 }
 ]
