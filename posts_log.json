@@ -3063,5 +3063,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-03/goldman-s-flood-says-stock-investors-are-ready-to-reload-on-risk",
 "post_id": "1042739588919164_122131071771119031"
+},
+{
+"ts": 1796326850.4464872,
+"kind": "news",
+"title": "Port Authority’s $1.1 Billion Muni Deal Attracts Solid Demand",
+"source": "Bloomberg",
+"headline": "🏦 Port Authority of New York and New Jersey: emisiune de obligațiuni municipale de 1,1 miliarde de dolari",
+"score": 63,
+"category": "macro",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-03/port-authority-s-1-1-billion-muni-deal-attracts-solid-demand",
+"post_id": "1042739588919164_122131073025119031"
 }
 ]
