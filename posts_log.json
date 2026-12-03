@@ -2759,5 +2759,17 @@
 "region": "global",
 "link": "https://www.marketwatch.com/story/the-s-p-500-faces-a-bumpy-road-to-8-300-next-year-and-cyclicals-are-ready-to-take-the-lead-says-citigroup-d5b98c98?mod=mw_rss_topstories",
 "post_id": "1042739588919164_122131029891119031"
+},
+{
+"ts": 1796301071.9668744,
+"kind": "news",
+"title": "Amazon, Anthropic, Google and Others Urge Encryption Updates Over AI Concerns",
+"source": "The New York Times",
+"headline": "📉 Bitcoin: prețul a scăzut brusc pe fondul temerilor legate de vulnerabilitățile din sistemele de securitate care stau la baza criptomonedelor.",
+"score": 90,
+"category": "tech",
+"region": "global",
+"link": "https://www.nytimes.com/2026/12/03/business/cybersecurity-encryption-ai-nsa.html",
+"post_id": "1042739588919164_122131030929119031"
 }
 ]
