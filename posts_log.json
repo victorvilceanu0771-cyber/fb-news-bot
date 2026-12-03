@@ -2611,5 +2611,17 @@
 "region": "ro",
 "link": "https://www.profit.ro/povesti-cu-profit/financiar/indicele-robor-la-6-luni-a-scazut-23026543?utm_source=Rss&utm_medium=Referral&utm_campaign=Cross",
 "post_id": "1042739588919164_122131019637119031"
+},
+{
+"ts": 1796292075.7056224,
+"kind": "news",
+"title": "Treasury, Eurozone Bond Yields Fall; Rally in French Bonds Fades",
+"source": "The Wall Street Journal",
+"headline": "📉 Obligațiuni: randamentele titlurilor Trezoreriei SUA și ale zonei euro au scăzut",
+"score": 69,
+"category": "macro",
+"region": "global",
+"link": "https://www.wsj.com/finance/commodities-futures/treasury-eurozone-bond-yields-fall-rally-in-french-bonds-fades-429adfc0?mod=rss_markets_main",
+"post_id": "1042739588919164_122131021155119031"
 }
 ]
