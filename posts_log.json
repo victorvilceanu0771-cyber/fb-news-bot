@@ -2599,5 +2599,17 @@
 "region": "global",
 "link": "https://www.mediafax.ro/externe/nvidia-pierde-3-pe-wall-street-iar-petrolul-ramane-scump-barilul-brent-costa-cu-aproape-32-mai-mult-decat-inaintea-razboiului-cu-iranul-23853662",
 "post_id": "1042739588919164_122131018065119031"
+},
+{
+"ts": 1796289951.8010802,
+"kind": "news",
+"title": "Indicele ROBOR la 6 luni a scăzut",
+"source": "Profit.ro",
+"headline": "📉 ROBOR la 6 luni: indicele a înregistrat o scădere pe piața interbancară. ROBOR reprezintă rata medie a dobânzii la care băncile din România se împrumută reciproc în lei. Această evoluție este influențată în principal de nivelul lichidității din piață și de nivelul dobânzilor BNR.",
+"score": 69,
+"category": "macro",
+"region": "ro",
+"link": "https://www.profit.ro/povesti-cu-profit/financiar/indicele-robor-la-6-luni-a-scazut-23026543?utm_source=Rss&utm_medium=Referral&utm_campaign=Cross",
+"post_id": "1042739588919164_122131019637119031"
 }
 ]
