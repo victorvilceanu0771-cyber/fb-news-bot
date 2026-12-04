@@ -3516,5 +3516,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/videos/2026-12-04/amundi-cio-says-good-news-on-inflation-to-support-bonds-video",
 "post_id": "1042739588919164_122131134381119031"
+},
+{
+"ts": 1796387755.6344254,
+"kind": "news",
+"title": "Nvidia, Oracle and other AI stocks fall as new questions emerge about OpenAI’s finances",
+"source": "MarketWatch",
+"headline": "📉 Nvidia și Oracle: scăderi pe bursă în contextul unor noi semne de întrebare legate de finanțele OpenAI",
+"score": 75,
+"category": "tech",
+"region": "global",
+"link": "https://www.marketwatch.com/story/nvidia-oracle-and-other-ai-stocks-fall-as-new-questions-emerge-about-openais-finances-b83d696a?mod=mw_rss_topstories",
+"post_id": "1042739588919164_122131135863119031"
 }
 ]
