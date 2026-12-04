@@ -3576,5 +3576,17 @@
 "region": "global",
 "link": "https://www.bursa.ro/reuters-contractele-futures-pe-nasdaq-scad-cu-1-72-procente-dupa-un-raport-despre-veniturile-openai-40082167",
 "post_id": "1042739588919164_122131139589119031"
+},
+{
+"ts": 1796391992.1048684,
+"kind": "news",
+"title": "Futures Slip on OpenAI Revenue Worries, Payrolls Estimates Miss",
+"source": "Bloomberg",
+"headline": "📉 OpenAI: venituri sub țintă și îngrijorări privind sectorul tech",
+"score": 77,
+"category": "macro",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/futures-slip-on-openai-revenue-worries-looming-us-jobs-report",
+"post_id": "1042739588919164_122131140759119031"
 }
 ]
