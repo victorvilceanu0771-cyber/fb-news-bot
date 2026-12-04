@@ -3183,5 +3183,75 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/videos/2026-12-04/rbi-hikes-rate-by-50-bps-to-6-flags-global-risks-video",
 "post_id": "1042739588919164_122131116705119031"
+},
+{
+"ts": 1796367681.070694,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 04.12.2026, ora 09:00",
+"post_id": "1042739588919164_122131117425119031",
+"items": [
+{
+"title": "Nvidia’s Jensen Huang is under fire and AI volatility is rising. Here’s how exposed the S&P 500 really is.",
+"source": "MarketWatch",
+"link": "https://www.marketwatch.com/story/nvidias-jensen-huang-is-battling-to-defend-his-stewardship-over-the-ai-ecosystem-and-heres-how-exposed-the-s-p-500-really-is-d5330984?mod=mw_rss_topstories"
+},
+{
+"title": "Nvidia's Huang Faces Tough Questions From US Lawmakers Over China Risks",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-04/the-china-show-12-4-2026-video"
+},
+{
+"title": "EU Revamps Merger Guidelines to Allow More Big Deals to Rival US, China",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/eu-revamps-merger-guidelines-to-allow-more-big-deals-to-rival-us-china"
+},
+{
+"title": "CNN: Trump admite posibilitatea unei noi anchete asupra şefului Nvidia, Jensen Huang",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/cnn-trump-admite-posibilitatea-unei-noi-anchete-asupra-sefului-nvidia-jensen-huang-86862169"
+},
+{
+"title": "„Credeți că Elvis mai trăiește?” Șeful Nvidia, ironizat în Senatul SUA în scandalul de spionaj și contrabandă cu cipuri către China",
+"source": "Mediafax",
+"link": "https://www.mediafax.ro/externe/credeti-ca-elvis-mai-traieste-seful-nvidia-ironizat-in-senatul-sua-in-scandalul-de-spionaj-si-contrabanda-cu-cipuri-catre-china-23854104"
+},
+{
+"title": "Casa Albă stabilește termene pentru companiile AI care au semnat acordul privind inteligența artificială. OpenAI, Google și Nvidia, printre participanți",
+"source": "Mediafax",
+"link": "https://www.mediafax.ro/externe/casa-alba-stabileste-termene-pentru-companiile-ai-care-au-semnat-acordul-privind-inteligenta-artificiala-openai-google-si-nvidia-printre-participanti-23854093"
+},
+{
+"title": "There's only one game in town for markets today",
+"source": "ForexLive",
+"link": "https://investinglive.com/news/there-s-only-one-game-in-town-for-markets-today/"
+},
+{
+"title": "Aggressive RBI Policy to Lift Rupee",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-04/aggressive-rbi-policy-to-lift-rupee-video"
+},
+{
+"title": "Indian Markets Weigh Surprise RBI Rate Hike, Firm Growth",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-04/indian-markets-weigh-surprise-rbi-rate-hike-firm-growth-video"
+},
+{
+"title": "Korean Stocks Tumble From Cusp of Bull Market as AI Trade Sours",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/korean-stocks-rise-20-in-seven-sessions-as-chipmakers-climb"
+}
+]
+},
+{
+"ts": 1796367689.506262,
+"kind": "news",
+"title": "OPEC+ Is Fighting Over Market Share Before the Glut Even Arrives",
+"source": "OilPrice",
+"headline": "🛢️ OPEC+: Tensiuni privind cota Bagdadului",
+"score": 60,
+"category": "oil",
+"region": "global",
+"link": "https://oilprice.com/Energy/Crude-Oil/OPEC-Is-Fighting-Over-Market-Share-Before-the-Glut-Even-Arrives.html",
+"post_id": "1042739588919164_122131117473119031"
 }
 ]
