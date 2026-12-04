@@ -3838,5 +3838,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-04/world-economic-forum-offers-ecb-s-lagarde-role-of-chair",
 "post_id": "1042739588919164_122131154919119031"
+},
+{
+"ts": 1796408152.5613093,
+"kind": "news",
+"title": "Despite Lackluster Job Gains, Fed Remains Focused on Inflation",
+"source": "The New York Times",
+"headline": "🏦 Rezerva Federală: a doua majorare a dobânzilor în 2026 anticipată pentru săptămâna viitoare",
+"score": 70,
+"category": "fed",
+"region": "global",
+"link": "https://www.nytimes.com/2026/12/04/business/economy/jobs-report-fed-inflation.html",
+"post_id": "1042739588919164_122131156047119031"
 }
 ]
