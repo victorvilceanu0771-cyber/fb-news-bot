@@ -3744,5 +3744,17 @@
 "region": "global",
 "link": "https://www.zf.ro/business-international/sfarsit-de-saptamana-pe-rosu-pentru-bursa-americana-s-p-500-pierde-0-9-iar-nasdaq-composite-scade-cu-1-7-nvidia-pierde-si-ea-7-din-capitalizarea-bursiera-23295531",
 "post_id": "1042739588919164_122131150737119031"
+},
+{
+"ts": 1796403360.0132084,
+"kind": "news",
+"title": "CoreWeave Shows Markets Open for Chip Debt Deals, If Not Itself",
+"source": "Bloomberg",
+"headline": "🏦 CoreWeave: împrumut de 4,4 miliarde de dolari susținut de cipuri",
+"score": 60,
+"category": "rating",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/coreweave-shows-markets-open-for-chip-debt-deals-if-not-itself",
+"post_id": "1042739588919164_122131151811119031"
 }
 ]
