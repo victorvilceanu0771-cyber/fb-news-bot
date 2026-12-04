@@ -3361,5 +3361,17 @@
 "region": "global",
 "link": "https://www.nytimes.com/2026/12/03/business/economy/president-trump-federal-reserve.html",
 "post_id": "1042739588919164_122131126437119031"
+},
+{
+"ts": 1796378773.1250248,
+"kind": "news",
+"title": "How 23/5 Stock Market Trading Could Reshape Financial Markets",
+"source": "Bloomberg",
+"headline": "📈 New York Stock Exchange și Nasdaq Inc.: tranzacțiile bursiere de 23/5 în acțiuni SUA",
+"score": 72,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/how-23-5-stock-market-trading-could-reshape-financial-markets",
+"post_id": "1042739588919164_122131128213119031"
 }
 ]
