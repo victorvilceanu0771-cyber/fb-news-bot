@@ -3850,5 +3850,17 @@
 "region": "global",
 "link": "https://www.nytimes.com/2026/12/04/business/economy/jobs-report-fed-inflation.html",
 "post_id": "1042739588919164_122131156047119031"
+},
+{
+"ts": 1796409063.633464,
+"kind": "news",
+"title": "Kazakh billionaire and chess chief hit with SEC fraud charges. His company’s Nasdaq-listed stock is plunging.",
+"source": "MarketWatch",
+"headline": "📉 Freedom Holding Corp.: acțiunile listate pe Nasdaq scad cu 30% și pierd peste 3 miliarde de dolari din capitalizarea de piață",
+"score": 67,
+"category": "equity",
+"region": "global",
+"link": "https://www.marketwatch.com/story/kazakh-billionaire-and-chess-chief-hit-with-sec-fraud-charges-his-companys-nasdaq-listed-stock-is-plunging-2b8c2589?mod=mw_rss_topstories",
+"post_id": "1042739588919164_122131156773119031"
 }
 ]
