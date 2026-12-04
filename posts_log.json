@@ -3427,5 +3427,82 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-04/opec-chief-warns-group-s-critics-against-seeking-its-demise",
 "post_id": "1042739588919164_122131133253119031"
+},
+{
+"ts": 1796385679.1151776,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 04.12.2026, ora 14:00",
+"post_id": "1042739588919164_122131133739119031",
+"items": [
+{
+"title": "Emisiunea ZF Generaţia Pilon II: Radu Hanga, preşedintele BVB: Numărul conturilor de la bursă a crescut de peste şase ori în şapte ani, la aproximativ 345.000. Fondurile de pensii au ajutat bursa să devină mai vizibilă",
+"source": "Ziarul Financiar",
+"link": "https://www.zf.ro/zf-generatia-pilon-ii/emisiunea-zf-generatia-pilon-ii-radu-hanga-presedintele-bvb-numarul-conturilor-bursa-crescut-peste-sase-ori-sapte-ani-aproximativ-345-000-fondurile-pensii-au-ajutat-bursa-devina-vizibila-23295406"
+},
+{
+"title": "Aproape 50% din datoria publică a României este la creditori străini, cea mai mare pondere din regiunea Europei Centrale şi de Est. Iar structura pe valute arată că peste 55% din datoria publică este în euro, dolari şi alte valute, vulnerabilă la creşteri de curs valutar",
+"source": "Ziarul Financiar",
+"link": "https://www.zf.ro/banci-si-asigurari/aproape-50-datoria-publica-romaniei-creditori-straini-cea-mare-pondere-regiunea-europei-centrale-est-iar-structura-valute-arata-peste-55-datoria-publica-euro-dolari-valute-vulnerabila-cresteri-curs-23295007"
+},
+{
+"title": "Hidroelectrica obţine, după aproape nouă ani de blocaj, autorizaţia de construire pentru reluarea lucrărilor din Gorj la amenajarea hidroenergetică a Jiului, proiect de peste 65 MW",
+"source": "Ziarul Financiar",
+"link": "https://www.zf.ro/burse-fonduri-mutuale/hidroelectrica-obtine-dupa-aproape-noua-ani-de-blocaj-autorizatia-de-construire-pentru-reluarea-lucrarilor-din-gorj-la-amenajarea-hidroenergetica-a-jiului-proiect-de-peste-65-mw-23295376"
+},
+{
+"title": "Şeful Nvidia a obţinut acces la secrete nucleare americane (presă)",
+"source": "Financial Intelligence",
+"link": "https://financialintelligence.ro/seful-nvidia-a-obtinut-acces-la-secrete-nucleare-americane-presa/"
+},
+{
+"title": "Tesla to deliver assisted driving upgrade in China",
+"source": "Investing.com",
+"link": "https://www.investing.com/news/stock-market-news/tesla-to-deliver-assisted-driving-upgrade-in-china-5066884"
+},
+{
+"title": "Costel Alexe, condamnat la trei ani de închisoare cu suspendare în dosarul celor 22 de tone de tablă primite ca mită",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/costel-alexe-condamnat-la-trei-ani-de-inchisoare-cu-suspendare-in-dosarul-celor-22-de-tone-de-tabla-primite-ca-mita-40672162"
+},
+{
+"title": "Bani pentru Centura Bucureștiului. Guvernul va semna cu BEI un împrumut de 420 milioane euro pentru centura Capitalei",
+"source": "Profit.ro",
+"link": "https://www.profit.ro/povesti-cu-profit/auto-transporturi/bani-pentru-centura-bucurestiului-guvernul-va-semna-cu-bei-un-imprumut-de-420-milioane-euro-pentru-centura-capitalei-23028865?utm_source=Rss&utm_medium=Referral&utm_campaign=Cross"
+},
+{
+"title": "Meta pregătește o aplicație dedicată evenimentelor locale",
+"source": "Profit.ro",
+"link": "https://www.profit.ro/romania-conectata/meta-pregateste-o-aplicatie-dedicata-evenimentelor-locale-23028434?utm_source=Rss&utm_medium=Referral&utm_campaign=Cross"
+},
+{
+"title": "Premierul Niculescu: Reducem deficitul de încasare a TVA pentru a aduce mai mulţi bani la buget",
+"source": "Economica.net",
+"link": "https://www.economica.net/premierul-niculescu-reducem-deficitul-de-incasare-a-tva-pentru-a-aduce-mai-multi-bani-la-buget_1001836.html"
+},
+{
+"title": "Asociația Prosumatorilor cere reducere temporară de TVA la energie – Măsură adoptată de mai multe țări europene",
+"source": "Curs de guvernare",
+"link": "https://cursdeguvernare.ro/asociatia-prosumatorilor-cere-reducere-temporara-de-tva-la-energie-masura-adoptata-de-mai-multe-tari-europene.html"
+}
+]
+},
+{
+"ts": 1796385684.001464,
+"kind": "rejected",
+"title": "Nvidia’s stock is ‘attractive,’ and SK Hynix isn’t headed for the collapse markets are pricing in, says early AI investor",
+"score": 73,
+"reason": "formulări de tip recomandare (atractiv)"
+},
+{
+"ts": 1796385698.1516235,
+"kind": "news",
+"title": "OpenAI Revenue Shortfall Report Sparks Fresh AI Stock Selloff",
+"source": "Bloomberg",
+"headline": "📉 OpenAI: Un raport privind nerealizarea veniturilor a declanșat o nouă vânzare de acțiuni în sectorul inteligenței artificiale.",
+"score": 65,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-04/the-pulse-12-4-2026-video",
+"post_id": "1042739588919164_122131133841119031"
 }
 ]
