@@ -3325,5 +3325,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-04/jefferies-wood-calls-year-end-stock-rally-after-ai-chip-rout",
 "post_id": "1042739588919164_122131124091119031"
+},
+{
+"ts": 1796374540.1742332,
+"kind": "news",
+"title": "65% dintre români au un buget de cel mult 1.000 de lei pentru cadourile de Crăciun",
+"source": "Curierul Național",
+"headline": "🏦 tbi bank: 65% dintre români au un buget de cel mult 1.000 de lei pentru cadourile de Crăciun",
+"score": 69,
+"category": "macro",
+"region": "ro",
+"link": "https://curierulnational.ro/65-dintre-romani-au-un-buget-de-cel-mult-1-000-de-lei-pentru-cadourile-de-craciun/",
+"post_id": "1042739588919164_122131124637119031"
 }
 ]
