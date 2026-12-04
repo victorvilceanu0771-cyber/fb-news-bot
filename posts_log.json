@@ -3600,5 +3600,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-04/treasuries-rise-after-weak-jobs-report-pares-fed-rate-hike-bets",
 "post_id": "1042739588919164_122131141455119031"
+},
+{
+"ts": 1796393169.974957,
+"kind": "news",
+"title": "SEC Charges Nasdaq for Failure to Comply With Listing Rule in Its Review of Microcap IPO Applications",
+"source": "U.S. Securities and Exchange Commission",
+"headline": "📉 SEC: penalizare civilă de 8 milioane de dolari pentru Nasdaq",
+"score": 80,
+"category": "equity",
+"region": "global",
+"link": "https://www.sec.gov/newsroom/press-releases/2026-122-sec-charges-nasdaq-failure-comply-listing-rule-its-review-microcap-ipo-applications",
+"post_id": "1042739588919164_122131141881119031"
 }
 ]
