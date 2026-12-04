@@ -3826,5 +3826,17 @@
 "region": "global",
 "link": "https://www.wsj.com/finance/investing/nyse-and-nasdaq-are-about-to-open-overnight-its-only-the-beginning-f739d8e1?mod=rss_markets_main",
 "post_id": "1042739588919164_122131152579119031"
+},
+{
+"ts": 1796407268.3121371,
+"kind": "news",
+"title": "World Economic Forum Offers ECB’s Lagarde Role of Chair",
+"source": "Bloomberg",
+"headline": "🏦 World Economic Forum: Christine Lagarde a primit oferta pentru funcția de președinte",
+"score": 77,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/world-economic-forum-offers-ecb-s-lagarde-role-of-chair",
+"post_id": "1042739588919164_122131154919119031"
 }
 ]
