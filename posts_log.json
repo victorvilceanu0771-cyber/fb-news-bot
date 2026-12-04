@@ -3684,5 +3684,29 @@
 "region": "ro",
 "link": "https://newmoney.ro/reguli-noi-pentru-banii-a-peste-2-milioane-de-romani-apare-legea-cripto-in-vigoare-din-2027-sarcinile-asf-bnr-anaf/",
 "post_id": "1042739588919164_122131148601119031"
+},
+{
+"ts": 1796400339.8752007,
+"kind": "bvb",
+"title": "🔔 Închiderea Bursei de Valori București – 04.12.2026",
+"post_id": "1042739588919164_122131149123119031"
+},
+{
+"ts": 1796400348.0915198,
+"kind": "weekly",
+"title": "🗓️ Săptămâna pe piețe (27.11–04.12.2026)",
+"post_id": "1042739588919164_122131149147119031"
+},
+{
+"ts": 1796400356.240027,
+"kind": "news",
+"title": "Nasdaq Ignored Pump-and-Dump Risks on Microcap IPOs, SEC Says",
+"source": "Bloomberg",
+"headline": "📈 SEC: Nasdaq a ignorat riscurile de tip pump-and-dump pentru peste 50 de companii",
+"score": 80,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/nasdaq-ignored-pump-and-dump-risks-on-microcap-ipos-sec-says",
+"post_id": "1042739588919164_122131149177119031"
 }
 ]
