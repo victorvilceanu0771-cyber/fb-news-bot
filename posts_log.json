@@ -3588,5 +3588,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-04/futures-slip-on-openai-revenue-worries-looming-us-jobs-report",
 "post_id": "1042739588919164_122131140759119031"
+},
+{
+"ts": 1796392553.7184951,
+"kind": "news",
+"title": "Treasuries Rise After Weak Jobs Report Pares Fed Rate-Hike Bets",
+"source": "Bloomberg",
+"headline": "📈 Treasuries: Creștere pe fondul raportului slab privind locurile de muncă",
+"score": 85,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/treasuries-rise-after-weak-jobs-report-pares-fed-rate-hike-bets",
+"post_id": "1042739588919164_122131141455119031"
 }
 ]
