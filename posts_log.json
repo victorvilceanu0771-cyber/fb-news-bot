@@ -3171,5 +3171,17 @@
 "region": "global",
 "link": "https://www.bursa.ro/cnbc-anthropic-va-intra-in-indicele-bursier-nasdaq-100-22962166",
 "post_id": "1042739588919164_122131116039119031"
+},
+{
+"ts": 1796366745.6245081,
+"kind": "news",
+"title": "RBI Hikes Rate by 50 bps to 6%, Flags Global Risks",
+"source": "Bloomberg",
+"headline": "🏦 India: dobânda de referință majorată cu 50 de puncte de bază până la 6%",
+"score": 63,
+"category": "macro",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-04/rbi-hikes-rate-by-50-bps-to-6-flags-global-risks-video",
+"post_id": "1042739588919164_122131116705119031"
 }
 ]
