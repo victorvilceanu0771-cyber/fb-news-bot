@@ -3898,5 +3898,17 @@
 "region": "global",
 "link": "https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html",
 "post_id": "1042739588919164_122131186245119031"
+},
+{
+"ts": 1796447744.4022717,
+"kind": "news",
+"title": "Hungary’s Outlook Raised at Fitch, Completing Ratings Hat-Trick",
+"source": "Bloomberg",
+"headline": "📈 Fitch Ratings: Ungaria, perspectivă revizuită la stabil",
+"score": 73,
+"category": "rating",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-04/hungary-s-outlook-raised-at-fitch-completing-ratings-hat-trick",
+"post_id": "1042739588919164_122131186959119031"
 }
 ]
