@@ -11,7 +11,7 @@ on:
         description: "Test fără publicare (1 = da)"
         default: "1"
       extras:
-        description: "Forțează postări programate (ex. bnr,bvb,weekly,report,revista,calendar,termen,orar)"
+        description: "Forțează postări programate (ex. bnr,bvb,weekly,report,revista,calendar,lectie,orar)"
         default: ""
 
 permissions:
