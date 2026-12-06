@@ -9,8 +9,8 @@ Publică automat știri financiare (România, piețe internaționale, forex și 
 | `relevance.py` | algoritmul de relevanță (port al motorului de scoring din FinAnalytix Pro) |
 | `feeds.json` | lista surselor RSS; poți adăuga sau scoate surse |
 | `posted.json` | istoricul postărilor, ca nimic să nu apară de două ori |
-| `orar.py`, `schedule.json` | orele învățate pentru revistă, recapitularea de vineri și termenul săptămânii |
-| `termeni.json` | glosarul pentru „Termenul săptămânii” |
+| `orar.py`, `schedule.json` | orele învățate pentru revistă, recapitularea de vineri și lecția zilnică |
+| `lectii.json` | lecțiile zilnice de educație financiară (scrise manual, în ordine, de la simplu la complex) |
 | `.github/workflows/news.yml` | programarea |
 
 ## 1. Tokenul Paginii (îl generezi tu, nu îl trimiți nimănui)
@@ -73,7 +73,7 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 | Cursul BNR | zilele lucrătoare, după 13:15 | Pagina Facebook |
 | Calendarul săptămânii (`calendar.json`, surse oficiale) | luni, 08:00 | Pagina Facebook |
 | Recapitularea săptămânii | vineri, oră învățată între 17:00 și 20:00 (inițial 18:00) | Pagina Facebook |
-| Termenul săptămânii (`termeni.json`, 36 de termeni scriși manual, surse oficiale) | miercuri, oră învățată (inițial 12:00) | Pagina Facebook |
+| Lecția zilnică de educație financiară (`lectii.json`, surse oficiale; alertă când mai sunt ≤ 14) | zilnic, oră învățată (inițial 12:00) | Pagina Facebook |
 | Orele de postare (`orar.py` → `schedule.json`) | recalculate duminica la 07:00 din interacțiunile ultimelor 28 de zile | raport pe e-mail doar când se schimbă ceva |
 | Rezumatul zilei | 21:30 | issue GitHub (e-mail), închis automat |
 | Raportul săptămânal / lunar | vineri seara / pe 1 ale lunii | issue GitHub (e-mail) |
@@ -82,4 +82,4 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 Arhiva completă a postărilor este în `posts_log.csv`. În Google Sheets:
 `=IMPORTDATA("https://raw.githubusercontent.com/victorvilceanu0771-cyber/fb-news-bot/main/posts_log.csv")`
 
-Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `termen`, `orar` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).
+Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `lectie`, `orar` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).

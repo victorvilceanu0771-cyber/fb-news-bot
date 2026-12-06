@@ -90,6 +90,7 @@ NO_POSTS = "⚠️ Bot Facebook: nicio postare de mai multe ore"
 PUBLISH_FAIL = "⚠️ Bot Facebook: publicarea pe Pagină eșuează"
 RUN_FAIL = "⚠️ Bot Facebook: rularea a eșuat"
 CALENDAR_GAP = "📅 Bot Facebook: calendarul economic trebuie completat"
+LESSONS_LOW = "📚 Bot Facebook: lecțiile de educație financiară se termină curând"
 
 
 def post_report(title: str, body: str, log=print, dry_run: bool = False) -> None:

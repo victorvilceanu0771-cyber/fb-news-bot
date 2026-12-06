@@ -8,7 +8,7 @@ generală, ca să nu ne lăsăm păcăliți de o singură postare virală).
 Din aceste medii alege:
   - cele 3 ore ale revistei presei: câte una dimineața (08–11), la prânz (12–16) și seara (17–20);
   - ora rezumatului săptămânal de vineri (17–20);
-  - ora „Termenului săptămânii” de miercuri (10–20, fără orele revistei).
+  - ora lecției zilnice de educație financiară (10–20, fără orele revistei).
 
 O oră se schimbă doar dacă cea nouă e cu cel puțin 10% mai bună decât cea actuală și doar dacă
 există destule date (cel puțin 40 de postări cu interacțiuni în total și 4 postări în ora aleasă).
@@ -29,10 +29,10 @@ import requests
 RO = ZoneInfo("Europe/Bucharest")
 FILE = Path(__file__).parent / "schedule.json"
 
-DEFAULT = {"revista": [9, 14, 19], "weekly": 18, "termen": 12}
+DEFAULT = {"revista": [9, 14, 19], "weekly": 18, "lectie": 12}
 REVISTA_WINDOWS = [(8, 11), (12, 16), (17, 20)]  # ore de început permise, inclusiv
 WEEKLY_WINDOW = (17, 20)
-TERMEN_WINDOW = (10, 20)
+LECTIE_WINDOW = (10, 20)
 LOOKBACK_DAYS = 28
 MIN_AGE_H = 24          # interacțiunile se stabilizează după ~o zi
 MIN_TOTAL = 40          # postări cu interacțiuni necesare ca să schimbăm ceva
@@ -44,6 +44,7 @@ IMPROVE = 1.10          # noua oră trebuie să fie cu ≥10% mai bună
 def load() -> dict:
     try:
         d = json.loads(FILE.read_text(encoding="utf-8"))
+        d.pop("termen", None)  # cheia veche („Termenul săptămânii”, înlocuit de lecția zilnică)
         return {**DEFAULT, **d}
     except Exception:
         return dict(DEFAULT)
@@ -57,8 +58,8 @@ def weekly_hour() -> int:
     return int(load()["weekly"])
 
 
-def termen_hour() -> int:
-    return int(load()["termen"])
+def lectie_hour() -> int:
+    return int(load()["lectie"])
 
 
 def due_learning(now: datetime | None = None) -> bool:
@@ -127,7 +128,7 @@ def compute(samples: list[tuple[int, int]], current: dict) -> tuple[dict, dict, 
     if len(samples) >= MIN_TOTAL and overall > 0:
         new["revista"] = [_pick(scores, w, c) for w, c in zip(REVISTA_WINDOWS, current["revista"])]
         new["weekly"] = _pick(scores, WEEKLY_WINDOW, current["weekly"])
-        new["termen"] = _pick(scores, TERMEN_WINDOW, current["termen"], exclude=set(new["revista"]))
+        new["lectie"] = _pick(scores, LECTIE_WINDOW, current["lectie"], exclude=set(new["revista"]))
     return new, scores, overall
 
 
@@ -157,7 +158,7 @@ def report(old: dict, new: dict, scores: dict, overall: float, n: int) -> str:
     md += ["| Ce | Ora până acum | Ora de acum |", "|---|---|---|",
            f"| Revista presei (zilnic) | {hh(old['revista'])} | {hh(new['revista'])} |",
            f"| Rezumatul săptămânii (vineri) | {hh(old['weekly'])} | {hh(new['weekly'])} |",
-           f"| Termenul săptămânii (miercuri) | {hh(old['termen'])} | {hh(new['termen'])} |", "",
+           f"| Lecția de educație financiară (zilnic) | {hh(old['lectie'])} | {hh(new['lectie'])} |", "",
            "### Interacțiunea medie netezită pe ore", ""]
     for h in sorted(scores):
         s, k = scores[h]
