@@ -4315,5 +4315,24 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-06/emerging-market-investors-are-getting-less-afraid-of-the-dollar",
 "post_id": "1042739588919164_122131298925119031"
+},
+{
+"ts": 1796572866.4048104,
+"kind": "lectie",
+"title": "💡 Educație financiară pentru investitori | Lecția 1: Ce este o acțiune?",
+"source": "lecții scrise manual, surse oficiale",
+"post_id": "1042739588919164_122131303209119031"
+},
+{
+"ts": 1796572875.4095466,
+"kind": "news",
+"title": "Bogdan Ivan: Demisia lui Chisăliţă vine într-un moment dificil pentru sistemul energetic",
+"source": "Bursa.ro",
+"headline": "🛢️ Ministerul Energiei: Demisia lui Dumitru Chisăliță într-un moment dificil pentru sistemul energetic",
+"score": 63,
+"category": "energy",
+"region": "ro",
+"link": "https://www.bursa.ro/bogdan-ivan-demisia-lui-chisalita-vine-intr-un-moment-dificil-pentru-sistemul-energetic-40992167",
+"post_id": "1042739588919164_122131303239119031"
 }
 ]
