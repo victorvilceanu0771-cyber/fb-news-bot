@@ -30,7 +30,7 @@ WD = ["Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"]
 
 
 def get_html(path: str) -> str:
-    r = requests.get(BASE + path, headers=UA, timeout=40)
+    r = requests.get(BASE + path, headers=UA, timeout=20)
     r.raise_for_status()
     return r.text
 
@@ -48,6 +48,11 @@ def _rows(page: str) -> list[list[str]]:
     for tr in re.findall(r"<tr\b.*?</tr>", m.group(0), flags=re.S | re.I):
         rows.append(re.findall(r"<td\b[^>]*>(.*?)</td>", tr, flags=re.S | re.I))
     return [r for r in rows if r]
+
+
+def _abs(href: str) -> str:
+    href = htmllib.unescape(href)
+    return href if href.startswith("http") else BASE + ("" if href.startswith("/") else "/") + href
 
 
 def _num_ro(s: str) -> float | None:
@@ -107,6 +112,18 @@ def prev_trading_day(d: date) -> date:
     while not is_trading_day(x):
         x -= timedelta(days=1)
     return x
+
+
+# ---------------------------------------------------------------- maxime/minime pe 52 de săptămâni
+
+def week52(symbol: str) -> tuple[float | None, float | None]:
+    """„Max. 52 săptămâni” și „Min. 52 săptămâni” de pe pagina oficială a acțiunii (prețuri ajustate)."""
+    page = get_html(f"/FinancialInstruments/Details/FinancialInstrumentsDetails.aspx?s={symbol}")
+    txt = _text(page)
+    mx = re.search(r"Max\.?\s*52\s*s[ăa]pt[ăa]m[âa]ni\s*([\d.,]+)", txt, flags=re.I)
+    mn = re.search(r"Min\.?\s*52\s*s[ăa]pt[ăa]m[âa]ni\s*([\d.,]+)", txt, flags=re.I)
+    time.sleep(0.3)
+    return (_num_ro(mx.group(1)) if mx else None, _num_ro(mn.group(1)) if mn else None)
 
 
 # ---------------------------------------------------------------- dividende
@@ -249,12 +266,14 @@ def collect_insider(log=print) -> int:
         desc = _text(c[2])
         if not re.search(r"art\.?\s*19|tranzac\w* (management|conducere|persoan)|PDMR|persoane (cu|care exercit)", desc, flags=re.I):
             continue
-        link = re.search(r'href="([^"]*NewsItem[^"]*)"', c[2])
+        row = " ".join(c)
+        link = re.search(r"""href=["']?([^"'\s>]*NewsItem[^"'\s>]*)""", row, flags=re.I)
         key = link.group(1) if link else f"{_text(c[0])}|{_text(c[3])}|{desc}"
         if key in d:
             continue
         sym = _text(re.search(r"<b>(.*?)</b>", c[0], flags=re.S).group(1)) if "<b>" in c[0] else _text(c[0])[:6]
-        pdfs = re.findall(r'title="([^"]+)"[^>]*href="([^"]+\.pdf)"', c[5])
+        hrefs = re.findall(r"""href=["']?([^"'\s>]+\.pdf)""", row, flags=re.I)
+        pdfs = [(h.rsplit("/", 1)[-1], h) for h in dict.fromkeys(hrefs)]
         ro = [h for t, h in pdfs if re.search(r"(^|[_-])RO[_-]|raport", t, flags=re.I)]
         dt = _text(c[3])
         try:
@@ -262,8 +281,8 @@ def collect_insider(log=print) -> int:
         except ValueError:
             ts = time.time()
         d[key] = {"symbol": sym, "company": _text(c[1]), "desc": desc, "date": dt[:10], "ts": ts,
-                  "pdf": BASE + (ro[0] if ro else pdfs[0][1]) if pdfs else "",
-                  "url": BASE + link.group(1) if link else ""}
+                  "pdf": _abs(ro[0] if ro else pdfs[0][1]) if pdfs else "",
+                  "url": _abs(link.group(1)) if link else ""}
         new += 1
     if new:
         save_insider(d)
@@ -379,8 +398,9 @@ def insider_week_post(today: date, gemini_pdf=None, log=print) -> str | None:
         return None
     # un raport cu mai multe instrumente (ex. acțiuni + obligațiuni) apare de mai multe ori: îl păstrăm o dată
     seen, uniq = set(), []
+    items = list({(v["company"], v["date"], v.get("pdf", "").rsplit("_", 1)[-1] or v["ts"]): v for v in items}.values())
     for v in sorted(items, key=lambda v: (v["company"], v["ts"])):
-        k = v.get("pdf") or v.get("url")
+        k = v.get("pdf") or v.get("url") or f"{v['symbol']}|{v['date']}|{v['desc']}|{v['ts']}"
         if k in seen:
             continue
         seen.add(k)
@@ -402,7 +422,7 @@ def insider_week_post(today: date, gemini_pdf=None, log=print) -> str | None:
                              + (f" ({t['data']})" if t.get("data") else ""))
             lines.append(head + ":\n   " + "\n   ".join(parts))
         else:
-            lines.append(head + (f" – detalii în raport: {v['pdf']}" if v.get("pdf") else ""))
+            lines.append(head + f" – detalii în raport: {v.get('pdf') or v.get('url') or BASE + '/FinancialInstruments/SelectedData/CurrentReports'}")
     if len(uniq) > 15:
         lines.append(f"• … și încă {len(uniq) - 15} rapoarte (lista completă pe bvb.ro → Rapoarte curente)")
     log(f"[conducere] {len(uniq)} rapoarte, {verified} cu detalii verificate în PDF.")

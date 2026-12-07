@@ -207,13 +207,14 @@ def bvb_signal_lines() -> tuple[list[str], bool]:
         if now.tm_hour * 60 + now.tm_min < 19 * 60 + 30:
             raise RuntimeError("sumarul de tranzacționare BVB al zilei nu e încă disponibil")
         return [], False
-    sig = bvbdata.daily_signals(d, day)
+    import bvbinfo
+    sig = bvbdata.daily_signals(d, day, bvbinfo.week52)
     out = []
-    fmt = lambda x: f"{x['symbol']} ({_fmt_ro(x['close'], 4 if x['close'] < 1 else 2)} lei)"
+    fmt = lambda x: f"{x['symbol']} ({_fmt_ro(x['level'], 4 if x['level'] < 1 else 2)} lei)"
     if sig["highs"]:
-        out += ["", "📈 Maxime ale ultimelor 52 de săptămâni: " + ", ".join(fmt(x) for x in sig["highs"][:8])]
+        out += ["", "📈 Au atins azi maximul ultimelor 52 de săptămâni: " + ", ".join(fmt(x) for x in sig["highs"][:8])]
     if sig["lows"]:
-        out += ["", "📉 Minime ale ultimelor 52 de săptămâni: " + ", ".join(fmt(x) for x in sig["lows"][:8])]
+        out += ["", "📉 Au atins azi minimul ultimelor 52 de săptămâni: " + ", ".join(fmt(x) for x in sig["lows"][:8])]
     if sig["volume"]:
         out += ["", f"🔎 Rulaj neobișnuit (de cel puțin {bvbdata.VOLUME_MULT:.0f} ori media ultimelor "
                 f"{bvbdata.VOLUME_LOOKBACK} ședințe):"]
@@ -222,8 +223,8 @@ def bvb_signal_lines() -> tuple[list[str], bool]:
             m = f"{x['mult']:.1f}".replace(".", ",")
             out.append(f"• {x['symbol']}: {_lei_short(x['value'])}, de {m} ori media; preț {v}%")
     if sig["highs"] or sig["lows"]:
-        out += ["ℹ️ Prețuri de închidere; maximele și minimele țin cont de ajustările BVB pentru split-uri, "
-                "nu și de dividende. Sunt incluse acțiunile cu un rulaj de cel puțin 50.000 lei în ziua respectivă."]
+        out += ["ℹ️ Nivelurile sunt maximele/minimele pe 52 de săptămâni publicate de BVB (prețuri ajustate pentru "
+                "acțiunile corporative). Sunt incluse acțiunile cu un rulaj de cel puțin 50.000 lei în ziua respectivă."]
     return out, True
 
 

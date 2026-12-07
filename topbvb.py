@@ -34,7 +34,7 @@ def _num(x: str) -> float:
 
 def fetch_day(d: date) -> list[dict]:
     """Rândurile zilei d (listă goală în zilele fără tranzacționare)."""
-    r = requests.get(URL.format(d), headers=UA, timeout=40)
+    r = requests.get(URL.format(d), headers=UA, timeout=15)
     r.raise_for_status()
     text = r.content.decode("utf-8-sig", errors="replace").strip()
     if not text:

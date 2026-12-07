@@ -10,7 +10,7 @@ Publică automat știri financiare (România, piețe internaționale, forex și 
 | `feeds.json` | lista surselor RSS; poți adăuga sau scoate surse |
 | `posted.json` | istoricul postărilor, ca nimic să nu apară de două ori |
 | `orar.py`, `schedule.json` | orele învățate pentru revistă, recapitularea de vineri și lecția zilnică |
-| `bvb_daily.json` | arhiva zilnică a tranzacțiilor BVB (un an), completată automat |
+| `bvb_daily.json` | arhiva zilnică a tranzacțiilor BVB (ultimele ~60 de zile), completată după fiecare ședință |
 | `insider.json`, `titluri.json`, `bnr_eur.json` | rapoartele conducerii, ofertele de titluri de stat, cursul EUR zilnic |
 | `lectii.json` | lecțiile zilnice de educație financiară (scrise manual, în ordine, de la simplu la complex) |
 | `.github/workflows/news.yml` | programarea |
@@ -78,7 +78,7 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 | Dividendele săptămânii (BVB – Info dividende): sumă brută, randament la ultima închidere, ultima zi cu drept, data ex, înregistrare, plată | luni, 09:30–12:00 | Pagina Facebook |
 | „Azi este ultima zi cu drept la dividend” | zilele de tranzacționare, 09:00–12:00, doar când e cazul | Pagina Facebook |
 | Calendarul emitenților BVB (calendarul financiar BVB) | secțiune în „Calendarul săptămânii”, luni | Pagina Facebook |
-| Maxime/minime pe 52 de săptămâni și rulaj neobișnuit (≥3× media pe 20 de ședințe, ≥200.000 lei), din `bvb_daily.json` | în postarea „Închiderea BVB” | Pagina Facebook |
+| Maxime/minime pe 52 de săptămâni (valorile oficiale BVB de pe pagina fiecărei acțiuni) și rulaj neobișnuit (≥3× media pe 20 de ședințe, ≥200.000 lei, din `bvb_daily.json`, disponibil după primele 20 de ședințe arhivate) | în postarea „Închiderea BVB” | Pagina Facebook |
 | Tranzacțiile conducerii (art. 19 MAR), colectate din rapoartele curente BVB în `insider.json`; detaliile din PDF doar dacă cifrele se regăsesc în document | duminică, 11:00–14:00 | Pagina Facebook |
 | Titluri de stat Fidelis/Tezaur (`titluri.py`): anunțul ofertei, cu dobânzile verificate în articol, și reamintirea din ziua dinaintea închiderii | la apariție | Pagina Facebook |
 | „Cifrele lunii” – imagine cu indicii BVB (1 lună, anul curent) și cursul EUR/RON BNR (`cifre.py`) | prima zi de tranzacționare a lunii, 09:30–12:00 | Pagina Facebook |
