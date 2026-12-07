@@ -5110,5 +5110,18 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-07/trump-wants-warsh-to-deliver-giant-rate-cut-video",
 "detail": 246,
 "post_id": "1042739588919164_122131390179119031"
+},
+{
+"ts": 1796666767.920627,
+"kind": "news",
+"title": "OPEC’s Crude Production Slipped on Saudi Setback, Survey Shows",
+"source": "Bloomberg",
+"headline": "📉 OPEC: Producția de țiței a scăzut de la un maxim pe timp de război",
+"score": 72,
+"category": "oil",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-07/opec-s-crude-production-slipped-on-saudi-setback-survey-shows",
+"detail": 180,
+"post_id": "1042739588919164_122131391109119031"
 }
 ]
