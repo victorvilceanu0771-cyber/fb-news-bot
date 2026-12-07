@@ -4461,5 +4461,24 @@
 "region": "ro",
 "link": "https://www.bursa.ro/piata-monetara-dobanda-la-depozitele-overnight-a-stagnat-la-5-79-procente-25392166",
 "post_id": "1042739588919164_122131340595119031"
+},
+{
+"ts": 1796623267.7991786,
+"kind": "calendar",
+"title": "📅 Calendarul săptămânii 7 decembrie – 13 decembrie 2026",
+"source": "calendare oficiale",
+"post_id": "1042739588919164_122131341087119031"
+},
+{
+"ts": 1796623272.0279176,
+"kind": "news",
+"title": "Micron’s stock set to fall as Bernstein warns its memory-chip advantage could flip",
+"source": "MarketWatch",
+"headline": "📉 Micron: riscul ca avantajul pe piața memoriilor să se inverseze",
+"score": 62,
+"category": "equity",
+"region": "global",
+"link": "https://www.marketwatch.com/story/microns-stock-set-to-fall-as-bernstein-warns-its-memory-chip-advantage-could-flip-a26164b5?mod=mw_rss_topstories",
+"post_id": "1042739588919164_122131341105119031"
 }
 ]
