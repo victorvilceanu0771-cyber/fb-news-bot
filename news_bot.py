@@ -45,6 +45,7 @@ import requests
 import alerts
 import extras
 import orar
+import topbvb
 import rapoarte
 import revista
 import relevance
@@ -151,7 +152,7 @@ DISCLAIMER = "ℹ️ Informație cu caracter general, nu reprezintă recomandare
 
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
-                    "Știre urgentă", "[moderare]", "[lecție]", "[orar]")
+                    "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]")
 
 
 def log(msg: str) -> None:
@@ -737,6 +738,39 @@ def run_lectie(posted: list[str], key: str) -> None:
         log(f"[lecție] nu am publicat: {exc}")
 
 
+def run_topbvb(posted: list[str], key: str, now: datetime) -> None:
+    try:
+        got = topbvb.build(now.date())
+    except Exception as exc:
+        log(f"[top BVB] datele BVB nu au putut fi citite ({exc}); reîncerc la rularea următoare.")
+        return
+    if not got:
+        log("[top BVB] nu sunt destule date de tranzacționare pentru săptămâna trecută; nu public.")
+        posted.append(key)
+        return
+    text, meta = got
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[top BVB] conține formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    fmt = lambda lst: ", ".join(f"{x['symbol']} {x['pct']:+.2f}%" for x in lst)
+    log(f"[top BVB] {meta['days']} zile, {meta['liquid']} din {meta['shares']} acțiuni peste pragul de rulaj; "
+        f"creșteri: {fmt(meta['up'])}; scăderi: {fmt(meta['down'])}")
+    if DRY_RUN:
+        log(f"[top BVB] DRY RUN:\n{message}")
+        return
+    try:
+        pid = publish(message, None)
+    except Exception as exc:
+        log(f"[top BVB] nu am publicat: {exc}")
+        return
+    posted.append(key)
+    extras.append_log({"ts": time.time(), "kind": "topbvb", "title": text.splitlines()[0],
+                       "source": "Bursa de Valori București (bvb.ro)", "post_id": pid})
+    log(f"[top BVB] publicat: {pid}")
+
+
 def _due(posted: list[str], key: str, cond: bool, force: list[str], name: str) -> bool:
     return (name in force) or (cond and key not in posted)
 
@@ -774,6 +808,11 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     lh = orar.lectie_hour() * 60
     if _due(posted, key, lh <= hm < lh + 180, force, "lectie"):
         run_lectie(posted, key)
+    # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
+    week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
+    key = f"x:topbvb:{week}"
+    if _due(posted, key, now.weekday() == 5 and 10 * 60 <= hm < 13 * 60, force, "topbvb"):
+        run_topbvb(posted, key, now)
     # orele de postare: recalculate duminica dimineață din interacțiuni
     if PAGE_TOKEN and ("orar" in force or orar.due_learning(now)):
         try:
@@ -832,7 +871,7 @@ def _main() -> int:
 
     posted = load_state()
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
-    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar")]
+    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar", "topbvb")]
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
                DRY_RUN, force=extras_force if force else None)
     if not DRY_RUN:

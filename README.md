@@ -72,6 +72,7 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 | Revista presei (scor 40–59, linkuri în comentariu) | 3 ore învățate din statistici (inițial 09:00, 14:00, 19:00) | Pagina Facebook |
 | Cursul BNR | zilele lucrătoare, după 13:15 | Pagina Facebook |
 | Calendarul săptămânii (`calendar.json`, surse oficiale) | luni, 08:00 | Pagina Facebook |
+| Topul săptămânal BVB: 5 creșteri și 5 scăderi, piața reglementată, rulaj ≥ 100.000 lei (`topbvb.py`, date din sumarele zilnice BVB) | sâmbătă, 10:00–13:00 | Pagina Facebook |
 | Recapitularea săptămânii | vineri, oră învățată între 17:00 și 20:00 (inițial 18:00) | Pagina Facebook |
 | Lecția zilnică de educație financiară (`lectii.json`, surse oficiale; alertă când mai sunt ≤ 14) | zilnic, oră învățată (inițial 12:00) | Pagina Facebook |
 | Orele de postare (`orar.py` → `schedule.json`) | recalculate duminica la 07:00 din interacțiunile ultimelor 28 de zile | raport pe e-mail doar când se schimbă ceva |
@@ -82,4 +83,4 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 Arhiva completă a postărilor este în `posts_log.csv`. În Google Sheets:
 `=IMPORTDATA("https://raw.githubusercontent.com/victorvilceanu0771-cyber/fb-news-bot/main/posts_log.csv")`
 
-Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `lectie`, `orar` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).
+Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `lectie`, `orar`, `topbvb` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).
