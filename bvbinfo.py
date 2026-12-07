@@ -336,7 +336,7 @@ Dacă sunt mai multe tranzacții agregate, folosește volumul agregat și prețu
 Dacă documentul nu conține o tranzacție, întoarce {"tranzactii": []}. Nu include numele persoanelor."""
 
 
-def insider_details(item: dict, gemini_pdf) -> list[dict] | None:
+def insider_details(item: dict, gemini_pdf, log=print) -> list[dict] | None:
     """Tranzacțiile din PDF, cu cantitatea și prețul verificate în textul PDF-ului. None = nu se pot verifica."""
     if not item.get("pdf") or not gemini_pdf:
         return None
@@ -344,20 +344,24 @@ def insider_details(item: dict, gemini_pdf) -> list[dict] | None:
         r = requests.get(item["pdf"], headers=UA, timeout=60)
         r.raise_for_status()
         data = r.content
-    except Exception:
+    except Exception as exc:
+        log(f"[conducere] {item['symbol']}: PDF-ul nu a putut fi descărcat ({exc}).")
         return None
     text = pdf_text(data)
     if len(text) < 200:
-        return None  # PDF scanat: cifrele nu se pot verifica automat
+        log(f"[conducere] {item['symbol']}: PDF fără text (scanat), cifrele nu se pot verifica.")
+        return None
     try:
         res = gemini_pdf(data, INSIDER_PROMPT)
-    except Exception:
+    except Exception as exc:
+        log(f"[conducere] {item['symbol']}: Gemini nu a citit PDF-ul ({exc}).")
         return None
     out = []
     for t in (res or {}).get("tranzactii", [])[:6]:
         if not (t.get("cantitate") and t.get("pret")):
             continue
         if not (number_in_text(t["cantitate"], text) and number_in_text(t["pret"], text)):
+            log(f"[conducere] {item['symbol']}: cantitatea {t['cantitate']} sau prețul {t['pret']} nu apar în PDF.")
             return None  # o cifră nu se regăsește în document: nu riscăm
         if t.get("tip") not in ("cumpărare", "vânzare", "altele"):
             t["tip"] = "altele"
@@ -386,7 +390,7 @@ def insider_week_post(today: date, gemini_pdf=None, log=print) -> str | None:
              "din Regulamentul (UE) 596/2014:", ""]
     verified = 0
     for v in uniq[:15]:
-        det = insider_details(v, gemini_pdf)
+        det = insider_details(v, gemini_pdf, log)
         head = f"• {v['symbol']} ({_company(v['company'])}), raport din {v['date'][:5]}"
         if det:
             verified += 1

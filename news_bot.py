@@ -166,6 +166,9 @@ def log(msg: str) -> None:
         try:
             with open(summary, "a", encoding="utf-8") as f:
                 f.write(f"- {time.strftime('%H:%M:%S')} {msg.splitlines()[0][:300]}\n")
+                if "DRY RUN" in msg and len(msg.splitlines()) > 1:  # testele: textul complet al postării
+                    body = "\n".join(msg.splitlines()[1:])[:6000].replace("`", "'")
+                    f.write("\n```\n" + body + "\n```\n\n")
         except Exception:
             pass
     print(msg, flush=True)
@@ -876,7 +879,7 @@ def run_reports(posted: list[str], force: list[str]) -> None:
                 log(f"[calendar] calendarul emitenților BVB nu a putut fi citit ({exc}).")
             message = f"{text}\n\n{DISCLAIMER}"
             if DRY_RUN:
-                log(f"----- DRY RUN calendar -----\n{message}\n-------------------")
+                log(f"[calendar] DRY RUN:\n{message}")
             else:
                 pid = publish(message, None)
                 posted.append(key)

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -23,12 +22,13 @@ import topbvb
 
 FILE = Path(__file__).parent / "bvb_daily.json"
 HISTORY_DAYS = 380          # calendaristice: acoperă 52 de săptămâni de tranzacționare
-BACKFILL_BATCH = 90         # zile lucrătoare cerute la o rulare
+BACKFILL_BATCH = 40         # zile lucrătoare cerute la o rulare
 MIN_HISTORY_SESSIONS = 240  # sub atât, nu calculăm maxime/minime pe 52 de săptămâni
 HIGHLOW_MIN_VALUE = 50_000  # lei rulaj în ziua respectivă
 VOLUME_MULT = 3.0
 VOLUME_MIN_VALUE = 200_000
 VOLUME_LOOKBACK = 20
+LAST_ERRORS: list[str] = []
 
 
 def load() -> dict:
@@ -59,27 +59,34 @@ def _rows_to_entries(rows: list[dict], names: dict) -> list[list]:
 
 
 def ensure_days(d: dict, days: list[date], fetch=topbvb.fetch_day) -> int:
-    """Descarcă zilele lipsă (în paralel). Întoarce câte zile cu tranzacții au fost adăugate."""
+    """Descarcă zilele lipsă. Întoarce câte zile cu tranzacții au fost adăugate."""
     todo = [x for x in days if x.isoformat() not in d["days"] and x.isoformat() not in d["empty"]]
     if not todo:
         return 0
 
-    def get(x):
-        try:
-            return x, fetch(x)
-        except Exception:
-            return x, None  # eroare de rețea: încercăm din nou la rularea următoare
-
+    errors: list[str] = []
+    LAST_ERRORS.clear()
     added = 0
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        for x, rows in ex.map(get, todo):
-            if rows is None:
-                continue
-            if rows:
-                d["days"][x.isoformat()] = _rows_to_entries(rows, d["names"])
-                added += 1
-            elif x < date.today():
-                d["empty"].append(x.isoformat())  # zi trecută fără tranzacții = sărbătoare
+    for x in todo:  # secvențial, cu pauză scurtă: serverul BVB refuză cererile prea dese
+        rows = None
+        for attempt in range(3):
+            try:
+                rows = fetch(x)
+                break
+            except Exception as exc:
+                if attempt == 2:
+                    errors.append(f"{x}: {str(exc)[:80]}")
+                time.sleep(2 * (attempt + 1))
+        time.sleep(0.4)
+        if rows is None:
+            continue
+        if rows:
+            d["days"][x.isoformat()] = _rows_to_entries(rows, d["names"])
+            added += 1
+        elif x < date.today():
+            d["empty"].append(x.isoformat())  # zi trecută fără tranzacții = sărbătoare
+    if errors:
+        LAST_ERRORS[:] = errors
     return added
 
 
@@ -95,7 +102,7 @@ def backfill(d: dict, today: date, log=print, fetch=topbvb.fetch_day) -> None:
     if missing:
         n = ensure_days(d, missing, fetch)
         log(f"[arhivă BVB] istoric completat: {n} ședințe noi (din {len(missing)} zile cerute); "
-            f"total {len(d['days'])} ședințe.")
+            f"total {len(d['days'])} ședințe." + (f" Erori la {len(LAST_ERRORS)} zile, ex. {LAST_ERRORS[0]}" if LAST_ERRORS else ""))
     # păstrăm doar fereastra necesară
     cutoff = (today - timedelta(days=HISTORY_DAYS + 7)).isoformat()
     d["days"] = {k: v for k, v in d["days"].items() if k >= cutoff}
