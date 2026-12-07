@@ -2,6 +2,7 @@
 "fh:2026-12:28",
 "tm:randament-dividend",
 "lc:actiune",
+"lc:obligatiune",
 "f75fdc03a227eb19",
 "t984be6aff85b7feb",
 "e7d6291d63e920b3",
@@ -1902,5 +1903,10 @@
 "dca1f7a121743d14",
 "t9d25036851e261b7",
 "cat:equity",
-"post:1796658978"
+"post:1796658978",
+"x:lectie:2026-12-07",
+"fb4f822814718ead",
+"tc1864c1d18eb166b",
+"cat:equity",
+"post:1796659335"
 ]
