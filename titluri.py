@@ -21,7 +21,7 @@ import requests
 FILE = Path(__file__).parent / "titluri.json"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; fb-news-bot)"}
 OFFER_RX = re.compile(r"\b(fidelis|tezaur)\b", re.I)
-ACTION_RX = re.compile(r"ofert|subscri|dobân|doban|lansea|emisiun|ediți|editi", re.I)
+ACTION_RX = re.compile(r"ofert|subscri|dobân|doban|lansea|emisiun|ediți|editi|\d+(?:[.,]\d+)?\s*%", re.I)
 EXCLUDE_RX = re.compile(r"debutat la tranzac|au fost listate|a atras|au atras|rezultatele ofertei|a strâns|au subscris", re.I)
 
 PROMPT = """Citește articolul de mai jos despre o ofertă de titluri de stat pentru populație din România
