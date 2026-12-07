@@ -4504,5 +4504,17 @@
 "region": "global",
 "link": "https://www.investing.com/news/stock-market-news/australia-stocks-lower-at-close-of-trade-spasx-200-down-022-5069957",
 "post_id": "1042739588919164_122131342017119031"
+},
+{
+"ts": 1796625057.5503583,
+"kind": "news",
+"title": "Asian Stocks Mixed as Wall Street Launches 23-Hour Trading",
+"source": "The Wall Street Journal",
+"headline": "🌍 Wall Street: lansarea tranzacționării de 23 de ore",
+"score": 61,
+"category": "equity",
+"region": "global",
+"link": "https://www.wsj.com/finance/stocks/asian-stocks-mixed-as-wall-street-launches-23-hour-trading-07bf433c?mod=rss_markets_main",
+"post_id": "1042739588919164_122131342365119031"
 }
 ]
