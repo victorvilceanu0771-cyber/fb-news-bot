@@ -157,7 +157,7 @@ DISCLAIMER = "ℹ️ Informație cu caracter general, nu reprezintă recomandare
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
                     "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]",
-                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]")
+                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]")
 
 
 def log(msg: str) -> None:
@@ -304,31 +304,84 @@ def already_covered(title: str, posted_tokens: list[set[str]]) -> bool:
     return False
 
 
+_NUMS = re.compile(r"\d+(?:[.,]\d+)?\s*(?:%|lei|euro|EUR|USD|RON|mil|mld|miliard|milioan)", re.I)
+
+
+def detail_score(m: dict) -> int:
+    """Cât de detaliată e o sursă: lungimea textului propriu + bonus pentru cifre concrete."""
+    summ = (m.get("summary") or "").strip()
+    if summ.lower()[:60] == (m.get("title") or "").strip().lower()[:60]:
+        summ = ""  # rezumatul doar repetă titlul
+    return len(summ) + 40 * len(_NUMS.findall(summ))
+
+
+FOLLOWUPS: list[dict] = []  # surse mai detaliate apărute după publicarea subiectului
+
+
+def _covered_entry(title: str, entries: list[dict]) -> dict | None:
+    for e in entries:
+        if already_covered(title, [relevance._tokens(e["title"])]):
+            return e
+    return None
+
+
 def pick_candidates(items: list[dict]) -> list[dict]:
-    """Grupează pe subiect, elimină subiectele deja publicate și păstrează
-    câte un reprezentant pe subiect (sursa cu cel mai bun scor)."""
+    """Grupează pe subiect, elimină subiectele deja publicate și păstrează câte un reprezentant pe
+    subiect: dintre sursele cu scor apropiat de cel mai bun, cea mai detaliată (scorul grupului rămâne
+    cel mai bun). Sursele se ordonează după detaliu, ca Gemini să pornească de la cea mai completă."""
     relevance.cluster_items(items)
-    posted_tokens = recently_posted_titles()
+    cutoff = time.time() - 48 * 3600
+    recent = [e for e in extras.load_log()
+              if e.get("kind") == "news" and e.get("ts", 0) >= cutoff and e.get("title")]
+    posted_tokens = [relevance._tokens(e["title"]) for e in recent]
     clusters: dict[int, list[dict]] = {}
     for it in items:
         clusters.setdefault(it["cluster_id"], []).append(it)
     reps = []
+    FOLLOWUPS.clear()
     for members in clusters.values():
         if any(m["seen"] for m in members):
             continue  # subiect deja publicat sau respins
         if any(already_covered(m["title"], posted_tokens) for m in members):
-            continue  # același subiect a fost publicat în ultimele 48h (din altă sursă)
+            # subiect publicat deja: dacă a apărut o sursă mult mai detaliată, o adăugăm ca comentariu
+            entry = next((e for e in (_covered_entry(m["title"], recent) for m in members) if e), None)
+            if entry and entry.get("post_id"):
+                cand = max(members, key=detail_score)
+                if (cand.get("link") != entry.get("link") and detail_score(cand) >= 400
+                        and detail_score(cand) >= 1.8 * entry.get("detail", 0)):
+                    FOLLOWUPS.append({"entry": entry, "item": cand})
+            continue
         for m in members:
             m.update(relevance.score_item(m))
-        best = max(members, key=lambda m: (m["score"], len(m["summary"])))
-        direct = [m for m in members if not m.get("domain")]  # surse citite direct, nu prin Google News
-        if best.get("domain") and direct:
-            alt = max(direct, key=lambda m: (m["score"], len(m["summary"])))
-            # linkul și sursa principală vin de la articolul direct; scorul rămâne cel mai bun din grup
-            best = dict(alt, score=max(best["score"], alt["score"]), level=best["level"])
-        best["members"] = members
+        top = max(members, key=lambda m: (m["score"], len(m["summary"])))
+        close = [m for m in members if m["score"] >= top["score"] - 15]
+        direct = [m for m in close if not m.get("domain")]  # surse citite direct, nu prin Google News
+        pool = direct or close
+        best = max(pool, key=lambda m: (detail_score(m), m["score"]))
+        best = dict(best, score=top["score"], level=top["level"])
+        best["members"] = sorted(members, key=lambda m: (m.get("link") != best.get("link"), -detail_score(m)))
         reps.append(best)
     return sorted(reps, key=lambda r: r["score"], reverse=True)
+
+
+def run_followups(posted: list[str]) -> None:
+    """Comentariu „Mai multe detalii” la postarea existentă, o singură dată pe postare, în 12 ore."""
+    for f in FOLLOWUPS[:2]:
+        e, it = f["entry"], f["item"]
+        key = f"dc:{e['post_id']}"
+        if key in posted or time.time() - e.get("ts", 0) > 12 * 3600:
+            continue
+        src = re.sub(r"\s+[–-]\s+.*$", "", it.get("publisher") or it.get("source", "")).strip()
+        msg = f"📎 Mai multe detalii despre acest subiect: {src} – {it['link']}"
+        if DRY_RUN:
+            log(f"[detalii] DRY RUN: comentariu la {e['post_id']}: {msg}")
+            continue
+        try:
+            post_comment(e["post_id"], msg)
+            posted.append(key)
+            log(f"[detalii] am adăugat sursa mai detaliată ({src}) ca un comentariu la {e['post_id']}.")
+        except Exception as exc:
+            log(f"[detalii] comentariul nu a putut fi adăugat ({exc}).")
 
 
 def ro_dt(ts: float | None = None) -> datetime:
@@ -1008,6 +1061,7 @@ def _main() -> int:
         return 0
     items = fetch_items(feeds, set(posted))
     reps = pick_candidates(items)
+    run_followups(posted)
     try:
         titluri.run(items, posted, publish, gemini_json, violates_no_advice, DISCLAIMER, log, DRY_RUN, ro_dt())
     except Exception as exc:
@@ -1142,6 +1196,7 @@ def _main() -> int:
                                "source": re.sub(r"\s+[–-]\s+.*$", "", p.get("publisher") or p.get("source", "")).strip(),
                                "headline": text.splitlines()[0].strip(), "score": p["score"],
                                "category": p["category"], "region": p["region"], "link": p["link"],
+                               "detail": max(detail_score(m) for m in p.get("members", [p])),
                                "post_id": post_id})
         except Exception as exc:
             errors += 1
