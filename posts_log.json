@@ -4658,5 +4658,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/articles/2026-12-07/freedom-holding-ceo-sees-good-chance-of-settling-with-sec",
 "post_id": "1042739588919164_122131348011119031"
+},
+{
+"ts": 1796634097.9696388,
+"kind": "news",
+"title": "Reuters: Bursele asiatice au scăzut pe fondul temerilor legate de Nvidia şi investiţiile în inteligenţa artificială",
+"source": "Bursa.ro",
+"headline": "📉 Bursele asiatice: scăderi pe fondul temerilor legate de Nvidia și investițiile în inteligența artificială",
+"score": 80,
+"category": "tech",
+"region": "global",
+"link": "https://www.bursa.ro/reuters-bursele-asiatice-au-scazut-pe-fondul-temerilor-legate-de-nvidia-si-investitiile-in-inteligenta-artificiala-27403161",
+"post_id": "1042739588919164_122131349025119031"
 }
 ]
