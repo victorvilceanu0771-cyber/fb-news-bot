@@ -18,6 +18,7 @@ import time
 from datetime import date, timedelta
 from pathlib import Path
 
+import bvbinfo
 import topbvb
 
 FILE = Path(__file__).parent / "bvb_daily.json"
@@ -35,9 +36,16 @@ def load() -> dict:
     try:
         d = json.loads(FILE.read_text(encoding="utf-8"))
         d.setdefault("names", {}), d.setdefault("days", {}), d.setdefault("empty", [])
+        # „zi fără tranzacții” e acceptată doar pentru sărbătorile legale (un răspuns gol poate fi și un refuz)
+        d["empty"] = [k for k in d["empty"] if _is_holiday(k)]
         return d
     except Exception:
         return {"names": {}, "days": {}, "empty": []}
+
+
+def _is_holiday(iso: str) -> bool:
+    x = date.fromisoformat(iso)
+    return x.weekday() >= 5 or x in bvbinfo.ro_holidays(x.year)
 
 
 def save(d: dict) -> None:
@@ -72,11 +80,15 @@ def ensure_days(d: dict, days: list[date], fetch=topbvb.fetch_day) -> int:
         for attempt in range(3):
             try:
                 rows = fetch(x)
-                break
+                if rows or _is_holiday(x.isoformat()) or x >= date.today():
+                    break
+                rows = None  # răspuns gol într-o zi lucrătoare: probabil refuz temporar, reîncercăm
+                if attempt == 2:
+                    errors.append(f"{x}: răspuns gol")
             except Exception as exc:
                 if attempt == 2:
                     errors.append(f"{x}: {str(exc)[:80]}")
-                time.sleep(2 * (attempt + 1))
+            time.sleep(2 * (attempt + 1))
         time.sleep(0.4)
         if rows is None:
             continue
