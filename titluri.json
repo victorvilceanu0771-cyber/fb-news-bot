@@ -1,1 +1,35 @@
-{}
+{
+ "tezaur:2026-12-07": {
+  "program": "Tezaur",
+  "este_oferta_noua": true,
+  "data_start": "07.12.2026",
+  "data_sfarsit": "08.01.2027",
+  "emisiuni": [
+   {
+    "moneda": "lei",
+    "scadenta": "1 an",
+    "dobanda": "6,50%",
+    "nota": ""
+   },
+   {
+    "moneda": "lei",
+    "scadenta": "3 ani",
+    "dobanda": "7,00%",
+    "nota": ""
+   },
+   {
+    "moneda": "lei",
+    "scadenta": "5 ani",
+    "dobanda": "7,50%",
+    "nota": ""
+   }
+  ],
+  "fragment_perioada": "7 decembrie 2026 – 8 ianuarie 2027",
+  "text_len": 9596,
+  "end": "2027-01-08",
+  "source": "Financial Intelligence",
+  "domain": "financialintelligence.ro",
+  "link": "https://financialintelligence.ro/ultima-editie-de-titluri-de-stat-tezaur-din-2026-aduce-castiguri-neimpozabile-de-pana-la-750-mfp/",
+  "post_id": "1042739588919164_122131349541119031"
+ }
+}
