@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import calendar
 import hashlib
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import json
 import os
@@ -46,6 +46,10 @@ import alerts
 import extras
 import orar
 import topbvb
+import bvbdata
+import bvbinfo
+import titluri
+import cifre
 import rapoarte
 import revista
 import relevance
@@ -92,10 +96,10 @@ class GeminiQuota(Exception):
     """Toate modelele Gemini au răspuns 429 (cotă epuizată)."""
 
 
-def _gemini_call(prompt: str, temperature: float) -> dict:
+def _gemini_call(prompt: str, temperature: float, extra_parts: list | None = None) -> dict:
     """Trimite promptul la Gemini; încearcă modelul principal, apoi modelele de rezervă.
     Întoarce obiectul JSON din răspuns. Ridică GeminiQuota dacă toate cotele sunt epuizate."""
-    body = {"contents": [{"parts": [{"text": prompt}]}],
+    body = {"contents": [{"parts": (extra_parts or []) + [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
     quota_hits, last_exc = 0, None
     models = [GEMINI_MODEL]
@@ -152,7 +156,8 @@ DISCLAIMER = "ℹ️ Informație cu caracter general, nu reprezintă recomandare
 
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
-                    "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]")
+                    "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]",
+                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]")
 
 
 def log(msg: str) -> None:
@@ -432,6 +437,15 @@ def gemini_json(prompt: str, temperature: float = 0.1) -> dict:
     return _gemini_call(prompt, temperature)
 
 
+def gemini_pdf_json(pdf: bytes, prompt: str) -> dict:
+    """Gemini citește un PDF (trimis integral) și întoarce JSON."""
+    import base64
+    if not GEMINI_KEY:
+        return {}
+    part = {"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(pdf).decode()}}
+    return _gemini_call(prompt, 0.0, [part])
+
+
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -582,6 +596,16 @@ def publish(message: str, link: str) -> str:
     if resp.status_code != 200 or "id" not in data:
         raise RuntimeError(f"Graph API {resp.status_code}: {data.get('error', data)}")
     return data["id"]
+
+
+def publish_photo(image: bytes, caption: str) -> str:
+    url = f"https://graph.facebook.com/{GRAPH_VERSION}/{PAGE_ID}/photos"
+    resp = requests.post(url, data={"caption": caption, "access_token": PAGE_TOKEN},
+                         files={"source": ("cifrele-lunii.png", image, "image/png")}, timeout=60)
+    data = resp.json()
+    if resp.status_code != 200 or not (data.get("post_id") or data.get("id")):
+        raise RuntimeError(f"Graph API {resp.status_code}: {data.get('error', data)}")
+    return data.get("post_id") or data["id"]
 
 
 def _debug(token: str) -> dict:
@@ -738,6 +762,66 @@ def run_lectie(posted: list[str], key: str) -> None:
         log(f"[lecție] nu am publicat: {exc}")
 
 
+def _simple_post(posted: list[str], key: str, tag: str, build, empty_msg: str) -> None:
+    """Construiește textul cu build(); None = nimic de publicat azi (se marchează ca făcut)."""
+    try:
+        text = build()
+    except Exception as exc:
+        log(f"[{tag}] datele nu au putut fi citite ({exc}); reîncerc la rularea următoare.")
+        return
+    if not text:
+        log(f"[{tag}] {empty_msg}; nu public.")
+        posted.append(key)
+        return
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[{tag}] conține formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        posted.append(key)
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    if DRY_RUN:
+        log(f"[{tag}] DRY RUN:\n{message}")
+        return
+    try:
+        pid = publish(message, None)
+    except Exception as exc:
+        log(f"[{tag}] nu am publicat: {exc}")
+        return
+    posted.append(key)
+    extras.append_log({"ts": time.time(), "kind": tag, "title": text.splitlines()[0], "source": "bvb.ro", "post_id": pid})
+    log(f"[{tag}] publicat: {pid}")
+
+
+def run_cifre(posted: list[str], key: str, now: datetime) -> None:
+    try:
+        got = cifre.build(now.date())
+    except Exception as exc:
+        log(f"[cifre] datele nu au putut fi citite ({exc}); reîncerc la rularea următoare.")
+        return
+    if not got:
+        log("[cifre] performanța indicilor BVB nu este disponibilă; reîncerc.")
+        return
+    img, text = got
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[cifre] formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        posted.append(key)
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    if DRY_RUN:
+        Path("cifrele-lunii.png").write_bytes(img)
+        log(f"[cifre] DRY RUN (imagine {len(img) // 1024} KB):\n{message}")
+        return
+    try:
+        pid = publish_photo(img, message)
+    except Exception as exc:
+        log(f"[cifre] nu am publicat: {exc}")
+        return
+    posted.append(key)
+    extras.append_log({"ts": time.time(), "kind": "cifre", "title": text.splitlines()[0], "source": "bvb.ro; bnr.ro", "post_id": pid})
+    log(f"[cifre] publicat: {pid}")
+
+
 def run_topbvb(posted: list[str], key: str, now: datetime) -> None:
     try:
         got = topbvb.build(now.date())
@@ -784,6 +868,12 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     if _due(posted, key, now.weekday() == 0 and 8 * 60 <= hm < 11 * 60, force, "calendar"):
         try:
             text = rapoarte.calendar_post(now)
+            try:
+                sec = bvbinfo.calendar_section(now.date() - timedelta(days=now.weekday()))
+                if sec:
+                    text = f"{text}\n\n" + "\n".join(sec)
+            except Exception as exc:
+                log(f"[calendar] calendarul emitenților BVB nu a putut fi citit ({exc}).")
             message = f"{text}\n\n{DISCLAIMER}"
             if DRY_RUN:
                 log(f"----- DRY RUN calendar -----\n{message}\n-------------------")
@@ -808,6 +898,26 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     lh = orar.lectie_hour() * 60
     if _due(posted, key, lh <= hm < lh + 180, force, "lectie"):
         run_lectie(posted, key)
+    closes = lambda sym: bvbdata.last_close(bvbdata.load(), sym)
+    # dividendele săptămânii: luni 09:30–12:00
+    key = f"x:div-week:{today}"
+    if _due(posted, key, now.weekday() == 0 and 9 * 60 + 30 <= hm < 12 * 60, force, "dividende"):
+        _simple_post(posted, key, "dividende", lambda: bvbinfo.dividend_week_post(now.date(), closes),
+                     "nicio acțiune nu intră în perioada ex-dividend săptămâna aceasta")
+    # ultima zi cu drept la dividend: în fiecare zi de tranzacționare, 09:00–12:00
+    key = f"x:div-cum:{today}"
+    if _due(posted, key, 9 * 60 <= hm < 12 * 60, force, "ultimazi"):
+        _simple_post(posted, key, "dividende", lambda: bvbinfo.last_cum_post(now.date(), closes),
+                     "azi nu este ultima zi cu drept la dividend pentru nicio acțiune")
+    # tranzacțiile conducerii: duminică 11:00–14:00 (săptămâna luni–duminică)
+    key = f"x:insider:{today}"
+    if _due(posted, key, now.weekday() == 6 and 11 * 60 <= hm < 14 * 60, force, "conducere"):
+        _simple_post(posted, key, "conducere", lambda: bvbinfo.insider_week_post(now.date(), gemini_pdf_json, log),
+                     "nu au fost raportate tranzacții ale conducerii săptămâna aceasta")
+    # cifrele lunii: prima zi de tranzacționare a lunii, 09:30–12:00
+    key = f"x:cifre:{now:%Y-%m}"
+    if _due(posted, key, cifre.first_trading_day_of_month(now.date()) and 9 * 60 + 30 <= hm < 12 * 60, force, "cifre"):
+        run_cifre(posted, key, now)
     # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
     week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
     key = f"x:topbvb:{week}"
@@ -871,7 +981,18 @@ def _main() -> int:
 
     posted = load_state()
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
-    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar", "topbvb")]
+    extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar", "topbvb", "dividende",
+                                               "ultimazi", "conducere", "cifre", "titluri")]
+    now0 = ro_dt()
+    try:
+        bvbdata.update(now0.date(), now0.hour * 60 + now0.minute, log)
+    except Exception as exc:
+        log(f"[arhivă BVB] nu am putut actualiza arhiva ({exc}).")
+    if now0.minute % 30 < 5 or DRY_RUN:
+        try:
+            bvbinfo.collect_insider(log)
+        except Exception as exc:
+            log(f"[conducere] nu am putut citi rapoartele curente ({exc}).")
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
                DRY_RUN, force=extras_force if force else None)
     if not DRY_RUN:
@@ -884,6 +1005,10 @@ def _main() -> int:
         return 0
     items = fetch_items(feeds, set(posted))
     reps = pick_candidates(items)
+    try:
+        titluri.run(items, posted, publish, gemini_json, violates_no_advice, DISCLAIMER, log, DRY_RUN, ro_dt())
+    except Exception as exc:
+        log(f"[titluri] eroare: {exc}")
     log(f"Subiecte noi: {len(reps)} (din {len(items)} articole); prag de publicare: {MIN_SCORE}")
     # --- revista presei (09:00, 14:00, 19:00) ---
     slot = revista.due_slot(posted, force="revista" in force)

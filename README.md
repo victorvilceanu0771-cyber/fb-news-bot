@@ -10,6 +10,8 @@ Publică automat știri financiare (România, piețe internaționale, forex și 
 | `feeds.json` | lista surselor RSS; poți adăuga sau scoate surse |
 | `posted.json` | istoricul postărilor, ca nimic să nu apară de două ori |
 | `orar.py`, `schedule.json` | orele învățate pentru revistă, recapitularea de vineri și lecția zilnică |
+| `bvb_daily.json` | arhiva zilnică a tranzacțiilor BVB (un an), completată automat |
+| `insider.json`, `titluri.json`, `bnr_eur.json` | rapoartele conducerii, ofertele de titluri de stat, cursul EUR zilnic |
 | `lectii.json` | lecțiile zilnice de educație financiară (scrise manual, în ordine, de la simplu la complex) |
 | `.github/workflows/news.yml` | programarea |
 
@@ -73,6 +75,13 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 | Cursul BNR | zilele lucrătoare, după 13:15 | Pagina Facebook |
 | Calendarul săptămânii (`calendar.json`, surse oficiale) | luni, 08:00 | Pagina Facebook |
 | Topul săptămânal BVB: 5 creșteri și 5 scăderi, piața reglementată, rulaj ≥ 100.000 lei (`topbvb.py`, date din sumarele zilnice BVB) | sâmbătă, 10:00–13:00 | Pagina Facebook |
+| Dividendele săptămânii (BVB – Info dividende): sumă brută, randament la ultima închidere, ultima zi cu drept, data ex, înregistrare, plată | luni, 09:30–12:00 | Pagina Facebook |
+| „Azi este ultima zi cu drept la dividend” | zilele de tranzacționare, 09:00–12:00, doar când e cazul | Pagina Facebook |
+| Calendarul emitenților BVB (calendarul financiar BVB) | secțiune în „Calendarul săptămânii”, luni | Pagina Facebook |
+| Maxime/minime pe 52 de săptămâni și rulaj neobișnuit (≥3× media pe 20 de ședințe, ≥200.000 lei), din `bvb_daily.json` | în postarea „Închiderea BVB” | Pagina Facebook |
+| Tranzacțiile conducerii (art. 19 MAR), colectate din rapoartele curente BVB în `insider.json`; detaliile din PDF doar dacă cifrele se regăsesc în document | duminică, 11:00–14:00 | Pagina Facebook |
+| Titluri de stat Fidelis/Tezaur (`titluri.py`): anunțul ofertei, cu dobânzile verificate în articol, și reamintirea din ziua dinaintea închiderii | la apariție | Pagina Facebook |
+| „Cifrele lunii” – imagine cu indicii BVB (1 lună, anul curent) și cursul EUR/RON BNR (`cifre.py`) | prima zi de tranzacționare a lunii, 09:30–12:00 | Pagina Facebook |
 | Recapitularea săptămânii | vineri, oră învățată între 17:00 și 20:00 (inițial 18:00) | Pagina Facebook |
 | Lecția zilnică de educație financiară (`lectii.json`, surse oficiale; alertă când mai sunt ≤ 14) | zilnic, oră învățată (inițial 12:00) | Pagina Facebook |
 | Orele de postare (`orar.py` → `schedule.json`) | recalculate duminica la 07:00 din interacțiunile ultimelor 28 de zile | raport pe e-mail doar când se schimbă ceva |
@@ -83,4 +92,4 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 Arhiva completă a postărilor este în `posts_log.csv`. În Google Sheets:
 `=IMPORTDATA("https://raw.githubusercontent.com/victorvilceanu0771-cyber/fb-news-bot/main/posts_log.csv")`
 
-Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `lectie`, `orar`, `topbvb` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).
+Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `lectie`, `orar`, `topbvb`, `dividende`, `ultimazi`, `conducere`, `cifre`, `titluri` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).

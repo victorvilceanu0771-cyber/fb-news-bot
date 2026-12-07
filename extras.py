@@ -116,6 +116,12 @@ def bnr_post() -> str:
     date, now, prev = bnr_rates()
     if date != _today():
         raise RuntimeError(f"BNR nu a publicat încă azi (ultima dată: {date})")
+    if "EUR" in now:
+        try:
+            import cifre
+            cifre.remember_eur(date, now["EUR"])
+        except Exception:
+            pass
     lines = [f"💶 Cursul BNR pentru {time.strftime('%d.%m.%Y', time.strptime(date, '%Y-%m-%d'))}", ""]
     for cur, flag in (("EUR", "🇪🇺"), ("USD", "🇺🇸"), ("GBP", "🇬🇧"), ("CHF", "🇨🇭")):
         if cur in now:
@@ -174,10 +180,51 @@ def bvb_post() -> str:
     arrow = "▲" if chg > 0 else "▼" if chg < 0 else "■"
     sign = "+" if chg > 0 else ""
     lines = [f"🔔 Închiderea Bursei de Valori București – {today}", "",
-             f"{arrow} Indicele BET: {value} puncte ({sign}{change})", "",
-             "📰 Sursa: Bursa de Valori București (bvb.ro), date preluate prin FinAnalytix Pro",
-             "#BVB #BET #Bursa"]
+             f"{arrow} Indicele BET: {value} puncte ({sign}{change})"]
+    extra, used_daily = bvb_signal_lines()
+    lines += extra
+    src = "📰 Sursa: Bursa de Valori București (bvb.ro), indicele BET preluat prin FinAnalytix Pro"
+    if used_daily:
+        src += "; acțiunile: sumarul zilnic de tranzacționare BVB"
+    lines += ["", src, "#BVB #BET #Bursa"]
     return "\n".join(lines)
+
+
+def _lei_short(v: float) -> str:
+    if v >= 1_000_000:
+        return f"{v / 1_000_000:.1f}".replace(".", ",") + " mil. lei"
+    return f"{v / 1000:.0f} mii lei"
+
+
+def bvb_signal_lines() -> tuple[list[str], bool]:
+    """Maxime/minime pe 52 de săptămâni și rulaj neobișnuit, din arhiva zilnică BVB.
+    Dacă sumarul zilei nu e încă publicat de BVB, așteptăm până la 19:30, apoi publicăm fără ele."""
+    import bvbdata
+    now = _ro_now()
+    day = time.strftime("%Y-%m-%d", now)
+    d = bvbdata.load()
+    if day not in d["days"]:
+        if now.tm_hour * 60 + now.tm_min < 19 * 60 + 30:
+            raise RuntimeError("sumarul de tranzacționare BVB al zilei nu e încă disponibil")
+        return [], False
+    sig = bvbdata.daily_signals(d, day)
+    out = []
+    fmt = lambda x: f"{x['symbol']} ({_fmt_ro(x['close'], 4 if x['close'] < 1 else 2)} lei)"
+    if sig["highs"]:
+        out += ["", "📈 Maxime ale ultimelor 52 de săptămâni: " + ", ".join(fmt(x) for x in sig["highs"][:8])]
+    if sig["lows"]:
+        out += ["", "📉 Minime ale ultimelor 52 de săptămâni: " + ", ".join(fmt(x) for x in sig["lows"][:8])]
+    if sig["volume"]:
+        out += ["", f"🔎 Rulaj neobișnuit (de cel puțin {bvbdata.VOLUME_MULT:.0f} ori media ultimelor "
+                f"{bvbdata.VOLUME_LOOKBACK} ședințe):"]
+        for x in sig["volume"][:5]:
+            v = f"{x['var']:+.2f}".replace(".", ",")
+            m = f"{x['mult']:.1f}".replace(".", ",")
+            out.append(f"• {x['symbol']}: {_lei_short(x['value'])}, de {m} ori media; preț {v}%")
+    if sig["highs"] or sig["lows"]:
+        out += ["ℹ️ Prețuri de închidere; maximele și minimele țin cont de ajustările BVB pentru split-uri, "
+                "nu și de dividende. Sunt incluse acțiunile cu un rulaj de cel puțin 50.000 lei în ziua respectivă."]
+    return out, True
 
 
 # ------------------------------------------------------------------ recapitularea săptămânii

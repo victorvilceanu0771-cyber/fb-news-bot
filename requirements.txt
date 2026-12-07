@@ -1,3 +1,5 @@
 feedparser==6.0.11
 requests>=2.31
 tzdata
+pypdf>=4.2
+matplotlib>=3.8
