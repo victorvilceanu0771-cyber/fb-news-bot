@@ -1,1 +1,74 @@
-{}
+{
+ "/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/A4639": {
+  "symbol": "NRF",
+  "company": "NOROFERT",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "04.12.2026",
+  "ts": 1796407200.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261204114913_RO-NRF-Raport-Curent-51-2026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/A4639"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/NRF29-Tranzactii-management-art-19-Reg-UE-596-2014/A4639": {
+  "symbol": "NRF29",
+  "company": "NOROFERT",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "04.12.2026",
+  "ts": 1796407200.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261204114913_RO-NRF-Raport-Curent-51-2026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF29-Tranzactii-management-art-19-Reg-UE-596-2014/A4639"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/ROCE-Tranzactii-management-art-19-Reg-UE-596-2014/9E13C": {
+  "symbol": "ROCE",
+  "company": "ROMCARBON SA",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "04.12.2026",
+  "ts": 1796407200.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/ROCE_20261204093325_Raport-curent-tranzactie-parte-interesata-04122026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/ROCE-Tranzactii-management-art-19-Reg-UE-596-2014/9E13C"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/IMP-Tranzactii-management-art-19-Reg-UE-596-2014/5855F": {
+  "symbol": "IMP",
+  "company": "IMPACT DEVELOPER & CONTRACTOR S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "03.12.2026",
+  "ts": 1796322060.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/IMP_20261203181725_2026-12-03-Raport-curent-operatiuni-SOP-persoane-conducere-E.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/IMP-Tranzactii-management-art-19-Reg-UE-596-2014/5855F"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/2DE1F": {
+  "symbol": "FOJE",
+  "company": "FORAJ SONDE SA VIDELE",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "03.12.2026",
+  "ts": 1796320800.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/FOJE/FOJE_20261203164049_FOJE-Raport-Curent-03-12-2026-Tranzac-ii-PDMR.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/2DE1F"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/IMP-Tranzactii-management-art-19-Reg-UE-596-2014/7B7AC": {
+  "symbol": "IMP",
+  "company": "IMPACT DEVELOPER & CONTRACTOR S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "03.12.2026",
+  "ts": 1796295660.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/IMP_20261203105756_2026-12-03-Raport-curent-operatiuni-Swiss-Capital-SA.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/IMP-Tranzactii-management-art-19-Reg-UE-596-2014/7B7AC"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/TLV-Tranzactii-management-art-19-Reg-UE-596-2014/DAE7D": {
+  "symbol": "TLV",
+  "company": "BANCA TRANSILVANIA S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "03.12.2026",
+  "ts": 1796293740.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/TLV_20261203102419_Raport-curent-Tranzactii-management---art-19-MAR.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/TLV-Tranzactii-management-art-19-Reg-UE-596-2014/DAE7D"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/TLV-Tranzactii-management-art-19-Reg-UE-596-2014/0191A": {
+  "symbol": "TLV",
+  "company": "BANCA TRANSILVANIA S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "02.12.2026",
+  "ts": 1796212740.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/TLV_20261202115808_Raport-curent-Tranzactii-management---art-19-MAR.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/TLV-Tranzactii-management-art-19-Reg-UE-596-2014/0191A"
+ }
+}
