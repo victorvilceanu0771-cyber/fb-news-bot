@@ -355,6 +355,26 @@ Dacă sunt mai multe tranzacții agregate, folosește volumul agregat și prețu
 Dacă documentul nu conține o tranzacție, întoarce {"tranzactii": []}. Nu include numele persoanelor."""
 
 
+def role_label(raw: str) -> str:
+    """Funcția, redusă la o categorie standard (fără nume de persoane sau firme)."""
+    r = (raw or "").lower()
+    if re.search(r"strâns|strans|legat|asociat|apropiat|closely", r):
+        return "persoană strâns legată de un membru al conducerii"
+    if re.search(r"președinte|presedinte|chairman", r) and re.search(r"consiliu|ca\b|board|supraveghere", r):
+        return "președintele Consiliului" + (" de Supraveghere" if "supraveghere" in r else " de Administrație")
+    if re.search(r"director general|ceo|chief executive|director executiv", r):
+        return "director general"
+    if re.search(r"financiar|cfo", r):
+        return "director financiar"
+    if re.search(r"supraveghere", r):
+        return "membru al Consiliului de Supraveghere"
+    if re.search(r"administrator|consiliu|membru ca|board", r):
+        return "membru al Consiliului de Administrație"
+    if re.search(r"director|manager|directorat", r):
+        return "director"
+    return "persoană cu funcție de conducere"
+
+
 def insider_details(item: dict, gemini_pdf, log=print) -> list[dict] | None:
     """Tranzacțiile din PDF, cu cantitatea și prețul verificate în textul PDF-ului. None = nu se pot verifica."""
     if not item.get("pdf") or not gemini_pdf:
@@ -417,7 +437,7 @@ def insider_week_post(today: date, gemini_pdf=None, log=print) -> str | None:
             parts = []
             for t in det:
                 qty, price = t["cantitate"], t["pret"]
-                parts.append(f"{t.get('functie') or 'persoană cu funcție de conducere'}: {t['tip']} {qty} "
+                parts.append(f"{role_label(t.get('functie', ''))}: {t['tip']} {qty} "
                              f"{t.get('instrument') or 'instrumente'} la {price} {t.get('moneda') or 'RON'}"
                              + (f" ({t['data']})" if t.get("data") else ""))
             lines.append(head + ":\n   " + "\n   ".join(parts))
