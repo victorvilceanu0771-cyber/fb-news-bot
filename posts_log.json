@@ -4401,5 +4401,17 @@
 "region": "global",
 "link": "https://www.bloomberg.com/news/videos/2026-12-06/weak-jobs-data-unlikely-to-deter-fed-rate-hike-video",
 "post_id": "1042739588919164_122131308783119031"
+},
+{
+"ts": 1796619684.0363767,
+"kind": "news",
+"title": "Taiwan Stocks Tumble 5% as Nvidia Reviews Chip Shipments",
+"source": "Bloomberg",
+"headline": "📉 Taiwan: Acțiunile au scăzut cu 5% pe fondul reevaluării livrărilor Nvidia",
+"score": 92,
+"category": "tech",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-07/taiwan-stocks-tumble-5-as-nvidia-reviews-chip-shipments",
+"post_id": "1042739588919164_122131338945119031"
 }
 ]
