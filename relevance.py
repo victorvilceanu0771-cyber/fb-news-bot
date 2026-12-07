@@ -218,8 +218,29 @@ RECOMMENDATION = [
 ]
 
 
+def _plain(text: str) -> str:
+    """Fără diacritice (inclusiv ş/ţ cu sedilă), litere mici."""
+    import unicodedata
+    t = text.lower().replace("ş", "s").replace("ţ", "t").replace("ș", "s").replace("ț", "t")
+    return "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
+
+
+# ratinguri și ținte de preț ale analiștilor, în orice formulare (MAR art. 20: difuzarea recomandărilor
+# elaborate de terți are obligații proprii, deci nu le preluăm)
+RECOMMENDATION_RX = re.compile(
+    r"recomandare(a)?\s+(de\s+)?(cumparare|vanzare|mentinere|acumulare|neutr|reducere|crestere a expunerii)"
+    r"|recomand\w*\s+(sa\s+)?(cumpar|vand|mentin|acumul)"
+    r"|(pret|tinta)\w*\s+(de\s+)?(tinta|pret)|tinta\w*\s+de\s+pret|pret\w*\s+tinta"
+    r"|rating(ul)?\s+(de\s+)?(cumparare|vanzare|neutru|mentinere|buy|sell|hold)"
+    r"|(upgrade|downgrade)\w*\s+(\w+\s+){0,4}(to\s+)?(buy|sell|hold|neutral|overweight|underweight|outperform|underperform|equal.weight)"
+    r"|(raises|cuts|lifts|lowers|boosts|trims)\s+(\w+\s+){0,3}(price\s+)?target"
+    r"|(ridica|reduce|majoreaza|coboara|scade|creste)\w*\s+(\w+\s+){0,2}(tinta|pretul tinta)"
+    r"|\b(buy|sell|hold)\s+rating|initiat\w*\s+(coverage|acoperire)|analist\w*\s+(\w+\s+){0,3}(recomand|pastreaza|mentin|reitereaza|reiterate)"
+)
+
+
 def is_recommendation(text: str) -> bool:
-    return any(r in text for r in RECOMMENDATION)
+    return any(r in text for r in RECOMMENDATION) or bool(RECOMMENDATION_RX.search(_plain(text)))
 
 
 def is_promo(text: str) -> bool:

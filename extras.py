@@ -495,7 +495,8 @@ def run(posted: list[str], publish, ask_gemini_text, violates, page_token: str, 
             if bad:
                 log(f"[{task}] text cu formulări de tip recomandare ({', '.join(bad)}); nu public.")
                 continue
-            message = f"{text}\n\n{DISCLAIMER}"
+            ai = "🤖 Introducerea este redactată automat cu ajutorul inteligenței artificiale.\n" if task == "weekly" else ""
+            message = f"{text}\n\n{ai}{DISCLAIMER}"
             if dry_run:
                 log(f"----- DRY RUN {task} -----\n{message}\n-------------------")
                 continue

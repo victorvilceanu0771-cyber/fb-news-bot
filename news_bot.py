@@ -152,6 +152,9 @@ STATE_KEEP = 2000  # câte linkuri publicate păstrăm în istoric
 UA = "Mozilla/5.0 (compatible; VVFinanteNewsBot/1.0)"
 
 DISCLAIMER = "ℹ️ Informație cu caracter general, nu reprezintă recomandare de investiții."
+# AI Act (Reg. UE 2024/1689), art. 50 alin. (4): textul generat cu AI despre subiecte de interes public
+# și publicat fără verificare umană prealabilă trebuie marcat ca atare
+AI_NOTE = "🤖 Text redactat automat cu ajutorul inteligenței artificiale, pe baza surselor citate."
 
 
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
@@ -739,7 +742,9 @@ def run_revista(reps: list[dict], posted: list[str], slot: str) -> None:
     if bad:
         log(f"[revista] conține formulări de tip recomandare ({', '.join(bad)}); nu public.")
         return
-    message = f"{text}\n\n{DISCLAIMER}"
+    note = ("🤖 Titlurile din sursele străine sunt traduse automat cu ajutorul inteligenței artificiale.\n"
+            if any(i.get("region") != "ro" for i in items) else "")
+    message = f"{text}\n\n{note}{DISCLAIMER}"
     if DRY_RUN:
         log(f"----- DRY RUN revista {slot}:00 -----\n{message}\n--- primul comentariu ---\n{comment}\n-------------------")
         return
@@ -1177,7 +1182,7 @@ def _main() -> int:
         else:
             log("Lipsește GEMINI_API_KEY – nu public.")
             return 1
-        message = f"{text}\n\n{source_line(p)}\n\n{DISCLAIMER}"
+        message = f"{text}\n\n{source_line(p)}\n\n{AI_NOTE}\n{DISCLAIMER}"
         if DRY_RUN:
             log(f"----- DRY RUN (scor {p['score']}, {p['level']}) -----\n{message}\n-------------------")
             published += 1
