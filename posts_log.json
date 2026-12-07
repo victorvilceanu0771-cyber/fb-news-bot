@@ -4734,5 +4734,25 @@
 "link": "https://startupcafe.ro/apple-dezvoltare-magazin-agenti-inteligenta-artificiala-111346",
 "detail": 346,
 "post_id": "1042739588919164_122131352229119031"
+},
+{
+"ts": 1796639748.6127229,
+"kind": "rejected",
+"title": "Bursă. Analiştii Erste păstrează recomandarea menţinere pentru acţiunile Sphera Franchise Group, cu un preţ-ţintă de 34,18 lei, după rezultatele pe nouă luni: reţeaua nouă aduce vânzări, dar profitul rămâne sub presiune",
+"score": 96,
+"reason": "formulări de tip recomandare (recomand)"
+},
+{
+"ts": 1796639755.0470424,
+"kind": "news",
+"title": "Produsul Intern Brut a crescut cu 0,3% în trimestrul III. Cum a evoluat economia României la nouă luni",
+"source": "Digi24",
+"headline": "📈 România: PIB-ul a crescut cu 0,3% în trimestrul III 2026",
+"score": 72,
+"category": "macro",
+"region": "ro",
+"link": "https://www.digi24.ro/stiri/economie/produsul-intern-brut-a-crescut-cu-03-in-trimestrul-iii-cum-a-evoluat-economia-romaniei-la-noua-luni-4068339",
+"detail": 569,
+"post_id": "1042739588919164_122131353285119031"
 }
 ]
