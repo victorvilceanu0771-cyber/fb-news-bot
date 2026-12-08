@@ -5286,5 +5286,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-07/asian-stocks-to-drop-as-nvidia-woes-roil-ai-trade-markets-wrap",
 "detail": 232,
 "post_id": "1042739588919164_122131437543119031"
+},
+{
+"ts": 1796710851.3508894,
+"kind": "news",
+"title": "Australia's Economy Weakens as RBA Battles Inflation",
+"source": "Bloomberg",
+"headline": "🌍 Australia: Economia slăbește în timp ce banca centrală luptă cu inflația",
+"score": 71,
+"category": "macro",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-08/australia-s-economy-weakens-as-rba-battles-inflation-video",
+"detail": 439,
+"post_id": "1042739588919164_122131438311119031"
 }
 ]
