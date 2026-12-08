@@ -3,7 +3,7 @@
 "tm:randament-dividend",
 "lc:actiune",
 "lc:obligatiune",
-"t2df163ed5c0fb425",
+"lc:bursa",
 "cat:fed",
 "post:1795961157",
 "88275c3a3f5c29d1",
@@ -2002,5 +2002,6 @@
 "211eb4fa296e60d3",
 "tb504c4ad691722de",
 "cat:bvb",
-"post:1796744468"
+"post:1796744468",
+"x:lectie:2026-12-08"
 ]

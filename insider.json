@@ -70,5 +70,23 @@
   "ts": 1796212740.0,
   "pdf": "https://m.bvb.ro/infocont/infocont26/TLV_20261202115808_Raport-curent-Tranzactii-management---art-19-MAR.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/TLV-Tranzactii-management-art-19-Reg-UE-596-2014/0191A"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/07F51": {
+  "symbol": "NRF",
+  "company": "NOROFERT",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "08.12.2026",
+  "ts": 1796752800.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261208170048_RO-NRF-Raport-Curent-52-2026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/07F51"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/NRF29-Tranzactii-management-art-19-Reg-UE-596-2014/07F51": {
+  "symbol": "NRF29",
+  "company": "NOROFERT",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "08.12.2026",
+  "ts": 1796752800.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261208170048_RO-NRF-Raport-Curent-52-2026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF29-Tranzactii-management-art-19-Reg-UE-596-2014/07F51"
  }
 }
