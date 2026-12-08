@@ -3,10 +3,6 @@
 "tm:randament-dividend",
 "lc:actiune",
 "lc:obligatiune",
-"x:bvb:2026-11-26",
-"de964f8ac105c942",
-"t25010e78c9e8d41c",
-"cat:energy",
 "post:1795710693",
 "f3a8153bfa4e4ad5",
 "t0cdfe419fa104260",
@@ -2002,5 +1998,9 @@
 "93b67f1b8a2d87b7",
 "t4d8dbe4430a11b7d",
 "cat:equity",
-"post:1796713308"
+"post:1796713308",
+"9fc49a814eee584f",
+"t996d2ea89e13c99a",
+"cat:macro",
+"post:1796717452"
 ]
