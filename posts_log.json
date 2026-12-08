@@ -5266,5 +5266,25 @@
 "link": "https://www.zf.ro/burse-fonduri-mutuale/bursa-vanzarile-vinurilor-purcari-polonia-au-urcat-860-dupa-venirea-maspex-scaderea-bostavan-anulat-castigul-vanzarile-totale-grupului-polonia-cehia-slovacia-au-ramas-19-mil-lei-23297334",
 "detail": 427,
 "post_id": "1042739588919164_122131437045119031"
+},
+{
+"ts": 1796709973.246854,
+"kind": "rejected",
+"title": "Viitorul şef al BCE, Pablo Hernandez de Cos, a obţinut sprijinul Comisiei de afaceri economice şi monetare a PE",
+"score": 79,
+"reason": "formulări de tip recomandare (recomand)"
+},
+{
+"ts": 1796709982.614704,
+"kind": "news",
+"title": "Nasdaq Futures Rise as AI Trade Steadies, Oil Dips: Markets Wrap",
+"source": "Bloomberg",
+"headline": "📈 Nasdaq: contractele futures pe Nasdaq au crescut pe fondul stabilizării tranzacțiilor legate de inteligența artificială",
+"score": 74,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-07/asian-stocks-to-drop-as-nvidia-woes-roil-ai-trade-markets-wrap",
+"detail": 232,
+"post_id": "1042739588919164_122131437543119031"
 }
 ]
