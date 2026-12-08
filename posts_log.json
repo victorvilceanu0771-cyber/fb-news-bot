@@ -5882,5 +5882,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-08/sec-proposes-tweaks-for-brokers-to-custody-more-cryptoassets",
 "detail": 206,
 "post_id": "1042739588919164_122131479213119031"
+},
+{
+"ts": 1796750776.7160513,
+"kind": "news",
+"title": "CNBC: S and P 500 se îndreaptă spre un an cu randamente medii, după turbulenţele provocate de Nvidia, Tesla şi Bitcoin",
+"source": "Bursa.ro",
+"headline": "📈 S&P 500: randament total anualizat de 7,1% la finalul anului 2026",
+"score": 88,
+"category": "tech",
+"region": "global",
+"link": "https://www.bursa.ro/cnbc-sp-500-se-indreapta-spre-un-an-cu-randamente-medii-dupa-turbulentele-provocate-de-nvidia-tesla-si-bitcoin-45523162",
+"detail": 405,
+"post_id": "1042739588919164_122131479411119031"
 }
 ]
