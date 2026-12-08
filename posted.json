@@ -4,7 +4,6 @@
 "lc:actiune",
 "lc:obligatiune",
 "lc:bursa",
-"cat:macro",
 "post:1795962053",
 "2150f101b3267e7d",
 "t01ec7f7f5489e362",
@@ -2003,5 +2002,6 @@
 "0b8cd80c09a39f4c",
 "t8013377685da28b9",
 "cat:equity",
-"post:1796746270"
+"post:1796746270",
+"x:bvb:2026-12-08"
 ]
