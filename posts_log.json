@@ -5707,5 +5707,18 @@
 "link": "https://www.sec.gov/newsroom/press-releases/2026-125-sec-charges-26-individuals-8-foreign-us-based-entities-ongoing-cross-border-effort-protect-american",
 "detail": 247,
 "post_id": "1042739588919164_122131461495119031"
+},
+{
+"ts": 1796737858.3027294,
+"kind": "news",
+"title": "Fed survey: After a December hike, inflation worries point to another one by spring",
+"source": "CNBC",
+"headline": "📈 Fed: Sondajul arată îngrijorări legate de inflație după majorarea din decembrie",
+"score": 64,
+"category": "fed",
+"region": "global",
+"link": "https://www.cnbc.com/2026/12/08/fed-survey-rate-hikes-inflation.html",
+"detail": 142,
+"post_id": "1042739588919164_122131462815119031"
 }
 ]
