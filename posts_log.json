@@ -5325,5 +5325,76 @@
 "link": "https://investinglive.com/news/japan-q3-gdp-revised-to-0-8-annualised-as-exports-drag-but-boj-hike-stays-on-track/",
 "detail": 680,
 "post_id": "1042739588919164_122131439703119031"
+},
+{
+"ts": 1796713288.8103788,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 08.12.2026, ora 09:00",
+"post_id": "1042739588919164_122131440495119031",
+"items": [
+{
+"title": "Alegerile adâncesc gaura bugetară: În patru din ultimele cinci cicluri electorale, România a relaxat politica fiscală",
+"source": "Economedia",
+"link": "https://economedia.ro/alegerile-adancesc-gaura-bugetara-in-patru-din-ultimele-cinci-cicluri-electorale-romania-a-relaxat-politica-fiscala.html"
+},
+{
+"title": "Nvidia Lawyer's Testimony Raises More Questions",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-08/the-asia-trade-12-8-2026-video"
+},
+{
+"title": "Oil Holds Decline Even as Tankers Attacked Near Hormuz",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-08/oil-holds-decline-even-as-tankers-attacked-near-hormuz-video"
+},
+{
+"title": "Cholamandalam Is Said to Plan $540 Million Share Sale Next Week",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-08/cholamandalam-is-said-to-plan-540-million-share-sale-next-week"
+},
+{
+"title": "Asociația CFA România are un nou Consiliu Director: Adrian Codirlașu, reales președinte",
+"source": "Economedia",
+"link": "https://economedia.ro/asociatia-cfa-romania-are-un-nou-consiliu-director-adrian-codirlasu-reales-presedinte.html"
+},
+{
+"title": "Un director al Nvidia îl contrazice pe Jensen Huang cu privire la compania din Singapore aflată în centrul scandalului",
+"source": "Economica.net",
+"link": "https://www.economica.net/un-director-al-nvidia-il-contrazice-pe-jensen-huang-cu-privire-la-compania-din-singapore-aflata-in-centrul-scandalului_1002739.html"
+},
+{
+"title": "RBA Holds Cash Rate at 18-Year High of 4.85%",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-08/rba-holds-cash-rate-at-18-year-high-of-4-85-video"
+},
+{
+"title": "Australian Bond Yields Signal Growing Bets on 2027 RBA Rate Cuts",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-08/australia-bond-yields-signal-growing-bets-2027-rba-rate-cuts"
+},
+{
+"title": "Japan real wage growth slows to 9-month low of 0.9% as inflation picks up before BOJ",
+"source": "ForexLive",
+"link": "https://investinglive.com/news/japan-real-wage-growth-slows-to-9-month-low-of-0-9-as-inflation-picks-up-before-boj/"
+},
+{
+"title": "Reuters: Norvegia extinde restricţiile asupra explorării de petrol şi gaze în Arctica",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/reuters-norvegia-extinde-restrictiile-asupra-explorarii-de-petrol-si-gaze-in-arctica-87613164"
+}
+]
+},
+{
+"ts": 1796713307.8547153,
+"kind": "news",
+"title": "JPMorgan Slashes Korean Stock Target by 42% as AI Trade Stutters",
+"source": "Bloomberg",
+"headline": "📉 JPMorgan: Reducere cu 42% a țintei pentru acțiunile din Coreea",
+"score": 91,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-08/jpmorgan-slashes-kospi-korean-stock-target-ai-trade-stutters",
+"detail": 223,
+"post_id": "1042739588919164_122131440615119031"
 }
 ]
