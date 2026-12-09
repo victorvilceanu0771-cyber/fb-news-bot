@@ -6472,5 +6472,18 @@
 "kind": "bvb",
 "title": "🔔 Închiderea Bursei de Valori București – 09.12.2026",
 "post_id": "1042739588919164_122131593621119031"
+},
+{
+"ts": 1796835353.9251056,
+"kind": "news",
+"title": "FOMC Dot Plot May Tip Balance for US Stocks",
+"source": "Bloomberg",
+"headline": "🏦 Federal Reserve: aşteptări privind a doua majorare a dobânzilor din acest an",
+"score": 85,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-09/fomc-dot-plot-may-tip-balance-for-us-stocks-video",
+"detail": 453,
+"post_id": "1042739588919164_122131595547119031"
 }
 ]
