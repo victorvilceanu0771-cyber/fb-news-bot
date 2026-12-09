@@ -6077,5 +6077,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-09/morgan-stanley-cuts-brent-crude-forecast-as-2027-surplus-looms",
 "detail": 148,
 "post_id": "1042739588919164_122131515573119031"
+},
+{
+"ts": 1796798756.0751576,
+"kind": "news",
+"title": "Federal Reserve Seen Hiking Rates",
+"source": "Bloomberg",
+"headline": "🏦 Federal Reserve: așteptată o nouă majorare a dobânzilor",
+"score": 85,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-09/federal-reserve-seen-hiking-rates-video",
+"detail": 317,
+"post_id": "1042739588919164_122131515855119031"
 }
 ]
