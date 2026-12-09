@@ -5986,5 +5986,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-09/nvidia-rushes-to-file-10-q-with-key-fundraising-tool-at-risk",
 "detail": 170,
 "post_id": "1042739588919164_122131511469119031"
+},
+{
+"ts": 1796792752.8127265,
+"kind": "news",
+"title": "US Bonds Gain as Traders Eye AI Trade Risks Before Fed Decision",
+"source": "Bloomberg",
+"headline": "📈 Obligațiunile americane: creșteri pe fondul riscurilor din sectorul inteligenței artificiale",
+"score": 85,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-09/treasuries-gain-across-the-curve-as-traders-eye-ai-trade-risks",
+"detail": 174,
+"post_id": "1042739588919164_122131511667119031"
 }
 ]
