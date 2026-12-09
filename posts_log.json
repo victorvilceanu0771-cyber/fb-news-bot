@@ -6265,5 +6265,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-09/carlyle-s-new-kuwait-office-deepens-ties-with-wealthy-opec-state",
 "detail": 224,
 "post_id": "1042739588919164_122131534131119031"
+},
+{
+"ts": 1796814662.1231074,
+"kind": "news",
+"title": "Microsoft runs 1 million AI agents against 200,000 employees. Its security chief says frontier AI labs won’t win the cybersecurity battle.",
+"source": "MarketWatch",
+"headline": "📈 Microsoft: 1 milion de agenți de inteligență artificială testați împotriva a 200.000 de angajați",
+"score": 95,
+"category": "tech",
+"region": "global",
+"link": "https://www.marketwatch.com/story/microsoft-runs-1-million-ai-agents-against-200-000-employees-its-security-chief-says-frontier-ai-labs-wont-win-the-cybersecurity-battle-026aaa4e?mod=mw_rss_topstories",
+"detail": 213,
+"post_id": "1042739588919164_122131539003119031"
 }
 ]
