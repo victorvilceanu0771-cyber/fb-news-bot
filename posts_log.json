@@ -6446,5 +6446,25 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-09/extended-market-hours-mean-opportunity-for-nasdaq-video",
 "detail": 390,
 "post_id": "1042739588919164_122131591557119031"
+},
+{
+"ts": 1796832097.4653642,
+"kind": "lectie",
+"title": "💡 Educație financiară pentru investitori | Lecția 4: Economisire sau investiție?",
+"source": "lecții scrise manual, surse oficiale",
+"post_id": "1042739588919164_122131592601119031"
+},
+{
+"ts": 1796832106.942724,
+"kind": "news",
+"title": "Nasdaq Takes Stock of a Blockbuster Year for IPOs",
+"source": "Bloomberg",
+"headline": "📈 Nasdaq: An istoric pentru listări în 2026",
+"score": 72,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-09/nasdaq-takes-stock-of-a-blockbuster-year-for-ipos-video",
+"detail": 360,
+"post_id": "1042739588919164_122131592631119031"
 }
 ]

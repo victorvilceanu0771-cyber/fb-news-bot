@@ -88,5 +88,14 @@
   "ts": 1796752800.0,
   "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261208170048_RO-NRF-Raport-Curent-52-2026.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF29-Tranzactii-management-art-19-Reg-UE-596-2014/07F51"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/ROCE-Tranzactii-management-art-19-Reg-UE-596-2014/76E5E": {
+  "symbol": "ROCE",
+  "company": "ROMCARBON SA",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "09.12.2026",
+  "ts": 1796839200.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/ROCE_20261209142128_Raport-curent-tranzactie-parte-interesata-09122026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/ROCE-Tranzactii-management-art-19-Reg-UE-596-2014/76E5E"
  }
 }
