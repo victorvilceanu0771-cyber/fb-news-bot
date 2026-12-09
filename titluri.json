@@ -31,5 +31,62 @@
   "domain": "financialintelligence.ro",
   "link": "https://financialintelligence.ro/ultima-editie-de-titluri-de-stat-tezaur-din-2026-aduce-castiguri-neimpozabile-de-pana-la-750-mfp/",
   "post_id": "1042739588919164_122131349541119031"
+ },
+ "fidelis:2026-12-15": {
+  "program": "Fidelis",
+  "este_oferta_noua": true,
+  "data_start": "15.12.2026",
+  "data_sfarsit": "22.12.2026",
+  "emisiuni": [
+   {
+    "moneda": "lei",
+    "scadenta": "2 ani",
+    "dobanda": "6,75",
+    "nota": ""
+   },
+   {
+    "moneda": "lei",
+    "scadenta": "2 ani",
+    "dobanda": "7,75",
+    "nota": "tranșă pentru donatorii de sânge"
+   },
+   {
+    "moneda": "lei",
+    "scadenta": "4 ani",
+    "dobanda": "7,15",
+    "nota": ""
+   },
+   {
+    "moneda": "lei",
+    "scadenta": "10 ani",
+    "dobanda": "7,75",
+    "nota": ""
+   },
+   {
+    "moneda": "euro",
+    "scadenta": "3 ani",
+    "dobanda": "4,60",
+    "nota": ""
+   },
+   {
+    "moneda": "euro",
+    "scadenta": "3 ani",
+    "dobanda": "5,60",
+    "nota": "tranșă pentru donatorii de sânge"
+   },
+   {
+    "moneda": "euro",
+    "scadenta": "10 ani",
+    "dobanda": "6,70",
+    "nota": ""
+   }
+  ],
+  "fragment_perioada": "perioada 15 – 22 decembrie 2026",
+  "text_len": 9768,
+  "end": "2026-12-22",
+  "source": "Financial Intelligence",
+  "domain": "financialintelligence.ro",
+  "link": "https://financialintelligence.ro/dobanzi-neimpozabile-de-pana-la-775-si-doua-transe-speciale-dedicate-donatorilor-de-sange-oferite-in-cadrul-ultimei-editii-fidelis-din-acest-an/",
+  "post_id": "1042739588919164_122131526229119031"
  }
 }
