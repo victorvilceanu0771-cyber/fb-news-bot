@@ -233,8 +233,9 @@ RECOMMENDATION_RX = re.compile(
     r"|(pret|tinta)\w*\s+(de\s+)?(tinta|pret)|tinta\w*\s+de\s+pret|pret\w*\s+tinta"
     r"|rating(ul)?\s+(de\s+)?(cumparare|vanzare|neutru|mentinere|buy|sell|hold)"
     r"|(upgrade|downgrade)\w*\s+(\w+\s+){0,4}(to\s+)?(buy|sell|hold|neutral|overweight|underweight|outperform|underperform|equal.weight)"
-    r"|(raises|cuts|lifts|lowers|boosts|trims)\s+(\w+\s+){0,3}(price\s+)?target"
-    r"|(ridica|reduce|majoreaza|coboara|scade|creste)\w*\s+(\w+\s+){0,2}(tinta|pretul tinta)"
+    r"|(raises|cuts|lifts|lowers|boosts|trims|slashes|ups)\s+([\w'’&-]+\s+){0,4}(price\s+|index\s+)?target"
+    r"|(ridica|reduce|majoreaza|coboara|scade|creste|revizuieste)\w*\s+([\w'’&-]+\s+){0,3}(tinta|pretul tinta)"
+    r"|\btinta\s+(pentru|de)\s+(indicele|actiunile|indicel)"
     r"|\b(buy|sell|hold)\s+rating|initiat\w*\s+(coverage|acoperire)|analist\w*\s+(\w+\s+){0,3}(recomand|pastreaza|mentin|reitereaza|reiterate)"
 )
 

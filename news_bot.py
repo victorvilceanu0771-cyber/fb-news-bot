@@ -617,6 +617,18 @@ def source_substance(p: dict) -> int:
     return total
 
 
+_ARTIFACT_RX = re.compile(
+    r"\b(wait|actually|hmm+|oops|let me|i mean|correction|scratch that|stai puțin|de fapt nu|mă corectez|ma corectez)\b"
+    r"|\.\.\.\s*(de fapt|adică|adica|nu,)"
+    r"|\d(?!(?:mld|mil|lei|ron|eur|usd|bps|pp|mw|gw|kwh|mwh|tw|km|kg|ha)\b)[a-zăâîșț]{4,}", re.I)
+
+
+def model_artifacts(text: str) -> list[str]:
+    """Urme ale „gândirii” modelului rămase în text (ex. „de la 7500anterior... wait, de la 10000”)."""
+    body = re.sub(r"https?://\S+|#\w+", " ", text)
+    return [m.group(0) for m in _ARTIFACT_RX.finditer(body)][:3]
+
+
 def write_post(p: dict) -> tuple[str, str]:
     """Redactează postarea cu Gemini și o verifică. Întoarce (text, problemă); problemă goală = se poate publica."""
     if source_substance(p) < 120:
@@ -637,6 +649,13 @@ def write_post(p: dict) -> tuple[str, str]:
         wrong = unverified_numbers(text, src) or violates_no_advice(text)
         if wrong:
             return text, f"textul nu se potrivește cu sursa ({', '.join(wrong)})"
+    junk = model_artifacts(text)
+    if junk:
+        log(f"Textul conține resturi de redactare ({', '.join(junk)}); îl regenerez.")
+        text = ask_gemini(p, strict=True)
+        junk = model_artifacts(text) or unverified_numbers(text, src) or violates_no_advice(text)
+        if junk:
+            return text, f"text neîngrijit sau neverificat ({', '.join(junk)})"
     if len(text) > 900:
         return text, "text prea lung"
     if len(re.sub(r"#\w+", "", text).strip()) < 120:
