@@ -6485,5 +6485,76 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-09/fomc-dot-plot-may-tip-balance-for-us-stocks-video",
 "detail": 453,
 "post_id": "1042739588919164_122131595547119031"
+},
+{
+"ts": 1796835688.5370865,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 09.12.2026, ora 19:00",
+"post_id": "1042739588919164_122131595805119031",
+"items": [
+{
+"title": "Chewy Up on Guidance; Lululemon Lower on 'Reset Year' Warning | Stock Movers",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-09/chewy-up-on-guidance-lululemon-lower-video"
+},
+{
+"title": "Defense Policy Bill Cuts Warren-Proposed Shares Buyback Limit",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-09/defense-policy-bill-cuts-warren-proposed-shares-buyback-limit"
+},
+{
+"title": "These inflation numbers will be key to the Fed’s interest-rate hikes in 2027. Here’s what to know.",
+"source": "MarketWatch",
+"link": "https://www.marketwatch.com/story/these-inflation-numbers-will-be-key-to-the-feds-interest-rate-hikes-in-2027-heres-what-to-know-4b21761c?mod=mw_rss_topstories"
+},
+{
+"title": "Analiză: Bursa de Valori București vs. Wall Street de sărbători. Cum a evoluat indicele BET în comparație cu S&P 500",
+"source": "Economedia",
+"link": "https://economedia.ro/analiza-bursa-de-valori-bucuresti-vs-wall-street-de-sarbatori-cum-a-evoluat-indicele-bet-in-comparatie-cu-sp-500.html"
+},
+{
+"title": "Liesman: Fed's Warsh is set to defy Trump on rates…again",
+"source": "CNBC",
+"link": "https://www.cnbc.com/2026/12/09/kevin-warsh-trump-fed-rate-hike.html"
+},
+{
+"title": "Fed Meeting Today: Investors Await Rate Decision, With Focus on 2027 Path",
+"source": "The Wall Street Journal",
+"link": "https://www.wsj.com/livecoverage/fed-meeting-interest-rates-12-09-2026?mod=rss_markets_main"
+},
+{
+"title": "Citadel Securities Warns Credit ‘Regime Shift’ to Widen Spreads",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-09/citadel-securities-warns-credit-regime-shift-to-widen-spreads"
+},
+{
+"title": "U.S. Treasury yields hover near one-week lows ahead of Fed decision",
+"source": "Investing.com",
+"link": "https://www.investing.com/news/forex-news/euro-yields-hold-near-4month-lows-ahead-of-fed-rate-call-5075615"
+},
+{
+"title": "Copper Could Rebound After AI Selloff: Gower",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-09/copper-could-rebound-after-ai-selloff-gower-video"
+},
+{
+"title": "Reuters: Marea Britanie avertizează asupra exploatării active a unei vulnerabilităţi critice dintr-un software Microsoft",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/reuters-marea-britanie-avertizeaza-asupra-exploatarii-active-a-unei-vulnerabilitati-critice-dintr-un-software-microsoft-04743165"
+}
+]
+},
+{
+"ts": 1796835713.851994,
+"kind": "news",
+"title": "CNBC: Bitcoin revine peste pragul de 50.000 de dolari după un raport Google care reduce temerile privind calculul cuantic",
+"source": "Bursa.ro",
+"headline": "📈 Bitcoin: revine peste pragul de 50.000 de dolari",
+"score": 88,
+"category": "tech",
+"region": "global",
+"link": "https://www.bursa.ro/cnbc-bitcoin-revine-peste-pragul-de-50000-de-dolari-dupa-un-raport-google-care-reduce-temerile-privind-calculul-cuantic-62743163",
+"detail": 220,
+"post_id": "1042739588919164_122131595925119031"
 }
 ]
