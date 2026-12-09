@@ -12,6 +12,7 @@ Publică automat știri financiare (România, piețe internaționale, forex și 
 | `orar.py`, `schedule.json` | orele învățate pentru revistă, recapitularea de vineri și lecția zilnică |
 | `bvb_daily.json` | arhiva zilnică a tranzacțiilor BVB (ultimele ~60 de zile), completată după fiecare ședință |
 | `insider.json`, `titluri.json`, `bnr_eur.json` | rapoartele conducerii, ofertele de titluri de stat, cursul EUR zilnic |
+| `prag.json`, `testprag.py` | testul pragului de publicare (70 în loc de 60, 09.12–22.12.2026), cu raport automat la final și revenire la 60 |
 | `lectii.json` | lecțiile zilnice de educație financiară (scrise manual, în ordine, de la simplu la complex) |
 | `.github/workflows/news.yml` | programarea |
 

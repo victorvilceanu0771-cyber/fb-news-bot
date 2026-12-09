@@ -140,7 +140,8 @@ def _gemini_call(prompt: str, temperature: float, extra_parts: list | None = Non
 GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v24.0")
 POSTS_PER_RUN = int(os.getenv("POSTS_PER_RUN", "1"))
 MAX_AGE_HOURS = float(os.getenv("MAX_AGE_HOURS", "8"))
-MIN_SCORE = int(os.getenv("MIN_SCORE", "60"))  # prag de publicare (RIDICAT)
+import testprag
+MIN_SCORE = int(os.getenv("MIN_SCORE") or testprag.min_score(60))  # prag de publicare (60; 70 în perioada de test)
 MAX_PER_DAY = int(os.getenv("MAX_PER_DAY", "0"))  # 0 = fără limită zilnică
 MIN_GAP_MIN = int(os.getenv("MIN_GAP_MIN", "10"))  # pauză minimă între postări (minute)
 URGENT_SCORE = int(os.getenv("URGENT_SCORE", "85"))
@@ -160,7 +161,7 @@ AI_NOTE = "🤖 Text redactat automat cu ajutorul inteligenței artificiale, pe 
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
                     "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]",
-                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]")
+                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]", "[test prag]")
 
 
 def log(msg: str) -> None:
@@ -984,6 +985,12 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     key = f"x:topbvb:{week}"
     if _due(posted, key, now.weekday() == 5 and 10 * 60 <= hm < 13 * 60, force, "topbvb"):
         run_topbvb(posted, key, now)
+    # testul pragului de publicare (prag.json): urmăritorii la start, raportul și revenirea la final
+    try:
+        testprag.maybe_finish(extras.load_log(), PAGE_TOKEN, GRAPH_VERSION, rapoarte.engagement,
+                              rapoarte.page_followers, alerts.post_report, log, DRY_RUN)
+    except Exception as exc:
+        log(f"[test prag] eroare: {exc}")
     # orele de postare: recalculate duminica dimineață din interacțiuni
     if PAGE_TOKEN and ("orar" in force or orar.due_learning(now)):
         try:
