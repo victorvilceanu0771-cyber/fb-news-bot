@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          for f in posted.json posts_log.json posts_log.csv schedule.json bvb_daily.json insider.json titluri.json bnr_eur.json; do
+          for f in posted.json posts_log.json posts_log.csv schedule.json bvb_daily.json insider.json titluri.json bnr_eur.json prag.json; do
             [ -f "$f" ] && git add "$f"
           done
           if git diff --cached --quiet; then exit 0; fi
