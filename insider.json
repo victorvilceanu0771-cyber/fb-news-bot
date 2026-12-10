@@ -106,5 +106,14 @@
   "ts": 1796839740.0,
   "pdf": "https://m.bvb.ro/info/Raportari/FOJE/FOJE_20261209172940_FOJE---Raport-Curent-09-12-2026-Tranzactii-PDMR.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/FF164"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/VISTA36E-Tranzactii-management-art-19-Reg-UE-596-2014/AD4FE": {
+  "symbol": "VISTA36E",
+  "company": "Vista Bank Romania S.A",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "10.12.2026",
+  "ts": 1796917620.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/VISTA36E_20261210153945_Raport-tranzactii-conform-art-19-596-2014.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/VISTA36E-Tranzactii-management-art-19-Reg-UE-596-2014/AD4FE"
  }
 }
