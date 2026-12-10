@@ -7224,5 +7224,18 @@
 "link": "https://www.mediafax.ro/economic/platforma-seap-indisponibila-temporar-vulnerabilitati-critice-de-securitate-identificate-de-microsoft-23857790",
 "detail": 222,
 "post_id": "1042739588919164_122131691211119031"
+},
+{
+"ts": 1796920563.451208,
+"kind": "news",
+"title": "US Consumer Prices Fall 0.1%, Core CPI Eases",
+"source": "Bloomberg",
+"headline": "📉 SUA: Prețurile de consum au scăzut cu 0,1% în noiembrie",
+"score": 88,
+"category": "macro",
+"region": "global",
+"link": "https://www.bloomberg.com/news/videos/2026-12-10/us-consumer-prices-fall-0-1-core-cpi-eases-video",
+"detail": 588,
+"post_id": "1042739588919164_122131691685119031"
 }
 ]
