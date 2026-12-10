@@ -6835,5 +6835,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-10/nasdaq-100-futures-fall-as-nscale-s-cash-crunch-hits-sentiment",
 "detail": 270,
 "post_id": "1042739588919164_122131653747119031"
+},
+{
+"ts": 1796891751.1838176,
+"kind": "news",
+"title": "Deficitul comercial al României a crescut cu 1,54 miliarde euro",
+"source": "Curierul Național",
+"headline": "📈 România: deficit comercial în creștere cu 1,54 miliarde euro în primele 10 luni din 2026",
+"score": 100,
+"category": "macro",
+"region": "ro",
+"link": "https://curierulnational.ro/deficitul-comercial-al-romaniei-a-crescut-cu-154-miliarde-euro/",
+"detail": 725,
+"post_id": "1042739588919164_122131654347119031"
 }
 ]
