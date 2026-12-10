@@ -7081,5 +7081,18 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-10/carlyle-sees-one-more-hike-and-clear-guidance-from-fed-video",
 "detail": 277,
 "post_id": "1042739588919164_122131678383119031"
+},
+{
+"ts": 1796911863.200192,
+"kind": "news",
+"title": "U.S. consumer prices dip in November, but annual rate still 3.7%",
+"source": "CNBC",
+"headline": "📉 SUA: prețurile de consum au scăzut în noiembrie cu 0,1%, iar rata anuală a inflației a rămas la 3,7%.",
+"score": 72,
+"category": "macro",
+"region": "global",
+"link": "https://www.cnbc.com/2026/12/10/cpi-inflation-report-november-2026.html",
+"detail": 248,
+"post_id": "1042739588919164_122131679133119031"
 }
 ]
