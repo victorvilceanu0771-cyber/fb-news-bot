@@ -6699,5 +6699,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-09/hong-kong-follows-federal-reserve-and-raises-interest-rate",
 "detail": 194,
 "post_id": "1042739588919164_122131640931119031"
+},
+{
+"ts": 1796881565.1657,
+"kind": "news",
+"title": "Axios: Microsoft avertizează că agenţii AI ar putea dezvolta un limbaj propriu, imposibil de înţeles de oameni",
+"source": "Bursa.ro",
+"headline": "🤖 Microsoft: Avertisment privind agenții AI care ar putea dezvolta un limbaj propriu",
+"score": 80,
+"category": "tech",
+"region": "global",
+"link": "https://www.bursa.ro/axios-microsoft-avertizeaza-ca-agentii-ai-ar-putea-dezvolta-un-limbaj-propriu-imposibil-de-inteles-de-oameni-41153167",
+"detail": 257,
+"post_id": "1042739588919164_122131642059119031"
 }
 ]
