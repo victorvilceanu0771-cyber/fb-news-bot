@@ -7211,5 +7211,18 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-10/neocloud-operators-drop-birkenstock-falls-on-forecast-video",
 "detail": 599,
 "post_id": "1042739588919164_122131690533119031"
+},
+{
+"ts": 1796920272.2192757,
+"kind": "news",
+"title": "Platforma SEAP, indisponibilă temporar. Vulnerabilități critice de securitate identificate de Microsoft",
+"source": "Mediafax",
+"headline": "🏦 SEAP: indisponibilitate temporară și vulnerabilități critice de securitate",
+"score": 92,
+"category": "tech",
+"region": "global",
+"link": "https://www.mediafax.ro/economic/platforma-seap-indisponibila-temporar-vulnerabilitati-critice-de-securitate-identificate-de-microsoft-23857790",
+"detail": 222,
+"post_id": "1042739588919164_122131691211119031"
 }
 ]
