@@ -6725,5 +6725,18 @@
 "link": "https://www.wsj.com/finance/banking/a-jpmorgan-veteran-who-clashed-with-dimon-is-leaving-with-a-115-million-bonus-e535137a?mod=rss_markets_main",
 "detail": 130,
 "post_id": "1042739588919164_122131643235119031"
+},
+{
+"ts": 1796883358.019799,
+"kind": "news",
+"title": "Broadcom’s stock rises as the chip maker expects revenue to double",
+"source": "MarketWatch",
+"headline": "📈 Broadcom: creștere de 245% a veniturilor din cipuri AI",
+"score": 74,
+"category": "tech",
+"region": "global",
+"link": "https://www.marketwatch.com/story/broadcoms-stock-rises-as-the-chip-maker-expects-revenue-to-double-253d77cb?mod=mw_rss_topstories",
+"detail": 160,
+"post_id": "1042739588919164_122131644153119031"
 }
 ]
