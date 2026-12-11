@@ -7808,5 +7808,25 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-11/fed-s-goolsbee-says-inflation-is-at-best-stalled-out-video",
 "detail": 342,
 "post_id": "1042739588919164_122131769019119031"
+},
+{
+"ts": 1797004901.8967092,
+"kind": "lectie",
+"title": "💡 Educație financiară pentru investitori | Lecția 6: Inflația îți micșorează banii",
+"source": "lecții scrise manual, surse oficiale",
+"post_id": "1042739588919164_122131771335119031"
+},
+{
+"ts": 1797004911.293219,
+"kind": "news",
+"title": "SEAP rămâne inaccesibil după alerta DNSC privind vulnerabilitățile Microsoft. ADR nu știe deocamdată când va fi reluat accesul",
+"source": "Economedia",
+"headline": "🏦 SEAP: Sistemul Electronic de Achiziții Publice rămâne inaccesibil",
+"score": 92,
+"category": "tech",
+"region": "global",
+"link": "https://economedia.ro/seap-ramane-inaccesibil-dupa-alerta-dnsc-privind-vulnerabilitatile-microsoft-adr-nu-stie-deocamdata-cand-va-fi-reluat-accesul.html",
+"detail": 441,
+"post_id": "1042739588919164_122131771359119031"
 }
 ]
