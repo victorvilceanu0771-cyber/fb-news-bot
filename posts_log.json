@@ -7828,5 +7828,18 @@
 "link": "https://economedia.ro/seap-ramane-inaccesibil-dupa-alerta-dnsc-privind-vulnerabilitatile-microsoft-adr-nu-stie-deocamdata-cand-va-fi-reluat-accesul.html",
 "detail": 441,
 "post_id": "1042739588919164_122131771359119031"
+},
+{
+"ts": 1797005775.2114315,
+"kind": "news",
+"title": "Nvidia’s Bid to Allay Security Fears May Hit Its Customers",
+"source": "The New York Times",
+"headline": "📈 Nvidia: Propunerea de modificare a modelului de afaceri ridică semne de întrebare pentru clienți",
+"score": 73,
+"category": "tech",
+"region": "global",
+"link": "https://www.nytimes.com/2026/12/11/business/dealbook/nvidia-huang-chips-neoclouds.html",
+"detail": 158,
+"post_id": "1042739588919164_122131771983119031"
 }
 ]
