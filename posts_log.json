@@ -7653,5 +7653,18 @@
 "link": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Sachs-Sees-Gulf-Oil-Exports-Rising-Despite-Attacks.html",
 "detail": 536,
 "post_id": "1042739588919164_122131750791119031"
+},
+{
+"ts": 1796985954.9879282,
+"kind": "news",
+"title": "European Stocks Fall Most Since March on Mounting Fed, AI Fears",
+"source": "Bloomberg",
+"headline": "📉 Bursele europene: scădere record din martie pe fondul temerilor legate de Rezerva Federală și inteligența artificială",
+"score": 78,
+"category": "fed",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-11/european-stocks-fall-most-in-three-weeks-on-mounting-ai-fears",
+"detail": 149,
+"post_id": "1042739588919164_122131751643119031"
 }
 ]
