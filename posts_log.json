@@ -7458,5 +7458,18 @@
 "link": "https://www.bloomberg.com/news/videos/2026-12-11/ai-selloff-sends-asian-stocks-tumbling-video",
 "detail": 217,
 "post_id": "1042739588919164_122131737969119031"
+},
+{
+"ts": 1796969762.2223532,
+"kind": "news",
+"title": "U.S. Stocks Slide on Inflation, Nvidia, AI Funding Fears",
+"source": "The Wall Street Journal",
+"headline": "📉 Bursele din SUA: scăderi pe fondul inflației, Nvidia și îngrijorărilor privind finanțarea AI",
+"score": 71,
+"category": "tech",
+"region": "global",
+"link": "https://www.wsj.com/finance/investing/u-s-stocks-slide-on-inflation-nvidia-ai-funding-fears-b29dcc33?mod=rss_markets_main",
+"detail": 152,
+"post_id": "1042739588919164_122131738593119031"
 }
 ]
