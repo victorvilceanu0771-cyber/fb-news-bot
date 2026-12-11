@@ -7847,5 +7847,18 @@
 "kind": "bvb",
 "title": "🔔 Închiderea Bursei de Valori București – 11.12.2026",
 "post_id": "1042739588919164_122131772373119031"
+},
+{
+"ts": 1797006683.3443575,
+"kind": "news",
+"title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
+"source": "Federal Reserve",
+"headline": "🏦 Federal Reserve: acțiuni de executare împotriva unor foști angajați",
+"score": 72,
+"category": "fed",
+"region": "global",
+"link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm",
+"detail": 0,
+"post_id": "1042739588919164_122131772835119031"
 }
 ]
