@@ -7594,5 +7594,12 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-11/us-stock-index-futures-drop-as-ai-selloff-extends-into-friday",
 "detail": 178,
 "post_id": "1042739588919164_122131746789119031"
+},
+{
+"ts": 1796982372.1196501,
+"kind": "rejected",
+"title": "Investors hiding out in Walmart, Apple and Costco could be walking into a recession trap, Bank of America warns",
+"score": 82,
+"reason": "formulări de tip recomandare (subevaluat)"
 }
 ]
