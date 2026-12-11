@@ -7581,5 +7581,18 @@
 "link": "https://www.bursa.ro/reuters-bce-ar-putea-majora-dobanda-cheie-la-2-75-procente-saptamana-viitoare-08573160",
 "detail": 288,
 "post_id": "1042739588919164_122131743693119031"
+},
+{
+"ts": 1796981474.367195,
+"kind": "news",
+"title": "US Stock Index Futures Drop as AI Selloff Extends Into Friday",
+"source": "Bloomberg",
+"headline": "📉 US Stock Index Futures: scăderi pe fondul extinderii vânzărilor legate de AI",
+"score": 72,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-11/us-stock-index-futures-drop-as-ai-selloff-extends-into-friday",
+"detail": 178,
+"post_id": "1042739588919164_122131746789119031"
 }
 ]
