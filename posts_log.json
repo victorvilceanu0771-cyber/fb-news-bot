@@ -8450,5 +8450,18 @@
 "link": "https://www.bursa.ro/reuters-rezerva-federala-a-sua-reia-achizitiile-de-titluri-de-stat-si-va-cumpara-obligatiuni-de-10-miliarde-de-dolari-in-urmatoarea-luna-66104168",
 "detail": 238,
 "post_id": "1042739588919164_122132017923119031"
+},
+{
+"ts": 1797226559.8263881,
+"kind": "news",
+"title": "IndiGo cancels flights citing global Microsoft outage, shares down",
+"source": "Investing.com",
+"headline": "📉 IndiGo: peste 230 de zboruri anulate și 870 întârziate",
+"score": 75,
+"category": "tech",
+"region": "global",
+"link": "https://www.investing.com/news/stock-market-news/indigo-cancels-flights-citing-global-microsoft-outage-shares-down-5084291",
+"detail": 0,
+"post_id": "1042739588919164_122132018163119031"
 }
 ]
