@@ -8483,5 +8483,76 @@
 "title": "📅 Calendarul săptămânii 14 decembrie – 20 decembrie 2026",
 "source": "calendare oficiale",
 "post_id": "1042739588919164_122132018595119031"
+},
+{
+"ts": 1797231699.148819,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 14.12.2026, ora 09:00",
+"post_id": "1042739588919164_122132021925119031",
+"items": [
+{
+"title": "Piaţa monetară, în prim-plan în această săptămână. Apare ROBOR NOU, care va fi calculat de BNR ca medie aritmetică a cotaţiilor băncilor din întreaga zi. Cât timp va fi folosit acest indice? Valoarea lui va fi apropiată de ROBOR VECHI calculat la fixing? Câte bănci vor cota la început?",
+"source": "Ziarul Financiar",
+"link": "https://www.zf.ro/banci-si-asigurari/piata-monetara-prim-plan-aceasta-saptamana-apare-robor-calculat-bnr-medie-aritmetica-cotatiilor-bancilor-intreaga-zi-cat-timp-folosit-acest-indice-valoarea-apropiata-robor-vechi-calculat-fixing-cate-23303239"
+},
+{
+"title": "Financial Times: Exxon Mobil pregăteşte investiţii de aproape 45 de miliarde de dolari în două proiecte majore de GNL",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/financial-times-exxon-mobil-pregateste-investitii-de-aproape-45-de-miliarde-de-dolari-in-doua-proiecte-majore-de-gnl-85304169"
+},
+{
+"title": "Safetech Innovations a lansat un laborator privat de evaluare a securitatii produselor digitale",
+"source": "Bursa.ro – Piața de capital",
+"link": "https://www.bursa.ro/safetech-innovations-a-lansat-un-laborator-privat-de-evaluare-a-securitatii-produselor-digitale-20504166"
+},
+{
+"title": "Sagar Defence Is Said to Plan $369 Million India IPO Next Week",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-14/sagar-defence-is-said-to-plan-369-million-india-ipo-next-week"
+},
+{
+"title": "Anthropic Shares Drop on IPO Lockup Expiry, New OpenAI Model",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-14/anthropic-shares-drop-on-lockup-jitters-new-openai-model"
+},
+{
+"title": "Bursa de Valori explică de ce e nevoie de majorare de capital la CCP.RO cu până la 32 mil. lei: fără banii acţionarului majoritar, contrapartea centrală ar putea avea probleme cu cerinţele minime de capital şi cu cheltuielile curente",
+"source": "Ziarul Financiar",
+"link": "https://www.zf.ro/burse-fonduri-mutuale/bursa-valori-explica-e-nevoie-majorare-capital-ccp-pana-32-mil-lei-banii-actionarului-majoritar-contrapartea-centrala-ar-putea-avea-probleme-cerintele-minime-capital-cheltuielile-curente-23303159"
+},
+{
+"title": "AFP: Serviciile Meta, WhatsApp, Instagram, Messenger, afectate luni de o pană de proporţii",
+"source": "Bursa.ro – Titlurile zilei",
+"link": "https://www.bursa.ro/afp-serviciile-meta-whatsapp-instagram-messenger-afectate-luni-de-o-pana-de-proportii-42404167"
+},
+{
+"title": "Anthropic intră în indicele Nasdaq 100 din 21 decembrie, alături de General Motors și Hilton",
+"source": "Forbes România",
+"link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNOW9ibjJHOHA2REFsQnN0NXpMMDR6Q241WTVMb1g5SVN6djlZV0xfVEFTNmZjOGxibExQTUpUTzFHbnd2YWdkUkxaRllCWl9Vcm5sWHl2VFNTNkZVS0lJWWd2T3VERmRBbG5ReFpXbzNaVWZSYkw0R1NJejBON0Y3RlN6cG9nbmxsaW9aNVA1cTBNUlJCak53bDdnSzZfakhEdm1QMHdVTEtMZF9GTWNJVDlVaThsaFhlVkdqRg?oc=5"
+},
+{
+"title": "Taiwan Dollar Tests Decade-Long Link to Greenback on Stock Rout",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-14/taiwan-dollar-tests-decade-long-link-to-greenback-on-stock-rout"
+},
+{
+"title": "Chinese Electric Vehicle Stocks Rise on Bets for More Subsidies",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-14/chinese-electric-vehicle-stocks-rise-on-bets-for-more-subsidies"
+}
+]
+},
+{
+"ts": 1797231705.6746483,
+"kind": "news",
+"title": "BNR lansează luni un set de monede cu tema 160 de ani de la urcarea pe tronul României a lui Carol I",
+"source": "HotNews",
+"headline": "🏦 BNR: set de monede de colecție lansat la prețul de 100 de lei",
+"score": 75,
+"category": "macro",
+"region": "ro",
+"link": "https://hotnews.ro/bnr-lanseaza-luni-un-set-de-monede-cu-tema-160-de-ani-de-la-urcarea-pe-tronul-romaniei-a-lui-carol-i-2430998",
+"detail": 321,
+"post_id": "1042739588919164_122132021967119031"
 }
 ]
