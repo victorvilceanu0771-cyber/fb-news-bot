@@ -8846,5 +8846,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-14/saudis-tell-opec-that-crude-production-retreated-12-last-month",
 "detail": 227,
 "post_id": "1042739588919164_122132047767119031"
+},
+{
+"ts": 1797261068.9772985,
+"kind": "news",
+"title": "Safetech Innovations a lansat un laborator privat de testare pentru certificarea europeană de securitate cibernetică a produselor digitale",
+"source": "Economedia",
+"headline": "📈 Safetech Innovations (BVB: SAFE): a lansat primul laborator privat din România pentru evaluarea securității produselor digitale.",
+"score": 100,
+"category": "bvb",
+"region": "ro",
+"link": "https://economedia.ro/safetech-innovations-a-lansat-un-laborator-privat-de-testare-pentru-certificarea-europeana-de-securitate-cibernetica-a-produselor-digital.html",
+"detail": 600,
+"post_id": "1042739588919164_122132055597119031"
 }
 ]
