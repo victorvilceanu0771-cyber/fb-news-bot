@@ -8411,5 +8411,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-13/wall-street-fears-deeper-washout-is-needed-for-stocks-rebound"
 }
 ]
+},
+{
+"ts": 1797224504.3270335,
+"kind": "news",
+"title": "Dosarul Transelectrica: ANAF opreşte inspecţia fiscală",
+"source": "Bursa.ro",
+"headline": "📉 Transelectrica: ANAF a oprit inspecția fiscală în cadrul dosarului companiei.",
+"score": 96,
+"category": "energy",
+"region": "ro",
+"link": "https://www.bursa.ro/dosarul-transelectrica-anaf-opreste-inspectia-fiscala-45983162",
+"detail": 403,
+"post_id": "1042739588919164_122132017641119031"
 }
 ]
