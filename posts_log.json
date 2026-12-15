@@ -9552,5 +9552,18 @@
 "link": "https://www.zf.ro/business-international/nvidia-noul-card-de-credit-al-gigantilor-americani-amazon-a-cumparat-procesoare-grafice-in-valoare-de-miliarde-de-dolari-pe-care-le-va-plati-in-rate-timp-de-aproape-un-an-23305755",
 "detail": 0,
 "post_id": "1042739588919164_122132151003119031"
+},
+{
+"ts": 1797353481.471942,
+"kind": "news",
+"title": "US Stocks Fall on Rate Hike Concerns; Oracle Soars on Earnings",
+"source": "Bloomberg",
+"headline": "📉 Acțiunile din SUA: Scăderi pe fondul îngrijorărilor legate de dobânzi",
+"score": 75,
+"category": "macro",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-15/us-stock-futures-rise-as-oracle-boosts-ai-trade-optimism",
+"detail": 196,
+"post_id": "1042739588919164_122132151903119031"
 }
 ]
