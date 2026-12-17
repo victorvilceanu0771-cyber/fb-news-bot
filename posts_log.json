@@ -10615,5 +10615,18 @@
 "link": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-17-2026?mod=rss_markets_main"
 }
 ]
+},
+{
+"ts": 1797512757.4437418,
+"kind": "news",
+"title": "Lutnick Seen to Have Stalled Chip Smuggling Crackdowns Before Nvidia Scandal",
+"source": "The New York Times",
+"headline": "📉 Howard Lutnick: susține că a urmărit cazuri de contrabandă cu cipuri pe care anterior părea înclinat să le ignore, înainte de scandalul Nvidia.",
+"score": 73,
+"category": "tech",
+"region": "global",
+"link": "https://www.nytimes.com/2026/12/17/business/economy/lutnick-stalled-chip-crackdowns.html",
+"detail": 121,
+"post_id": "1042739588919164_122132279547119031"
 }
 ]
