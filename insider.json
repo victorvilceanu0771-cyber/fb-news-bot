@@ -124,5 +124,14 @@
   "ts": 1797433200.0,
   "pdf": "https://m.bvb.ro/info/Raportari/SPTU/SPTU_20261216100259_raport-tranzactii-constantinescu-george-1.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/SPTU-Tranzactii-management-art-19-Reg-UE-596-2014/B2C4C"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/JTG-Tranzactii-management-art-19-Reg-UE-596-2014/C7E81": {
+  "symbol": "JTG",
+  "company": "J.T. GRUP OIL S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "17.12.2026",
+  "ts": 1797529140.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/JTG/JTG_20261217171857_RAPORT-CURENT.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/JTG-Tranzactii-management-art-19-Reg-UE-596-2014/C7E81"
  }
 }
