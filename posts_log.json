@@ -10544,5 +10544,18 @@
 "title": "Amazon’s CEO says AWS can become a $1 trillion business — if it can stomach a $220 billion bill first",
 "score": 86,
 "reason": "textul nu se potrivește cu sursa (1.000)"
+},
+{
+"ts": 1797508578.4312766,
+"kind": "news",
+"title": "Moderna’s stock soars 25% as cancer vaccine developde with Merck shows ‘encouraging’ results in bladder cancer",
+"source": "MarketWatch",
+"headline": "📈 Moderna: acțiunile au urcat cu 25% după ce vaccinul anticancer, dezvoltat împreună cu Merck, a arătat rezultate încurajatoare în cancerul de vezică urinară.",
+"score": 70,
+"category": "equity",
+"region": "global",
+"link": "https://www.marketwatch.com/story/modernas-stock-soars-25-as-cancer-vaccine-developde-with-merck-shows-encouraging-results-in-bladder-cancer-092db6b4?mod=mw_rss_topstories",
+"detail": 74,
+"post_id": "1042739588919164_122132275653119031"
 }
 ]
