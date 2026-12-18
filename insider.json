@@ -142,5 +142,14 @@
   "ts": 1797530760.0,
   "pdf": "https://m.bvb.ro/infocont/infocont26/IMP_20261217180248_2026-12-17-RC-operatiuni-Iaciu-Gheorghe-RO.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/IMP-Tranzactii-management-art-19-Reg-UE-596-2014/D8655"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/ARJI-Tranzactii-management-art-19-Reg-UE-596-2014/A7950": {
+  "symbol": "ARJI",
+  "company": "ARTECA SA JILAVA",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "18.12.2026",
+  "ts": 1797589740.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/ARJI/ARJI_20261218102407_raport-notificare-tranzactii-persoane-initiate-1.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/ARJI-Tranzactii-management-art-19-Reg-UE-596-2014/A7950"
  }
 }
