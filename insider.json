@@ -151,5 +151,23 @@
   "ts": 1797589740.0,
   "pdf": "https://m.bvb.ro/info/Raportari/ARJI/ARJI_20261218102407_raport-notificare-tranzactii-persoane-initiate-1.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/ARJI-Tranzactii-management-art-19-Reg-UE-596-2014/A7950"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/TTS-Tranzactii-management-art-19-Reg-UE-596-2014/B2FBB": {
+  "symbol": "TTS",
+  "company": "TTS (TRANSPORT TRADE SERVICES) S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "18.12.2026",
+  "ts": 1797609600.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/TTS_20261218154827_Raport-curent---Tranzactii-Management---BVB-RO.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/TTS-Tranzactii-management-art-19-Reg-UE-596-2014/B2FBB"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/ARS-Tranzactii-management-art-19-Reg-UE-596-2014/32ACB": {
+  "symbol": "ARS",
+  "company": "AEROSTAR S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "18.12.2026",
+  "ts": 1797608220.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/ARS_20261218152617_Raport-curent-notificare-tranzactie-IAROM.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/ARS-Tranzactii-management-art-19-Reg-UE-596-2014/32ACB"
  }
 }
