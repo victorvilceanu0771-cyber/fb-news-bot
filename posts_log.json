@@ -11082,5 +11082,25 @@
 "link": "https://www.bursa.ro/smtl-group-simtel-italia-semneaza-doua-contracte-epc-de-aproximativ-14-5-milioane-de-euro-pentru-centrale-agrivoltaice-in-sicilia-28984166",
 "detail": 443,
 "post_id": "1042739588919164_122132349615119031"
+},
+{
+"ts": 1797585361.9887714,
+"kind": "rejected",
+"title": "Agenția Moody's a evaluat România după o nouă metodologie - ratingul a rămas neschimbat, dar perspectiva este tot negativă. Atenția s-a mutat asupra bugetului pe 2027",
+"score": 77,
+"reason": "formulări de tip recomandare (recomand)"
+},
+{
+"ts": 1797585372.0170631,
+"kind": "news",
+"title": "Mesajul Moody’s pentru România: Continuarea consolidãrii fiscale și construcția bugetului pentru 2027, esențiale pentru rating",
+"source": "Economica.net",
+"headline": "📈 Moody’s: Continuarea consolidării fiscale și bugetul pentru 2027, esențiale pentru rating",
+"score": 77,
+"category": "rating",
+"region": "ro",
+"link": "https://www.economica.net/mesajul-moodys-pentru-romania-continuarea-consolidarii-fiscale-si-constructia-bugetului-pentru-2027-esentiale-pentru-rating_1006228.html",
+"detail": 531,
+"post_id": "1042739588919164_122132352423119031"
 }
 ]
