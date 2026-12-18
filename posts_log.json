@@ -11309,5 +11309,18 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-18/ecb-s-wunsch-says-more-tightening-may-be-needed-to-hit-2-target",
 "detail": 197,
 "post_id": "1042739588919164_122132378277119031"
+},
+{
+"ts": 1797605468.9305792,
+"kind": "news",
+"title": "US Stock Rally Stalls as Micron’s Outlook Cools AI Fervor",
+"source": "Bloomberg",
+"headline": "📉 US Stock Rally: acțiunile americane au stagnat vineri după două zile de creșteri puternice.",
+"score": 81,
+"category": "equity",
+"region": "global",
+"link": "https://www.bloomberg.com/news/articles/2026-12-18/us-stock-futures-slip-as-micron-outlook-tempers-ai-enthusiasm",
+"detail": 173,
+"post_id": "1042739588919164_122132380881119031"
 }
 ]
