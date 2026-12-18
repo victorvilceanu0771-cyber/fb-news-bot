@@ -13,11 +13,7 @@
 "lc:lichiditate",
 "lc:volatilitate",
 "lc:fond-urgenta",
-"cat:fed",
-"post:1796726455",
-"ba87b4fb0157440a",
-"tacb25b3cfb8f348d",
-"cat:equity",
+"lc:intermediar",
 "post:1796727947",
 "x:bnr:2026-12-08",
 "4986c0825bd687c0",
@@ -2012,5 +2008,10 @@
 "6d9ef7eceb0e8897",
 "t1cc1e75b273e49f9",
 "cat:fed",
-"post:1797579965"
+"post:1797579965",
+"x:lectie:2026-12-18",
+"71fb80fb564f1c16",
+"t3460c4724141cde1",
+"cat:macro",
+"post:1797580898"
 ]

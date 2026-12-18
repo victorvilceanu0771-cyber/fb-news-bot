@@ -11049,5 +11049,25 @@
 "link": "https://www.bloomberg.com/news/articles/2026-12-18/copper-heads-for-weekly-advance-as-ai-trade-spurs-profit-taking",
 "detail": 174,
 "post_id": "1042739588919164_122132348577119031"
+},
+{
+"ts": 1797580884.115065,
+"kind": "lectie",
+"title": "💡 Educație financiară pentru investitori | Lecția 13: Ce face o firmă de brokeraj?",
+"source": "lecții scrise manual, surse oficiale",
+"post_id": "1042739588919164_122132349387119031"
+},
+{
+"ts": 1797580897.7629545,
+"kind": "news",
+"title": "38.000 de angajați în minus și un sfert din exporturile României în joc. Radiografia BNR asupra industriei auto",
+"source": "HotNews",
+"headline": "📈 INS: Vânzări auto aproape la fel ca acum un an în octombrie",
+"score": 77,
+"category": "macro",
+"region": "ro",
+"link": "https://hotnews.ro/38-000-de-angajati-in-minus-si-un-sfert-din-exporturile-romaniei-in-joc-radiografia-bnr-asupra-industriei-auto-2435896",
+"detail": 402,
+"post_id": "1042739588919164_122132349411119031"
 }
 ]
