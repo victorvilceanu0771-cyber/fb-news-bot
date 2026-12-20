@@ -89,7 +89,7 @@
 "pdf": "https://m.bvb.ro/infocont/infocont26/ATB_20261217133526_Convocator-AGAO-28-29-01-2027-BVB.pdf",
 "key": "/FinancialInstruments/SelectedData/NewsItem/ATB-Convocare-AGAO-28-29-01-2027/179AE",
 "kind": "aga",
-"status": "nou"
+"status": "sarit"
 },
 "MIB|17.12.2026 14:42|Reluare tranzactionare - ora 15:00 - conform art. 40 alin (3": {
 "symbol": "MIB",
@@ -102,7 +102,7 @@
 "pdf": "https://m.bvb.ro/info/Raportari/MIB/MIB-Dec_ASF_171226.pdf",
 "key": "MIB|17.12.2026 14:42|Reluare tranzactionare - ora 15:00 - conform art. 40 alin (3",
 "kind": "oferta",
-"status": "nou"
+"status": "sarit"
 },
 "MIB|17.12.2026 14:39|Decizie ASF nr. 1326/17.12.2026 - aprobare document oferta p": {
 "symbol": "MIB",
@@ -115,7 +115,7 @@
 "pdf": "https://m.bvb.ro/info/Raportari/MIB/MIB-Dec_ASF_171226.pdf",
 "key": "MIB|17.12.2026 14:39|Decizie ASF nr. 1326/17.12.2026 - aprobare document oferta p",
 "kind": "oferta",
-"status": "nou"
+"status": "sarit"
 },
 "/FinancialInstruments/SelectedData/NewsItem/PBK-Convocare-AGAE-18-01-2024/B82CA": {
 "symbol": "PBK",
@@ -128,7 +128,7 @@
 "pdf": "https://m.bvb.ro/infocont/infocont26/PBK_20261216180723_Raport-curent-Convocator-AGEA-18-01-2027.pdf",
 "key": "/FinancialInstruments/SelectedData/NewsItem/PBK-Convocare-AGAE-18-01-2024/B82CA",
 "kind": "aga",
-"status": "nou"
+"status": "expirat"
 },
 "/FinancialInstruments/SelectedData/NewsItem/TEL-Convocare-AGAE-din-data-de-18-19-ianuarie-2027/BA6EF": {
 "symbol": "TEL",
@@ -141,7 +141,7 @@
 "pdf": "https://m.bvb.ro/infocont/infocont26/TEL_20261214123537_RC-01-Convocator-AGEA-18-ian-2027-Ro-p.pdf",
 "key": "/FinancialInstruments/SelectedData/NewsItem/TEL-Convocare-AGAE-din-data-de-18-19-ianuarie-2027/BA6EF",
 "kind": "aga",
-"status": "nou"
+"status": "expirat"
 },
 "SIFI|11.12.2026 12:33|Notificare IFB Finwest - rezultate oferta publica de cumpara": {
 "symbol": "SIFI",
@@ -154,7 +154,7 @@
 "pdf": "",
 "key": "SIFI|11.12.2026 12:33|Notificare IFB Finwest - rezultate oferta publica de cumpara",
 "kind": "oferta",
-"status": "nou"
+"status": "sarit"
 }
 }
 }
