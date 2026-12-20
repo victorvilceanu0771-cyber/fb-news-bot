@@ -111,7 +111,9 @@ def universe(d: dict, today: date, log=print) -> set[str]:
 
 def classify(desc: str, category: str) -> str | None:
     cat = category.lower()
-    if "oferte publice" in cat or re.search(r"\boferta? publica\b|\bofert[aă] public[aă]\b", desc, re.I):
+    if ("oferte publice" in cat or re.search(r"ofert[aă]? public", desc, re.I)) \
+            and re.search(r"ofert|prospect|subscri", desc, re.I) \
+            and not re.search(r"rezultat|reluare|suspend|notificare|raport", desc, re.I):
         return "oferta"
     if "adunarea general" in cat and re.search(r"convoc", desc, re.I):
         return "aga"
@@ -314,6 +316,7 @@ IMPORTANT = {"dividend": "Dividend", "majorare_capital": "Majorare de capital", 
 
 def aga_details(ev: dict, gemini_json, log=print) -> dict | None:
     if not ev.get("pdf"):
+        log(f"[AGA] {ev['symbol']}: convocator fără PDF; sar.")
         return None
     _, text = _download_pdf(ev["pdf"])
     if len(text) < 300:
@@ -338,6 +341,7 @@ def aga_details(ev: dict, gemini_json, log=print) -> dict | None:
             p["descriere"] = ""
         items.append(p)
     if not items:
+        log(f"[AGA] {ev['symbol']}: AGA din {d_aga:%d.%m.%Y} fără puncte importante (doar aprobări de rutină); nu public.")
         return {"skip": True}
     return {"tip": res.get("tip") or "AGA", "data_aga": d_aga.isoformat(),
             "data_referinta": d_ref.isoformat() if date_in_text(d_ref, text) else "", "puncte": items}
@@ -403,9 +407,11 @@ Textul documentului (posibil trunchiat):
 
 def offer_details(ev: dict, gemini_json, log=print) -> dict | None:
     if not ev.get("pdf"):
+        log(f"[oferte] {ev['symbol']}: anunț fără PDF; sar.")
         return None
     _, text = _download_pdf(ev["pdf"])
     if len(text) < 300:
+        log(f"[oferte] {ev['symbol']}: PDF fără text (scanat); sar.")
         return None
     res = gemini_json(OFFER_PROMPT.format(text=text[:60000])) or {}
     start, end = parse_date(res.get("inceput")), parse_date(res.get("sfarsit"))
@@ -485,8 +491,12 @@ def next_post(gemini_json, log=print, today: date | None = None, now_ts: float |
     # 2) evenimente noi, cele din BET primele, apoi în ordinea publicării
     fresh = [(k, v) for k, v in d["events"].items() if v.get("status") == "nou"]
     for k, v in fresh:
+        if classify(v["desc"], v["category"]) != v["kind"]:
+            v["status"] = "sarit"  # clasificat altfel de o versiune mai veche a regulilor
+            continue
         if now_ts - v["ts"] > MAX_AGE_H * 3600:
             v["status"] = "expirat"
+            log(f"[evenimente BVB] {v['symbol']}: „{v['desc'][:50]}” e mai vechi de {MAX_AGE_H}h; nu îl mai public.")
     fresh = [(k, v) for k, v in fresh if v["status"] == "nou"]
     fresh.sort(key=lambda kv: (kv[1]["symbol"] not in bet, kv[1]["ts"]))
     for k, v in fresh[:3]:  # cel mult 3 PDF-uri citite pe rulare

@@ -138,7 +138,9 @@ def test_clasificare_rapoarte():
     assert bvbevents.classify("Calendar financiar 2027", "Calendar Financiar") is None
     assert bvbevents.classify("Convocare AGAO 22.01.2027", "Adunarea Generala a Actionarilor") == "aga"
     assert bvbevents.classify("Hotarari AGAO", "Adunarea Generala a Actionarilor") is None
-    assert bvbevents.classify("Anunt oferta", "Oferte Publice") == "oferta"
+    assert bvbevents.classify("Decizie ASF - aprobare document oferta publica de vanzare", "Oferte Publice") == "oferta"
+    assert bvbevents.classify("Reluare tranzactionare - ora 15:00", "Oferte Publice") is None
+    assert bvbevents.classify("Notificare - rezultate oferta publica de cumparare", "Oferte Publice") is None
     assert bvbevents.classify("Plata cupon 4", "Altele") is None
 
 
