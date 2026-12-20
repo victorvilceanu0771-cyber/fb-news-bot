@@ -75,6 +75,10 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 - **Gemini supraîncărcat (503):** trece la modelele de rezervă; o eroare temporară nu mai marchează rularea ca eșuată (fără e-mailuri „Run failed”). După 3 eșecuri la rând vine alerta.
 - **Format:** titlul e mereu pe rândul lui; corecturi automate pentru „Rezerva Federală”.
 - **Jurnal:** posts_log.json păstrează și textul publicat, pentru audit.
+- **Comunicate de imagine** (donații, sponsorizări, monede aniversare, numiri onorifice) sunt excluse.
+- **Plafon pe subiect macro:** cel mult 3 știri pe zi despre Fed, BCE, BNR, Nvidia, Trump, inflație, S&P 500, OPEC, FMI (`TOPIC_DAILY_CAP`); știrile urgente (scor ≥ 85) trec oricum.
+- **Dubluri fără cod bursier:** numele proprii din titlurile românești (ex. Constanța, NuScale) intră în amprenta evenimentului.
+- **Teste:** `DRY_RUN=1 python -m pytest -q test_filtre.py` – cazuri reale din jurnal; rulează-le după orice modificare de filtru.
 
 
 ## Automatizări programate (actualizat 29.11.2026)

@@ -83,6 +83,41 @@ def test_video_si_revista():
     assert len(revista.select(reps, 70)) == 1
 
 
+def test_pr_fara_impact_exclus():
+    for t in ["Banca Transilvania donează câte 10 euro pentru copiii talentați",
+              "BNR lansează luni un set de monede cu tema 160 de ani de la urcarea pe tronul României a lui Carol I",
+              "Lăcrămioara Isărescu, fiica guvernatorului BNR, va consilia startup-ul românesc FlowX.AI"]:
+        assert r.PR_NOISE.search(t), t
+    for t in ["Dobânzi neimpozabile de până la 7,75% și două tranșe speciale dedicate donatorilor de sânge",
+              "BRD SocGen are acordul acţionarilor pentru un program de emisiuni de obligaţiuni",
+              "Costin Iordache primește mandat de doi ani în funcția de director financiar la Electrica"]:
+        assert not r.PR_NOISE.search(t), t
+
+
+def test_nume_proprii_fara_cod_bursier():
+    a = "Municipiul Constanta listeaza astazi la BVB prima sa emisiune de obligatiuni"
+    b = "Constanța vine pe piața de capital cu cea mai mare emisiune municipală listată la BVB: 110 mil."
+    assert nb.same_event(nb.event_sig(a), nb.event_sig(b))
+    c = "Ministerul Finanţelor a împrumutat 500 de milioane de lei de la bănci printr-o emisiune de obligaţiuni"
+    d = "Ministerul Finanţelor a publicat regulile pentru programul TechUp România, cu un buget de peste 5 mld. lei"
+    assert not nb.same_event(nb.event_sig(c), nb.event_sig(d))
+
+
+def test_plafon_subiecte_macro(monkeypatch=None):
+    import time
+    now = time.time()
+    log = [{"kind": "news", "ts": now - 60 * i, "title": t} for i, t in enumerate(
+        ["Fed Expected to Raise Rates", "Fed’s Goolsbee Says Inflation Stalled", "Pimco Says Fed Fight Working"])]
+    old = nb.extras.load_log
+    nb.extras.load_log = lambda: log
+    try:
+        assert "Fed" in nb.topics_at_cap()
+        log.pop()
+        assert "Fed" not in nb.topics_at_cap()
+    finally:
+        nb.extras.load_log = old
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

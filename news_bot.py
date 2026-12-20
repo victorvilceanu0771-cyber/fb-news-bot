@@ -346,7 +346,8 @@ def _covered_entry(title: str, entries: list[dict]) -> dict | None:
     for e in entries:
         if already_covered(title, [relevance._tokens(e["title"])]):
             return e
-        if time.time() - e.get("ts", 0) <= EVENT_WINDOW_H * 3600 and same_event(sig, event_sig(e["title"])):
+        age_h = (time.time() - e.get("ts", 0)) / 3600
+        if age_h <= EVENT_WINDOW_H and same_event(sig, event_sig(e["title"]), age_h):
             return e
     return None
 
@@ -647,6 +648,9 @@ TOPIC_KEYS = {"opec": "OPEC", "fed": "Fed", "rezerva federală": "Fed", "rezerva
               "s&p": "rating", "fitch": "rating", "moody": "rating", "deficit": "deficit", "inflați": "inflație",
               "inflati": "inflație", "inflation": "inflație", "trump": "Trump", "nvidia": "NVDA", "spacex": "SpaceX"}
 ENTITY_GAP_H = 4
+# subiecte macro recurente: cel mult TOPIC_DAILY_CAP știri pe zi despre fiecare (știrile urgente trec oricum)
+CAPPED_TOPICS = {"Fed", "BCE", "BNR", "NVDA", "Trump", "inflație", "SP500", "OPEC", "FMI"}
+TOPIC_DAILY_CAP = 3
 
 
 def entities(p: dict) -> set[str]:
@@ -689,28 +693,72 @@ def _event_numbers(title: str) -> set[str]:
     return out
 
 
+# cuvinte cu majusculă care nu sunt nume de entități (început de titlu, instituții generice, agenții de presă)
+_GENERIC_CAPS = {relevance._fold(w) for w in """bursa bursei bursele valori bucuresti bucurești ministerul ministerului
+finantelor finanțelor guvernul guvernului statul statului romania românia romaniei româniei romanii românii banca bancii
+băncii bancile băncile compania companiei grupul grupului societatea consiliul consiliului autoritatea comisia comisiei
+europeana europeană uniunea statele unite americanii chinezi anunt anunț exclusiv ultima update breaking jurnal bursier
+interviu interviuri urmariti urmăriți reuters cnbc euronews mediafax agerpres europa china rusia ucraina germania franta
+franța italia pilonul fondul fondurile fondurilor agentia agenția presedintele președintele premierul ministrul directorul
+seful șeful deschiderea astazi astăzi mesajul raport raportul analiza analiză piata piața pietele piețele economia
+economiei capital decizia eșecul esecul platforma angajatii angajații angajaţii cheltuiala impactul produc producatorii
+producătorii fabrici sprint investitie investiție investitia investiția investitii investiții proiectul
+proiecte proiectului comunicat comunicatul afacerea afacerile acordul contractul tranzactia tranzacția oferta oferte
+lista profit pierderi venituri dobanda dobânda inflatia inflația bugetul bugetului""".split()}
+
+
+def _proper_names(title: str) -> tuple[set[str], set[str]]:
+    """Nume proprii din titlurile românești: (în interiorul titlului, inclusiv primul cuvânt).
+    Titlurile englezești (Title Case) nu au nume proprii deductibile din majuscule."""
+    words = re.findall(r"\b[\w&]{3,}", title)
+    if words and sum(w[0].isupper() for w in words) / len(words) > 0.5:
+        return set(), set()
+    mid, first = set(), set()
+    for m in re.finditer(r"\b([A-ZĂÂÎȘŞȚŢ][a-zăâîșşțţ]{4,})\b", title):
+        f = relevance._fold(m.group(1))
+        if f in _GENERIC_CAPS:
+            continue
+        before = title[:m.start()].rstrip()
+        (first if not before or before[-1] in ".!?:„\"" else mid).add(f[:6])
+    return mid, mid | first
+
+
 def event_sig(title: str) -> dict:
-    """Amprenta evenimentului: emitenți/subiecte, cifre, rădăcini de cuvinte, ziua săptămânii pomenită."""
+    """Amprenta evenimentului: emitenți/subiecte, nume proprii, cifre, rădăcini de cuvinte, ziua săptămânii."""
     tf = relevance._fold(title)
+    mid, allp = _proper_names(title)
     return {"ents": entities({"title": title}), "nums": _event_numbers(title),
-            "roots": {w[:5] for w in relevance._tokens(title)},
+            "roots": {w[:5] for w in relevance._tokens(title)}, "pmid": mid, "pall": allp,
             "days": {v for k, v in _WEEKDAYS.items() if re.search(rf"\b{k}\b", tf)}}
 
 
-def same_event(a: dict, b: dict) -> bool:
+def same_event(a: dict, b: dict, hours_apart: float = 99) -> bool:
     """Aceeași știre spusă altfel (ex. „Electrica: împrumuturi de 355 mil. euro” azi și mâine, din altă sursă):
-    același emitent/subiect ȘI (aceeași cifră SAU cel puțin 3 cuvinte-cheie comune, în afară de nume)."""
+    același emitent/subiect/nume propriu ȘI (aceeași cifră SAU cuvinte-cheie comune, în afară de nume:
+    3 pentru emitenți și subiecte, 2 pentru nume proprii fără cod bursier)."""
     shared = a["ents"] & b["ents"]
-    if not shared:
+    names_p = (a.get("pmid", set()) & b.get("pall", set())) | (a.get("pall", set()) & b.get("pmid", set()))
+    if not shared and not names_p:
         return False
     if a["days"] and b["days"] and not (a["days"] & b["days"]):
         return False  # ex. închiderea bursei de joi vs cea de vineri
     if a["nums"] & b["nums"]:
         return True
-    names = {relevance._fold(n)[:5] for s in shared for n in [s] + relevance.TICKERS.get(s, [])}
+    names = {relevance._fold(n)[:5] for s in shared for n in [s] + relevance.TICKERS.get(s, [])} | names_p
     common = {w for w in a["roots"] & b["roots"] - _GENERIC_ROOTS
               if not w.isdigit() and not any(w.startswith(n[:4]) or n.startswith(w[:4]) for n in names)}
-    return len(common) >= 3
+    need = 2 if names_p and not shared else 3
+    return len(common) >= need
+
+
+def topics_at_cap() -> set[str]:
+    """Subiectele macro care au atins azi plafonul de TOPIC_DAILY_CAP postări."""
+    today, cnt = ro_today(), {}
+    for e in extras.load_log():
+        if e.get("kind") == "news" and ro_dt(e.get("ts", 0)).strftime("%Y-%m-%d") == today:
+            for t in entities(e) & CAPPED_TOPICS:
+                cnt[t] = cnt.get(t, 0) + 1
+    return {t for t, n in cnt.items() if n >= TOPIC_DAILY_CAP}
 
 
 def recent_entities(posted: list[str] | None = None, hours: float = ENTITY_GAP_H) -> set[str]:
@@ -1279,6 +1327,7 @@ def _main() -> int:
         log(f"Gemini e în pauză după epuizarea cotei (mai sunt {paused:.0f} min); nu public știri la această rulare.")
         return 0
     recent_ents = recent_entities(posted)
+    capped = topics_at_cap()
     for p in attempts:
         if published >= len(chosen):
             break
@@ -1287,6 +1336,11 @@ def _main() -> int:
             log(f"Sar peste [{p['score']}] {p['title'][:70]} – sursa are doar titlul.")
             continue
         # același emitent / subiect publicat în ultimele ore: evităm șirurile de postări despre același lucru
+        full = entities(p) & capped
+        if full and p["score"] < URGENT_SCORE:
+            log(f"Sar peste [{p['score']}] {p['title'][:70]} – am publicat deja azi {TOPIC_DAILY_CAP} știri despre "
+                f"{', '.join(sorted(full))}.")
+            continue
         clash = entities(p) & recent_ents
         if clash:
             log(f"Sar peste [{p['score']}] {p['title'][:70]} – am publicat de curând despre {', '.join(sorted(clash))}.")

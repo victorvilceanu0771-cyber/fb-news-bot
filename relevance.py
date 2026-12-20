@@ -262,6 +262,14 @@ def is_video(link: str) -> bool:
     return "/videos/" in (link or "") or "/video/" in (link or "")
 
 
+# comunicate de imagine, donații, aniversări, monede comemorative, numiri onorifice: fără impact pentru investitori
+PR_NOISE = re.compile(
+    r"\b(don(ează|eaza|ații|atii|ație|atie|ația|atia)|sponsoriz\w*|caritabil\w*|caritate|filantrop\w*|"
+    r"copii(i)? talenta\w*|comentariu pe re[tț]ele|set de monede|monede? (comemorativ\w*|aniversar\w*|cu tema)|"
+    r"ani de la urcarea|advisory board|va consilia startup\w*|fiica|fiul guvernatorului|"
+    r"gal[aă] (premiilor|de premiere)|charity|donates|donation|commemorative coin)\b", re.I)
+
+
 def is_promo(text: str) -> bool:
     return any(p in text for p in PROMO)
 
@@ -485,6 +493,8 @@ def score_item(it: dict, now: float | None = None) -> dict:
 
     if is_video(it.get("link", "")) and VIDEO_TALK.search(title):
         return {**base, "score": 0, "level": "EXCLUS", "reasons": ["Emisiune/interviu video (fără text verificabil)"]}
+    if PR_NOISE.search(title):
+        return {**base, "score": 0, "level": "EXCLUS", "reasons": ["Comunicat de imagine / fără impact financiar"]}
     if is_recommendation(text):
         return {**base, "score": 0, "level": "EXCLUS", "reasons": ["Recomandare de investiții (rating de analist / preț-țintă)"]}
     if is_promo(text):
