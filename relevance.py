@@ -267,7 +267,11 @@ PR_NOISE = re.compile(
     r"\b(don(ează|eaza|ații|atii|ație|atie|ația|atia)|sponsoriz\w*|caritabil\w*|caritate|filantrop\w*|"
     r"copii(i)? talenta\w*|comentariu pe re[tț]ele|set de monede|monede? (comemorativ\w*|aniversar\w*|cu tema)|"
     r"ani de la urcarea|advisory board|va consilia startup\w*|fiica|fiul guvernatorului|"
-    r"gal[aă] (premiilor|de premiere)|charity|donates|donation|commemorative coin)\b", re.I)
+    r"gal[aă] (premiilor|de premiere)|charity|donates|donation|commemorative coin)\b"
+    # anunțuri administrative ale instituțiilor (protecția datelor, recrutări, achiziții)
+    r"|prelucr[aă]rii? datelor cu caracter personal|date(lor)? cu caracter personal|\bgdpr\b|politica de confiden[tț]ialitate"
+    r"|concurs (pentru ocuparea|de recrutare)|posturi? vacante?|anun[tț] de recrutare|achizi[tț]i(e|i) public[aă] de"
+    r"|licita[tț]ie pentru (achizi|furniz|prest)", re.I)
 
 
 def is_promo(text: str) -> bool:

@@ -86,7 +86,9 @@ def test_video_si_revista():
 def test_pr_fara_impact_exclus():
     for t in ["Banca Transilvania donează câte 10 euro pentru copiii talentați",
               "BNR lansează luni un set de monede cu tema 160 de ani de la urcarea pe tronul României a lui Carol I",
-              "Lăcrămioara Isărescu, fiica guvernatorului BNR, va consilia startup-ul românesc FlowX.AI"]:
+              "Lăcrămioara Isărescu, fiica guvernatorului BNR, va consilia startup-ul românesc FlowX.AI",
+              "INFORMARE CU PRIVIRE LA PRELUCRAREA DATELOR CU CARACTER PERSONAL ÎN CADRUL ACȚIUNILOR DE VERIFICARE",
+              "BNR organizează concurs pentru ocuparea unor posturi vacante"]:
         assert r.PR_NOISE.search(t), t
     for t in ["Dobânzi neimpozabile de până la 7,75% și două tranșe speciale dedicate donatorilor de sânge",
               "BRD SocGen are acordul acţionarilor pentru un program de emisiuni de obligaţiuni",
