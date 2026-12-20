@@ -222,6 +222,13 @@ def bvb_signal_lines() -> tuple[list[str], bool]:
             v = f"{x['var']:+.2f}".replace(".", ",")
             m = f"{x['mult']:.1f}".replace(".", ",")
             out.append(f"• {x['symbol']}: {_lei_short(x['value'])}, de {m} ori media; preț {v}%")
+    deals = d.get("deals", {}).get(day, [])
+    if deals:
+        out += ["", "🤝 Tranzacții mari negociate (piața DEALS, peste 1 mil. lei):"]
+        for sym, value, price, vol in deals[:5]:
+            name = d["names"].get(sym, "")
+            out.append(f"• {sym}{f' ({name})' if name else ''}: {vol:,}".replace(",", ".")
+                       + f" acțiuni la {_fmt_ro(price, 4 if price < 1 else 2)} lei, în total {_lei_short(value)}")
     if sig["highs"] or sig["lows"]:
         out += ["ℹ️ Nivelurile sunt maximele/minimele pe 52 de săptămâni publicate de BVB (prețuri ajustate pentru "
                 "acțiunile corporative). Sunt incluse acțiunile cu un rulaj de cel puțin 50.000 lei în ziua respectivă."]

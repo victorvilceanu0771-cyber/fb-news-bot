@@ -451,3 +451,45 @@ def insider_week_post(today: date, gemini_pdf=None, log=print) -> str | None:
               "📰 Sursa: Bursa de Valori București (bvb.ro) – rapoarte curente ale emitenților", "",
               "#BVB #tranzactiiconducere"]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- agenda emitenților (duminică seara)
+
+def week_agenda_post(monday: date, extra_events: list[dict] | None = None) -> str | None:
+    """Agenda emitenților BVB pentru săptămâna care începe luni: calendarul financiar publicat la BVB,
+    datele ex-dividend și plățile de dividende, plus AGA-urile convocate (din rapoartele curente)."""
+    sunday = monday + timedelta(days=6)
+    ev = [dict(e, src="cal") for e in financial_calendar() if monday <= e["date"] <= sunday]
+    for x in dividends():
+        if monday <= x["ex"] <= sunday:
+            ev.append({"date": prev_trading_day(x["ex"]), "symbol": x["symbol"], "company": x["company"],
+                       "event": f"ultima zi cu drept la dividend ({x['dividend_txt']} lei brut/acțiune; data ex "
+                                f"{x['ex'].strftime('%d.%m')})", "src": "div"})
+        if x.get("pay") and monday <= x["pay"] <= sunday:
+            ev.append({"date": x["pay"], "symbol": x["symbol"], "company": x["company"],
+                       "event": f"plata dividendului ({x['dividend_txt']} lei brut/acțiune)", "src": "div"})
+    for e in extra_events or []:
+        if monday <= e["date"] <= sunday:
+            ev.append(dict(e, src="aga"))
+    seen, uniq = set(), []
+    for e in sorted(ev, key=lambda e: (e["date"], e["symbol"], e["event"])):
+        k = (e["date"], e["symbol"], e["event"][:40].lower())
+        if k not in seen and monday <= e["date"] <= sunday:
+            seen.add(k)
+            uniq.append(e)
+    if not uniq:
+        return None
+    lines = [f"🗓️ Agenda emitenților BVB – săptămâna {monday.strftime('%d.%m')}–{(monday + timedelta(days=4)).strftime('%d.%m.%Y')}",
+             "", "Rezultate financiare, adunări generale și dividende anunțate pentru săptămâna care vine:", ""]
+    cur = None
+    for e in uniq[:30]:
+        if e["date"] != cur:
+            cur = e["date"]
+            lines.append(f"📌 {['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'][cur.weekday()]}, "
+                         f"{cur.strftime('%d.%m')}")
+        lines.append(f"• {e['symbol']} ({_company(e['company'])}): {e['event']}")
+    if len(uniq) > 30:
+        lines.append(f"• … și încă {len(uniq) - 30} evenimente (lista completă pe bvb.ro)")
+    lines += ["", "📰 Sursa: Bursa de Valori București (bvb.ro) – calendarul financiar, info dividende și rapoartele "
+              "curente ale emitenților", "", "#BVB #calendar #dividende"]
+    return "\n".join(lines)

@@ -108,3 +108,20 @@ Arhiva completă a postărilor este în `posts_log.csv`. În Google Sheets:
 `=IMPORTDATA("https://raw.githubusercontent.com/victorvilceanu0771-cyber/fb-news-bot/main/posts_log.csv")`
 
 Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `zilnic`, `lunar`, `bnr`, `weekly`, `report`, `lectie`, `orar`, `topbvb`, `dividende`, `ultimazi`, `conducere`, `cifre`, `titluri` sau `moderate` (cu `dry_run` = 1 nu se publică nimic).
+
+## Evenimentele emitenților BVB (adăugat 20.12.2026)
+
+| Ce | Când | Fișier |
+|---|---|---|
+| Rezultate financiare (venituri, profit net, EBITDA vs perioada comparabilă), doar BET-Plus | la publicarea raportului (08:00–21:00) | `bvbevents.py` |
+| Convocări AGA cu puncte importante (dividend, majorare de capital, răscumpărare, fuziune, delistare) + reamintire cu 2 zile de tranzacționare înainte | la publicare | `bvbevents.py` |
+| Oferte publice (perioadă, preț/dobândă, valoare) + reamintire cu o zi înainte de închidere | la publicare | `bvbevents.py` |
+| Randamentul dividendului (dividend / ultimul preț de închidere) | în postările de dividende | `bvbinfo.py` (exista deja) |
+| Tranzacții negociate mari (piața DEALS, peste 1 mil. lei) | în postarea de închidere a bursei | `bvbdata.py`, `extras.py` |
+| Agenda emitenților pentru săptămâna următoare (calendar financiar, dividende, AGA) | duminică 18:00 (secțiunea BVB a ieșit din calendarul de luni) | `bvbinfo.py` |
+| „Știai că?” – o cifră reală din ultimele ședințe, rotită săptămânal | miercuri 12:00 | `stiai.py` |
+
+- Cifrele și datele extrase cu Gemini din PDF sunt **verificate în textul documentului**; dacă una nu se regăsește, postarea nu se publică. Textul e construit de cod, nu scris liber de AI.
+- Limite: cel mult 8 postări de evenimente pe zi, la cel puțin 20 de minute una de alta; rapoartele mai vechi de 72h nu se mai publică; PDF-urile scanate (fără text) sunt sărite.
+- Starea se păstrează în `bvb_evenimente.json` (componența BET-Plus, reîmprospătată săptămânal, și rapoartele văzute).
+- Test manual: Actions → Run workflow cu `dry_run=1` și `extras=evenimente,agenda,stiai`.

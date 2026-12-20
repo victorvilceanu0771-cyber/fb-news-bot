@@ -36,12 +36,12 @@ LAST_ERRORS: list[str] = []
 def load() -> dict:
     try:
         d = json.loads(FILE.read_text(encoding="utf-8"))
-        d.setdefault("names", {}), d.setdefault("days", {}), d.setdefault("empty", [])
+        d.setdefault("names", {}), d.setdefault("days", {}), d.setdefault("empty", []), d.setdefault("deals", {})
         # „zi fără tranzacții” e acceptată doar pentru sărbătorile legale (un răspuns gol poate fi și un refuz)
         d["empty"] = [k for k in d["empty"] if _is_holiday(k)]
         return d
     except Exception:
-        return {"names": {}, "days": {}, "empty": []}
+        return {"names": {}, "days": {}, "empty": [], "deals": {}}
 
 
 def _is_holiday(iso: str) -> bool:
@@ -66,6 +66,22 @@ def _rows_to_entries(rows: list[dict], names: dict) -> list[list]:
                     topbvb._num(r["Var (%)"]), round(topbvb._num(r["Value"]), 2),
                     topbvb._num(r.get("High", "")), topbvb._num(r.get("Low", ""))])
     return out
+
+
+DEAL_MIN_VALUE = 1_000_000  # lei: pachetele negociate (piața DEALS) afișate la închiderea bursei
+
+
+def _deals(rows: list[dict], names: dict) -> list[list]:
+    """Tranzacțiile negociate (piața DEALS) peste DEAL_MIN_VALUE: [simbol, valoare, preț, volum]."""
+    out = []
+    for r in rows:
+        if r.get("Market") != "DEALS":
+            continue
+        value = topbvb._num(r.get("Value", ""))
+        if value >= DEAL_MIN_VALUE:
+            names.setdefault(r["Symbol"], topbvb.clean_name(r.get("Name", "")))
+            out.append([r["Symbol"], round(value, 2), topbvb._num(r.get("Close", "")), int(topbvb._num(r.get("Volume", "")))])
+    return sorted(out, key=lambda x: -x[1])
 
 
 def ensure_days(d: dict, days: list[date], fetch=topbvb.fetch_day, budget_s: float = 45.0) -> int:
@@ -100,6 +116,9 @@ def ensure_days(d: dict, days: list[date], fetch=topbvb.fetch_day, budget_s: flo
         fails_in_row = 0
         if rows:
             d["days"][x.isoformat()] = _rows_to_entries(rows, d["names"])
+            deals = _deals(rows, d["names"])
+            if deals:
+                d.setdefault("deals", {})[x.isoformat()] = deals
             added += 1
         elif x < date.today():
             d["empty"].append(x.isoformat())  # sărbătoare legală fără tranzacții
@@ -125,6 +144,7 @@ def backfill(d: dict, today: date, log=print, fetch=topbvb.fetch_day) -> None:
     cutoff = (today - timedelta(days=HISTORY_DAYS)).isoformat()
     d["days"] = {k: v for k, v in d["days"].items() if k >= cutoff}
     d["empty"] = [k for k in d["empty"] if k >= cutoff]
+    d["deals"] = {k: v for k, v in d.get("deals", {}).items() if k >= cutoff}
 
 
 def daily_signals(d: dict, day: str, week52=None) -> dict:

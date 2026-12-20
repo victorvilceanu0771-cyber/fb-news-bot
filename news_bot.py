@@ -48,6 +48,8 @@ import orar
 import topbvb
 import bvbdata
 import bvbinfo
+import bvbevents
+import stiai
 import titluri
 import cifre
 import rapoarte
@@ -168,7 +170,8 @@ AI_NOTE = "🤖 Text redactat automat cu ajutorul inteligenței artificiale, pe 
 _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[alertă]", "[revista", "[calendar]",
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
                     "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]",
-                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]", "[test prag]")
+                    "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]", "[test prag]",
+                    "[evenimente BVB]", "[rezultate]", "[AGA]", "[oferte]", "[agenda]", "[stiai]")
 
 
 def log(msg: str) -> None:
@@ -1115,6 +1118,50 @@ def _due(posted: list[str], key: str, cond: bool, force: list[str], name: str) -
     return (name in force) or (cond and key not in posted)
 
 
+EVENT_GAP_MIN = 20  # minute între două postări despre evenimentele emitenților
+
+
+def run_bvb_events(posted: list[str]) -> None:
+    """O postare pe rulare despre un raport nou al unui emitent din BET-Plus (cifrele verificate în PDF)."""
+    if not GEMINI_KEY or gemini_paused(posted):
+        return
+    last = max((e.get("ts", 0) for e in extras.load_log() if str(e.get("kind", "")).startswith("bvb-")), default=0)
+    if (time.time() - last) / 60 < EVENT_GAP_MIN and not DRY_RUN:
+        return
+    try:
+        nxt = bvbevents.next_post(gemini_json, log, ro_dt().date(), dry_run=DRY_RUN)
+    except GeminiQuota as exc:
+        log(f"[evenimente BVB] {exc}; reîncerc după pauză.")
+        posted[:] = [k for k in posted if not k.startswith("gq:")] + [f"gq:{time.time():.0f}"]
+        return
+    except Exception as exc:
+        log(f"[evenimente BVB] eroare: {exc}")
+        return
+    if not nxt:
+        return
+    key, kind, text = nxt
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[evenimente BVB] {kind}: formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        if not DRY_RUN:
+            bvbevents.mark(key, kind, False)
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    if DRY_RUN:
+        log(f"[evenimente BVB] DRY RUN ({kind}):\n{message}")
+        return
+    try:
+        pid = publish(message, None)
+    except Exception as exc:
+        log(f"[evenimente BVB] nu am publicat: {exc}")
+        bvbevents.mark(key, kind, False)
+        return
+    bvbevents.mark(key, kind, True)
+    extras.append_log({"ts": time.time(), "kind": f"bvb-{kind}", "title": text.splitlines()[0], "source": "bvb.ro",
+                       "text": text, "post_id": pid})
+    log(f"[evenimente BVB] publicat ({kind}): {pid}")
+
+
 def run_reports(posted: list[str], force: list[str]) -> None:
     now = ro_dt()
     today = now.strftime("%Y-%m-%d")
@@ -1124,12 +1171,6 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     if _due(posted, key, now.weekday() == 0 and 8 * 60 <= hm < 11 * 60, force, "calendar"):
         try:
             text = rapoarte.calendar_post(now)
-            try:
-                sec = bvbinfo.calendar_section(now.date() - timedelta(days=now.weekday()))
-                if sec:
-                    text = f"{text}\n\n" + "\n".join(sec)
-            except Exception as exc:
-                log(f"[calendar] calendarul emitenților BVB nu a putut fi citit ({exc}).")
             message = f"{text}\n\n{DISCLAIMER}"
             if DRY_RUN:
                 log(f"[calendar] DRY RUN:\n{message}")
@@ -1174,6 +1215,20 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     key = f"x:cifre:{now:%Y-%m}"
     if _due(posted, key, cifre.first_trading_day_of_month(now.date()) and 9 * 60 + 30 <= hm < 12 * 60, force, "cifre"):
         run_cifre(posted, key, now)
+    # agenda emitenților BVB pentru săptămâna care vine: duminică 18:00–21:00
+    key = f"x:agenda:{today}"
+    if _due(posted, key, now.weekday() == 6 and 18 * 60 <= hm < 21 * 60, force, "agenda"):
+        monday = now.date() + timedelta(days=7 - now.weekday())
+        _simple_post(posted, key, "agenda", lambda: bvbinfo.week_agenda_post(monday, bvbevents.upcoming(now.date(), 8)),
+                     "nu sunt evenimente anunțate pentru săptămâna care vine")
+    # „Știai că?” cu cifre din ședințele recente: miercuri 12:00–15:00
+    key = f"x:stiai:{today}"
+    if _due(posted, key, now.weekday() == 2 and 12 * 60 <= hm < 15 * 60, force, "stiai"):
+        _simple_post(posted, key, "stiai", lambda: stiai.build(bvbdata.load(), now.date()),
+                     "arhiva BVB nu are încă destule ședințe")
+    # rezultate financiare, convocări AGA, oferte publice: la publicarea raportului, 08:00–21:00
+    if 8 * 60 <= hm < 21 * 60 or "evenimente" in force:
+        run_bvb_events(posted)
     # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
     week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
     key = f"x:topbvb:{week}"
@@ -1244,7 +1299,8 @@ def _main() -> int:
     posted = load_state()
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
     extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar", "topbvb", "dividende",
-                                               "ultimazi", "conducere", "cifre", "titluri")]
+                                               "ultimazi", "conducere", "cifre", "titluri", "agenda", "stiai",
+                                               "evenimente")]
     now0 = ro_dt()
     try:
         bvbdata.update(now0.date(), now0.hour * 60 + now0.minute, log)
@@ -1255,6 +1311,10 @@ def _main() -> int:
             bvbinfo.collect_insider(log)
         except Exception as exc:
             log(f"[conducere] nu am putut citi rapoartele curente ({exc}).")
+        try:
+            bvbevents.collect(log, now0.date())
+        except Exception as exc:
+            log(f"[evenimente BVB] nu am putut citi rapoartele curente ({exc}).")
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
                DRY_RUN, force=extras_force if force else None)
     if not DRY_RUN:

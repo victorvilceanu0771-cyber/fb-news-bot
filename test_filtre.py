@@ -118,6 +118,102 @@ def test_plafon_subiecte_macro(monkeypatch=None):
         nb.extras.load_log = old
 
 
+# ---------------------------------------------------------------- evenimentele emitenților BVB
+
+import bvbevents  # noqa: E402
+import stiai  # noqa: E402
+from datetime import date as _date  # noqa: E402
+
+_PDF_REZ = ("Raport trimestrial T3 2026. Rezultate consolidate (mii lei). Cifra de afaceri 1.234.567 față de 1.100.000 "
+            "în T3 2025. Profitul net 98.765 față de 120.000. EBITDA 210.000 față de 205.500. " * 5)
+
+
+def _fake_pdf(text):
+    return lambda url: (b"", text)
+
+
+def test_clasificare_rapoarte():
+    assert bvbevents.classify("Raportul trimestrial T3 2026", "Altele") == "rezultate"
+    assert bvbevents.classify("Rezultate financiare preliminare 2026", "Altele") == "rezultate"
+    assert bvbevents.classify("Calendar financiar 2027", "Calendar Financiar") is None
+    assert bvbevents.classify("Convocare AGAO 22.01.2027", "Adunarea Generala a Actionarilor") == "aga"
+    assert bvbevents.classify("Hotarari AGAO", "Adunarea Generala a Actionarilor") is None
+    assert bvbevents.classify("Anunt oferta", "Oferte Publice") == "oferta"
+    assert bvbevents.classify("Plata cupon 4", "Altele") is None
+
+
+def test_rezultate_verificate_in_pdf():
+    ev = {"symbol": "H2O", "company": "S.P.E.E.H. HIDROELECTRICA S.A.", "pdf": "https://m.bvb.ro/x.pdf"}
+    old = bvbevents._download_pdf
+    bvbevents._download_pdf = _fake_pdf(_PDF_REZ)
+    try:
+        ok = {"perioada": "T3 2026", "nivel": "consolidat", "unitate": "mii lei", "eticheta_venituri": "Cifra de afaceri",
+              "venituri": "1.234.567", "venituri_anterior": "1.100.000", "profit_net": "98.765",
+              "profit_net_anterior": "120.000", "ebitda": "", "ebitda_anterior": ""}
+        t = bvbevents.results_post(ev, lambda p: ok)
+        assert t and "1.234.567 mii lei" in t and "+12,2%" in t and "-17,7%" in t and not nb.violates_no_advice(t)
+        bad = dict(ok, profit_net="99.999")  # cifră care nu apare în PDF
+        assert bvbevents.results_post(ev, lambda p: bad) is None
+    finally:
+        bvbevents._download_pdf = old
+
+
+def test_aga_verificata_in_pdf():
+    text = ("Convocator AGOA. Consiliul convoacă AGOA pentru data de 22.01.2027, data de referință 12.01.2027. "
+            "Punctul 2: aprobarea distribuirii unui dividend brut de 0,4500 lei pe acțiune, data de înregistrare "
+            "05.02.2027, ex-date 04.02.2027, data plății 26.02.2027. Punctul 3: aprobarea auditorului. " * 3)
+    ev = {"symbol": "SNP", "company": "OMV PETROM S.A.", "pdf": "https://m.bvb.ro/y.pdf", "url": ""}
+    old = bvbevents._download_pdf
+    bvbevents._download_pdf = _fake_pdf(text)
+    try:
+        res = {"tip": "AGOA", "data_aga": "22.01.2027", "data_referinta": "12.01.2027",
+               "puncte": [{"tip": "dividend", "descriere": "distribuirea unui dividend brut", "valoare": "0,4500",
+                           "data_inregistrare": "05.02.2027", "data_ex": "04.02.2027", "data_plata": "26.02.2027"},
+                          {"tip": "altul", "descriere": "auditor"}]}
+        det = bvbevents.aga_details(ev, lambda p: res)
+        post = bvbevents.aga_post(ev, det)
+        assert "0,4500 lei/acțiune" in post and "ultima zi cu drept 03.02.2027" in post and "auditor" not in post
+        assert bvbevents.aga_details(ev, lambda p: dict(res, data_aga="23.01.2027")) is None  # dată inexistentă
+        assert bvbevents.aga_details(ev, lambda p: dict(res, puncte=[{"tip": "altul"}])) == {"skip": True}
+    finally:
+        bvbevents._download_pdf = old
+
+
+def test_stiai_ca():
+    days = {f"2026-12-{x:02d}": [["TLV", 30 + i, 30, 1.0 if i % 2 else -0.5, 5_000_000, 0, 0],
+                                  ["SNG", 8, 8, 0.4, 2_000_000, 0, 0]]
+            for i, x in enumerate([1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16])}
+    t = stiai.build({"days": days, "names": {"TLV": "BANCA TRANSILVANIA"}}, _date(2026, 12, 23))
+    assert t and t.startswith("💡 Știai că") and not nb.violates_no_advice(t)
+
+
+def test_tranzactii_deals():
+    import bvbdata
+    rows = [{"Symbol": "EAI", "Name": "Electro-Alfa International S.A.", "Market": "DEALS", "Value": "6177600.0000",
+             "Close": "15.8400", "Volume": "390000"},
+            {"Symbol": "XYZ", "Name": "Mic SA", "Market": "DEALS", "Value": "50000", "Close": "1", "Volume": "1"},
+            {"Symbol": "TLV", "Name": "Banca Transilvania", "Market": "REGS", "Value": "9000000", "Close": "36",
+             "Volume": "1"}]
+    assert bvbdata._deals(rows, {}) == [["EAI", 6177600.0, 15.84, 390000]]
+
+
+def test_agenda_emitenti():
+    import bvbinfo
+    from datetime import date
+    old = bvbinfo.financial_calendar, bvbinfo.dividends
+    bvbinfo.financial_calendar = lambda: [{"date": date(2027, 2, 24), "symbol": "TLV", "company": "BANCA TRANSILVANIA S.A.",
+                                           "event": "Rezultate preliminare 2026"}]
+    bvbinfo.dividends = lambda: [{"symbol": "SNP", "company": "OMV PETROM S.A.", "dividend_txt": "0,05", "dividend": 0.05,
+                                  "ex": date(2027, 2, 25), "pay": date(2027, 3, 10), "record": date(2027, 2, 26)}]
+    try:
+        t = bvbinfo.week_agenda_post(date(2027, 2, 22), [{"date": date(2027, 2, 26), "symbol": "SNG",
+                                                         "company": "ROMGAZ", "event": "AGOA: Dividend"}])
+        assert "Rezultate preliminare 2026" in t and "ultima zi cu drept" in t and "AGOA: Dividend" in t
+        assert "plata dividendului" not in t  # plata e în martie, în afara săptămânii
+    finally:
+        bvbinfo.financial_calendar, bvbinfo.dividends = old
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
