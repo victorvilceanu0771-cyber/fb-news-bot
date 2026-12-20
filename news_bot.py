@@ -244,8 +244,20 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
     minute = ro_dt().minute
     if not DRY_RUN and minute % 30 >= 5:
         feeds = [f for f in feeds if "news.google.com" not in f["url"]]
-    with ThreadPoolExecutor(max_workers=12) as pool:  # sursele se descarcă în paralel
-        results = list(pool.map(_download, feeds))
+    # sursele directe se descarcă în paralel; cele prin Google News una câte una, cu pauză,
+    # pentru că 8 cereri simultane către news.google.com primesc 429 (Too Many Requests)
+    gnews = [f for f in feeds if "news.google.com" in f["url"]]
+    feeds = [f for f in feeds if "news.google.com" not in f["url"]] + gnews
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(_download, feeds[:len(feeds) - len(gnews)]))
+    for i, f in enumerate(gnews):
+        if i:
+            time.sleep(1.5)
+        res = _download(f)
+        if res[0] is None and "429" in str(res[1]):
+            time.sleep(5)
+            res = _download(f)  # o singură reîncercare
+        results.append(res)
     ok, empty, failed = [], [], []
     for feed, (parsed, exc) in zip(feeds, results):
         if parsed is None or not parsed.entries:
@@ -671,7 +683,7 @@ def _event_numbers(title: str) -> set[str]:
             x = float(v)
         except ValueError:
             continue
-        if 1990 <= x <= 2035 or x <= 10:  # anii și numerele mici nu identifică un eveniment
+        if 1990 <= x <= 2035 or (x <= 10 and "." not in v):  # anii și numerele mici întregi nu identifică evenimentul
             continue
         out.add(v.rstrip("0").rstrip(".") if "." in v else v)
     return out
