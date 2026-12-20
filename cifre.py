@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import io
 import json
-import re
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from pathlib import Path

@@ -122,7 +122,14 @@ def _gemini_call(prompt: str, temperature: float, extra_parts: list | None = Non
                         tried_fallbacks = True
                         models += [m for m in _fallback_models() if m not in models]
                     break  # trecem la modelul următor
-                if r.status_code in (500, 503):
+                if r.status_code in (500, 502, 503, 504):
+                    if attempt == 1:  # model supraîncărcat de două ori: trecem la modelele de rezervă
+                        log(f"Gemini {model}: supraîncărcat (HTTP {r.status_code}); încerc alt model.")
+                        last_exc = requests.HTTPError(f"HTTP {r.status_code}")
+                        if not tried_fallbacks:
+                            tried_fallbacks = True
+                            models += [m for m in _fallback_models() if m not in models]
+                        break
                     raise requests.HTTPError(f"HTTP {r.status_code}")
                 r.raise_for_status()
                 raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
@@ -323,8 +330,11 @@ FOLLOWUPS: list[dict] = []  # surse mai detaliate apărute după publicarea subi
 
 
 def _covered_entry(title: str, entries: list[dict]) -> dict | None:
+    sig = event_sig(title)
     for e in entries:
         if already_covered(title, [relevance._tokens(e["title"])]):
+            return e
+        if time.time() - e.get("ts", 0) <= EVENT_WINDOW_H * 3600 and same_event(sig, event_sig(e["title"])):
             return e
     return None
 
@@ -346,7 +356,7 @@ def pick_candidates(items: list[dict]) -> list[dict]:
     for members in clusters.values():
         if any(m["seen"] for m in members):
             continue  # subiect deja publicat sau respins
-        if any(already_covered(m["title"], posted_tokens) for m in members):
+        if any(already_covered(m["title"], posted_tokens) or _covered_entry(m["title"], recent) for m in members):
             # subiect publicat deja: dacă a apărut o sursă mult mai detaliată, o adăugăm ca comentariu
             entry = next((e for e in (_covered_entry(m["title"], recent) for m in members) if e), None)
             if entry and entry.get("post_id"):
@@ -439,8 +449,11 @@ Reguli:
 - dacă e relevant, o propoziție despre de ce contează pentru un investitor român (BVB, EUR/RON, dobânzi) – fără speculații;
 - conținut STRICT informativ: NU face recomandări de investiții (cumpărare/vânzare/păstrare), NU folosi imperative
   adresate cititorului, NU da prețuri-țintă și NU face predicții de preț; fără formulări promoționale sau evaluative
-  („atractiv”, „oportunitate”, „potențial de randament”, „subliniază atractivitatea”); maximum 3 hashtag-uri;
-- maximum 600 de caractere;
+  („atractiv”, „oportunitate”, „potențial de randament”, „subliniază atractivitatea”); NU prelua ținte sau
+  prognoze de nivel/preț pentru acțiuni sau indici (ex. „ținta de 7.800 pentru S&P 500”); maximum 3 hashtag-uri;
+- maximum 600 de caractere; titlul pe primul rând, urmat de un rând gol, apoi rezumatul;
+- gramatică românească corectă: „Rezerva Federală” (nu „Rezervei Federală”/„Rezervele Federale”), acord corect
+  între articol și substantiv;
 - EXACTITATE: folosește EXCLUSIV faptele din textele de mai jos. Nu adăuga cifre, date, nume, procente,
   cauze sau context pe care nu le găsești acolo (nici din ce știi tu). Păstrează cifrele exact cum apar în sursă
   (fără rotunjiri sau conversii). Dacă sursa nu spune de ce contează știrea, nu inventa o explicație.
@@ -469,7 +482,29 @@ def ask_gemini(item: dict, strict: bool = False, fix_numbers: list[str] | None =
     text = (data.get("text") or "").strip()
     if not text:
         raise ValueError("Gemini a întors un text gol")
-    return text
+    return tidy_post(text)
+
+
+_FIXES = [(r"\bRezervei Federală\b", "Rezerva Federală"), (r"\bRezervele Federale\b", "Rezerva Federală"),
+          (r"\bca Rezervei Federale să\b", "ca Rezerva Federală să"), (r"\bo astfel a\b", "o astfel de"),
+          (r"[ \t]{2,}", " ")]
+
+
+def tidy_post(text: str) -> str:
+    """Titlul pe un rând separat (Gemini scrie uneori totul într-un paragraf) și corecturi recurente."""
+    for a, b in _FIXES:
+        text = re.sub(a, b, text)
+    lines = text.split("\n")
+    first = lines[0]
+    if len(first) > 140:
+        m = re.search(r"(?<=[.!?])\s+(?=[A-ZĂÂÎȘŞȚŢ])|\s+[—–]\s+", first[40:])
+        if m:
+            cut = 40 + m.start()
+            head, rest = first[:cut].rstrip(" .—–"), first[40 + m.end():].lstrip()
+            lines = [head, "", rest] + lines[1:]
+    elif len(lines) > 1 and lines[1].strip():
+        lines.insert(1, "")
+    return "\n".join(lines).strip()
 
 
 # Formulări care pot transforma o postare informativă într-o recomandare de investiții.
@@ -537,11 +572,37 @@ def unverified_numbers(post: str, source: str) -> list[str]:
     return bad
 
 
+# prognoze de preț/nivel pentru acțiuni sau indici atribuite unor analiști (MAR art. 20: recomandări ale terților)
+_MARKET_SUBJ = re.compile(r"\b(indic\w*|acțiun\w*|actiun\w*|bursa|bursele|s&p|nasdaq|dow|bet|kospi|nikkei|dax|"
+                          r"stoxx|ftse|titlurile)\b", re.I)
+_FORECAST = re.compile(r"(țint\w*|tint\w*)\s+(de\s+|la\s+|pentru\s+)?[\d.,]+|(țint\w*|tint\w*)\s+pentru\s+(indic|acțiun|actiun|bursa)"
+                       r"|(prognozeaz\w*|anticipeaz\w*|prevede|estimeaz\w*|se așteaptă|se asteapta|va atinge|vor atinge|"
+                       r"ar putea (urca|scădea|scadea|crește|creste|atinge))[^.]{0,80}?\d+(?:[.,]\d+)?\s*(de\s+)?(%|puncte|la sută)"
+                       r"|(reduce|ridică|ridica|majorează|majoreaza|coboară|coboara)\w*\s+ținta|(reduce|ridica)\w*\s+tinta", re.I)
+_INVEST_WORDS = re.compile(r"\b(acțiun\w*|actiun\w*|cumpăr\w*|cumpar\w*|vânz\w*|vanz\w*|investitor\w*|portofoli\w*|"
+                           r"plasament\w*|dețin\w*|detin\w*)\b", re.I)
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+
+
 def violates_no_advice(text: str) -> list[str]:
     low = text.lower()
     whole = {"buy", "sell", "investiți", "investiti", "intrați", "intrati"}  # doar ca cuvânt întreg (nu „buyback”)
-    return [w for w in FORBIDDEN_IN_POST
-            if re.search(rf"(?<![\w]){re.escape(w)}" + (r"(?![\w])" if w in whole else ""), low)]
+    found = [w for w in FORBIDDEN_IN_POST
+             if re.search(rf"(?<![\w]){re.escape(w)}" + (r"(?![\w])" if w in whole else ""), low)]
+    if any(w.startswith("recomand") for w in found):
+        # „Moody's recomandă consolidarea fiscală” e o știre, nu un sfat de investiții: interzis doar lângă
+        # termeni de investiții, în aceeași propoziție
+        if not any("recomand" in s.lower() and _INVEST_WORDS.search(s) for s in _sentences(text)):
+            found = [w for w in found if not w.startswith("recomand")]
+    for s in _sentences(text):
+        m = _FORECAST.search(s)
+        if m and _MARKET_SUBJ.search(s):
+            found.append(f"prognoză de preț: „{m.group(0)[:40]}”")
+            break
+    return found
 
 
 def fallback_text(it: dict) -> str:
@@ -569,6 +630,7 @@ def source_line(p: dict) -> str:
 
 # subiecte recurente: cel mult o postare despre fiecare la ENTITY_GAP_H ore
 TOPIC_KEYS = {"opec": "OPEC", "fed": "Fed", "rezerva federală": "Fed", "rezerva federala": "Fed",
+              "federal reserve": "Fed", "fomc": "Fed", "banca centrală europeană": "BCE", "european central bank": "BCE",
               "bce": "BCE", "ecb": "BCE", "lagarde": "BCE", "bnr": "BNR", "anaf": "ANAF", "fmi": "FMI", "imf": "FMI",
               "s&p": "rating", "fitch": "rating", "moody": "rating", "deficit": "deficit", "inflați": "inflație",
               "inflati": "inflație", "inflation": "inflație", "trump": "Trump", "nvidia": "NVDA", "spacex": "SpaceX"}
@@ -579,11 +641,64 @@ def entities(p: dict) -> set[str]:
     """Emitenții și subiectele recurente din titlul știrii (ex. {'H2O'}, {'OPEC'})."""
     t = relevance._norm(p.get("title", ""))
     ents = set(relevance.extract_tickers(t))
-    tf = relevance._fold(t)
+    # „S&P 500” e un indice, nu agenția de rating S&P
+    tf = re.sub(r"s&p\s*(500|futures|index)", " indicele sp500 ", relevance._fold(t))
+    if "sp500" in tf:
+        ents.add("SP500")
     for k, v in TOPIC_KEYS.items():
         if re.search(r"(?<![a-z])" + re.escape(relevance._fold(k)) + r"(?![a-z])", tf):
             ents.add(v)
     return ents
+
+
+EVENT_WINDOW_H = 36
+_WEEKDAYS = {"luni": 0, "marti": 1, "miercuri": 2, "joi": 3, "vineri": 4, "monday": 0, "tuesday": 1,
+             "wednesday": 2, "thursday": 3, "friday": 4}
+
+
+# cuvinte prea comune ca să identifice un eveniment (rădăcini de 5 litere, fără diacritice)
+_GENERIC_ROOTS = {"euro", "milio", "milia", "mld", "mil", "lei", "dolar", "pana", "peste", "acest", "treia", "anul",
+                  "dupa", "catre", "unor", "prin", "fata", "noua", "luni", "bursa", "burse", "actiu", "compa", "grupu",
+                  "romania", "roman", "sua", "pentr", "dintr", "intr", "unei", "unui", "este", "fost", "vor", "will",
+                  "says", "after", "billi", "milli", "stock", "share", "year", "first", "new", "into", "amid"}
+
+
+def _event_numbers(title: str) -> set[str]:
+    out = set()
+    for n in re.findall(r"\d+(?:[.,]\d+)?", title):
+        v = n.replace(",", ".")
+        try:
+            x = float(v)
+        except ValueError:
+            continue
+        if 1990 <= x <= 2035 or x <= 10:  # anii și numerele mici nu identifică un eveniment
+            continue
+        out.add(v.rstrip("0").rstrip(".") if "." in v else v)
+    return out
+
+
+def event_sig(title: str) -> dict:
+    """Amprenta evenimentului: emitenți/subiecte, cifre, rădăcini de cuvinte, ziua săptămânii pomenită."""
+    tf = relevance._fold(title)
+    return {"ents": entities({"title": title}), "nums": _event_numbers(title),
+            "roots": {w[:5] for w in relevance._tokens(title)},
+            "days": {v for k, v in _WEEKDAYS.items() if re.search(rf"\b{k}\b", tf)}}
+
+
+def same_event(a: dict, b: dict) -> bool:
+    """Aceeași știre spusă altfel (ex. „Electrica: împrumuturi de 355 mil. euro” azi și mâine, din altă sursă):
+    același emitent/subiect ȘI (aceeași cifră SAU cel puțin 3 cuvinte-cheie comune, în afară de nume)."""
+    shared = a["ents"] & b["ents"]
+    if not shared:
+        return False
+    if a["days"] and b["days"] and not (a["days"] & b["days"]):
+        return False  # ex. închiderea bursei de joi vs cea de vineri
+    if a["nums"] & b["nums"]:
+        return True
+    names = {relevance._fold(n)[:5] for s in shared for n in [s] + relevance.TICKERS.get(s, [])}
+    common = {w for w in a["roots"] & b["roots"] - _GENERIC_ROOTS
+              if not w.isdigit() and not any(w.startswith(n[:4]) or n.startswith(w[:4]) for n in names)}
+    return len(common) >= 3
 
 
 def recent_entities(posted: list[str] | None = None, hours: float = ENTITY_GAP_H) -> set[str]:
@@ -1188,7 +1303,9 @@ def _main() -> int:
                                        log, DRY_RUN)
                 if not DRY_RUN:
                     save_state(posted)
-                return 1
+                # eroare temporară a serviciului Gemini: nu marcăm rularea ca eșuată (fără e-mailuri „Run failed”);
+                # după 3 eșecuri la rând alerta de mai sus anunță problema
+                return 0
             if any(k.startswith(("gf:", "gq:")) for k in posted):
                 posted[:] = [k for k in posted if not k.startswith(("gf:", "gq:"))]
                 alerts.resolve_alert(alerts.GEMINI_DOWN, log=log, dry_run=DRY_RUN)
@@ -1219,6 +1336,7 @@ def _main() -> int:
             alerts.resolve_alert(alerts.NO_POSTS, log=log)
             alerts.resolve_alert(alerts.PUBLISH_FAIL, log=log)
             log(f"Publicat: {post_id} ← [{p['score']}] {p['title']}")
+            recent_ents |= entities(p)
             for m in p["members"]:
                 posted.extend([m["key"], m["tkey"]])
             posted.append(f"cat:{p['category']}")
@@ -1228,13 +1346,13 @@ def _main() -> int:
                                "headline": text.splitlines()[0].strip(), "score": p["score"],
                                "category": p["category"], "region": p["region"], "link": p["link"],
                                "detail": max(detail_score(m) for m in p.get("members", [p])),
-                               "post_id": post_id})
+                               "text": text, "post_id": post_id})
         except Exception as exc:
             errors += 1
             log(f"EROARE la publicare: {exc}")
 
     if errors and not published:
-        alerts.raise_alert(alerts.PUBLISH_FAIL, f"Publicarea pe Pagină a eșuat. Ultima eroare e în jurnalul rulării "
+        alerts.raise_alert(alerts.PUBLISH_FAIL, "Publicarea pe Pagină a eșuat. Ultima eroare e în jurnalul rulării "
                            "din GitHub Actions (pasul „Rulează botul”).", log, DRY_RUN)
     if not DRY_RUN:
         save_state(posted)

@@ -6,11 +6,11 @@ originale sunt puse în primul comentariu al postării.
 from __future__ import annotations
 
 import re
-import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import orar
+import relevance
 
 RO = ZoneInfo("Europe/Bucharest")
 SLOT_WINDOW_MIN = 40                # cât timp după ora fixă se mai poate publica revista
@@ -49,12 +49,15 @@ def _publisher(m: dict) -> str:
 OFF_TOPIC = re.compile(
     r"\b(fifa|fiba|uefa|eurobasket|meci|campionat|fotbal|baschet|handbal|tenis|olimpic|gol(?:ul|uri)?|"
     r"armat[aă]|militar|r[aă]zboi|box office|film|vedet[aă]|horoscop|"
+    r"sentenced|condamnat\w*|arestat\w*|crim[aă]|murder|trial|proces penal|rubio|vance|"
     r"\((?:pnl|psd|usr|aur|udmr|sos|pot|reper)\))", re.I)
 NON_TOPIC_CATEGORIES = {"general"}
 
 
 def eligible(r: dict) -> bool:
     if OFF_TOPIC.search(r.get("title", "")):
+        return False
+    if "/videos/" in (r.get("link") or "") or "/video/" in (r.get("link") or ""):
         return False
     # subiectele fără categorie de piață intră doar dacă au scor mai mare
     return r.get("category") not in NON_TOPIC_CATEGORIES or r["score"] >= 50
@@ -65,6 +68,9 @@ def select(reps: list[dict], max_score: int) -> list[dict]:
     pool = [r for r in reps if MIN_SCORE <= r["score"] < max_score and eligible(r)]
     picked, per_cat = [], {}
     for r in sorted(pool, key=lambda x: x["score"], reverse=True):
+        toks = {w[:5] for w in relevance._tokens(r.get("title", ""))}
+        if any(len(toks & {w[:5] for w in relevance._tokens(p["title"])}) >= 3 for p in picked):
+            continue  # același subiect, din altă sursă (ex. Economica.net și The Guardian despre aceeași demisie)
         c = r.get("category", "general")
         if per_cat.get(c, 0) >= MAX_PER_CATEGORY:
             continue

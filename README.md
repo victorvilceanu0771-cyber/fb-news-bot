@@ -66,6 +66,16 @@ Niveluri: **CRITIC ≥ 80**, **RIDICAT ≥ 60**, MODERAT. Se publică doar subie
 - **Moderare:** ascunde spam (telefoane, WhatsApp/Telegram, „profit garantat” etc.); sumele de bani și linkurile către surse oficiale nu sunt considerate spam; verifică și răspunsurile la comentarii.
 - **Istoric sigur:** salvarea posted.json reîncearcă dacă repo-ul s-a modificat între timp.
 
+### Audit 20.12.2026
+- **Același eveniment, altă formulare (36h):** același emitent/subiect + aceeași cifră sau 3 cuvinte-cheie comune = știre deja publicată (ex. Electrica 355 mil. euro, AROBS 8,8 mil. euro, BCE 2,75%).
+- **Prognoze de piață ale terților:** excluse și ținte/prognoze pentru indici (S&P 500, Nasdaq, Kospi), „bullish/bearish”, „fat pitch”; verificate și în textul generat.
+- **„Recomandă” instituțional** (Moody's, FMI, Comisia) nu mai respinge știrea; e interzis doar lângă termeni de investiții.
+- **S&P 500 ≠ S&P (rating):** nu mai e categorie „rating” și nu mai blochează știrile de rating.
+- **Clipuri video:** emisiunile/interviurile video sunt excluse; celelalte clipuri au −8 la scor. Revista nu mai preia clipuri, știri penale/politice și nici același subiect de două ori.
+- **Gemini supraîncărcat (503):** trece la modelele de rezervă; o eroare temporară nu mai marchează rularea ca eșuată (fără e-mailuri „Run failed”). După 3 eșecuri la rând vine alerta.
+- **Format:** titlul e mereu pe rândul lui; corecturi automate pentru „Rezerva Federală”.
+- **Jurnal:** posts_log.json păstrează și textul publicat, pentru audit.
+
 
 ## Automatizări programate (actualizat 29.11.2026)
 

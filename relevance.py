@@ -84,7 +84,7 @@ TICKERS: dict[str, list[str]] = {
     "SNO": ["santierul naval orsova", "șantierul naval orșova"], "OIL": ["oil terminal"],
     "CBC": ["carbochim"], "HAI": ["holde agri"], "SOCP": ["socep"], "AG": ["agroland"],
     "MCAB": ["romcab"], "CEON": ["cemacon"], "EBS": ["erste group"], "VIG": ["vienna insurance"],
-    "ELMA": ["electromagnetica"], "TRIP": ["christian tour"], "BRD": ["brd"],
+    "ELMA": ["electromagnetica"], "TRIP": ["christian tour"],
     # globale
     "AAPL": ["apple"], "MSFT": ["microsoft"], "NVDA": ["nvidia"], "AMZN": ["amazon"],
     "GOOGL": ["alphabet", "google"], "META": ["meta platforms", "meta"], "ASML": ["asml"],
@@ -237,11 +237,29 @@ RECOMMENDATION_RX = re.compile(
     r"|(ridica|reduce|majoreaza|coboara|scade|creste|revizuieste)\w*\s+([\w'’&-]+\s+){0,3}(tinta|pretul tinta)"
     r"|\btinta\s+(pentru|de)\s+(indicele|actiunile|indicel)"
     r"|\b(buy|sell|hold)\s+rating|initiat\w*\s+(coverage|acoperire)|analist\w*\s+(\w+\s+){0,3}(recomand|pastreaza|mentin|reitereaza|reiterate)"
+    # ținte/prognoze de nivel pentru indici și acțiuni (ex. „S&P 500 will rise 21% next year”, „target of 7,800”)
+    r"|(s&p|nasdaq|dow|stoxx|dax|nikkei|kospi|ftse)[\w\s]{0,25}\b(target|year.end target|forecast)\b"
+    r"|\b(target|forecast)\s+(of|for|at)\s+[\d,.]+\s*(points|for the s&p|on the s&p)"
+    r"|\b(will|to|could)\s+(rise|fall|gain|drop|climb|slide|plunge|surge|jump)\s+(another\s+)?\d+(\.\d+)?%\s+(next year|in 20\d\d|by (the )?end)"
+    r"|will fall short of\s+(reclaiming\s+)?(its\s+)?record|fat pitch|steering clear of|stocks? (to|that) (buy|avoid)"
+    r"|\b(turns?|is|are|stays?|remains?|still)\s+(bullish|bearish)\b|santa claus rally despite"
+    r"|warns? of (a )?\d+% (drop|crash|decline|plunge)|sees? (a )?\d+% (drop|crash|decline|rally|gain)"
+    r"|(prognozeaza|anticipeaza)\w*\s+(\w+\s+){0,4}(crestere|scadere|avans|declin)\w*\s+de\s+\d+%"
+    r"|(indicele|actiunile)\s+(\w+\s+){0,3}va\s+(atinge|urca|creste)\s"
 )
 
 
 def is_recommendation(text: str) -> bool:
     return any(r in text for r in RECOMMENDATION) or bool(RECOMMENDATION_RX.search(_plain(text)))
+
+
+# clipuri video (ex. bloomberg.com/news/videos/): emisiunile și interviurile au prea puțin conținut verificabil
+VIDEO_TALK = re.compile(r"\b(says|sees|said|on how|discuss\w*|interview|wall street week|stock movers|the pulse|"
+                        r"markets pulse|taking stock|analysis|explains|outlook|podcast|on the)\b|\||:\s", re.I)
+
+
+def is_video(link: str) -> bool:
+    return "/videos/" in (link or "") or "/video/" in (link or "")
 
 
 def is_promo(text: str) -> bool:
@@ -251,8 +269,9 @@ def is_promo(text: str) -> bool:
 # ---------------------------------------------------------------- 2. clasificare
 
 def determine_category(text: str) -> str:
-    if any_word(text, ["fitch", "moody", "moody's", "s&p", "rating suveran", "rating de țară", "rating de tara",
-                       "credit rating", "downgrade", "upgrade", "sovereign rating", "rating agency"]):
+    rating_text = re.sub(r"s&p\s*(500|futures|index)", "sp500", text)
+    if any_word(rating_text, ["fitch", "moody", "moody's", "s&p", "rating suveran", "rating de țară", "rating de tara",
+                              "credit rating", "downgrade", "upgrade", "sovereign rating", "rating agency"]):
         return "rating"
     if any_word(text, ["hidroelectrica", "romgaz", "omv petrom", "banca transilvania", "brd", "nuclearelectrica",
                        "fondul proprietatea", "digi communications", "teraplast", "transgaz", "aquila",
@@ -464,6 +483,8 @@ def score_item(it: dict, now: float | None = None) -> dict:
     region = determine_region(text, it.get("region", "ro"))
     base = {"category": category, "region": region, "tickers": tickers}
 
+    if is_video(it.get("link", "")) and VIDEO_TALK.search(title):
+        return {**base, "score": 0, "level": "EXCLUS", "reasons": ["Emisiune/interviu video (fără text verificabil)"]}
     if is_recommendation(text):
         return {**base, "score": 0, "level": "EXCLUS", "reasons": ["Recomandare de investiții (rating de analist / preț-țintă)"]}
     if is_promo(text):
@@ -509,6 +530,9 @@ def score_item(it: dict, now: float | None = None) -> dict:
     if FIGURES_RE.search(title):
         score += 3
         reasons.append("Cifre concrete în titlu +3")
+    if is_video(it.get("link", "")):
+        score -= 8
+        reasons.append("Clip video, doar rezumat scurt −8")
 
     company_names = {n for names in TICKERS.values() for n in names}
     spec = sorted({k for k in SPECIFIC_KW
