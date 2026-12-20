@@ -50,6 +50,7 @@ import bvbdata
 import bvbinfo
 import bvbevents
 import stiai
+import citate
 import titluri
 import cifre
 import rapoarte
@@ -171,7 +172,7 @@ _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[a
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
                     "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]",
                     "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]", "[test prag]",
-                    "[evenimente BVB]", "[rezultate]", "[AGA]", "[oferte]", "[agenda]", "[stiai]")
+                    "[evenimente BVB]", "[rezultate]", "[AGA]", "[oferte]", "[agenda]", "[stiai]", "[citat]")
 
 
 def log(msg: str) -> None:
@@ -1118,6 +1119,37 @@ def _due(posted: list[str], key: str, cond: bool, force: list[str], name: str) -
     return (name in force) or (cond and key not in posted)
 
 
+def run_citat(posted: list[str], key: str) -> None:
+    """Citatul zilei: prima dată creează postarea (care se evidențiază manual pe Pagină), apoi îi schimbă textul
+    în fiecare dimineață, ca ea să rămână în secțiunea „Evidențiate”."""
+    text = citate.post_text(ro_dt().date())
+    st = citate.load()
+    if DRY_RUN:
+        log(f"[citat] DRY RUN ({'editare ' + st['post_id'] if st.get('post_id') else 'postare nouă'}):\n{text}")
+        return
+    pid = st.get("post_id")
+    if pid:
+        r = requests.post(f"https://graph.facebook.com/{GRAPH_VERSION}/{pid}",
+                          data={"message": text, "access_token": PAGE_TOKEN}, timeout=30)
+        if r.status_code == 200 and r.json().get("success", True):
+            st["date"] = ro_today()
+            citate.save(st)
+            posted.append(key)
+            log(f"[citat] textul postării evidențiate {pid} a fost schimbat.")
+            return
+        log(f"[citat] nu am putut edita postarea {pid} ({r.status_code}: {r.text[:200]}); o creez din nou.")
+        alerts.raise_alert("CITAT", "Postarea „Citatul zilei” n-a putut fi editată; botul a creat una nouă, "
+                                    "care trebuie evidențiată din nou pe Pagină.", log)
+    try:
+        pid = publish(text, None)
+    except Exception as exc:
+        log(f"[citat] nu am publicat: {exc}")
+        return
+    citate.save({"post_id": pid, "date": ro_today(), "created": ro_today()})
+    posted.append(key)
+    log(f"[citat] postare nouă {pid} – de evidențiat pe Pagină.")
+
+
 EVENT_GAP_MIN = 20  # minute între două postări despre evenimentele emitenților
 
 
@@ -1215,6 +1247,10 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     key = f"x:cifre:{now:%Y-%m}"
     if _due(posted, key, cifre.first_trading_day_of_month(now.date()) and 9 * 60 + 30 <= hm < 12 * 60, force, "cifre"):
         run_cifre(posted, key, now)
+    # citatul zilei (postarea evidențiată primește textul nou): zilnic 07:00–10:00
+    key = f"x:citat:{today}"
+    if _due(posted, key, 7 * 60 <= hm < 10 * 60, force, "citat"):
+        run_citat(posted, key)
     # agenda emitenților BVB pentru săptămâna care vine: duminică 18:00–21:00
     key = f"x:agenda:{today}"
     if _due(posted, key, now.weekday() == 6 and 18 * 60 <= hm < 21 * 60, force, "agenda"):
@@ -1300,7 +1336,7 @@ def _main() -> int:
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
     extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar", "topbvb", "dividende",
                                                "ultimazi", "conducere", "cifre", "titluri", "agenda", "stiai",
-                                               "evenimente")]
+                                               "evenimente", "citat")]
     now0 = ro_dt()
     try:
         bvbdata.update(now0.date(), now0.hour * 60 + now0.minute, log)

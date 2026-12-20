@@ -218,6 +218,17 @@ def test_agenda_emitenti():
         bvbinfo.financial_calendar, bvbinfo.dividends = old
 
 
+def test_citatul_zilei():
+    import citate
+    from datetime import date, timedelta
+    texts = {citate.post_text(date(2027, 1, 1) + timedelta(days=i)) for i in range(len(citate.QUOTES))}
+    assert len(texts) == len(citate.QUOTES)  # fiecare zi din ciclu are alt citat
+    for q, author, source in citate.QUOTES:
+        t = f"„{q}” — {author}"
+        assert not nb.violates_no_advice(t), t
+        assert author and source
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
