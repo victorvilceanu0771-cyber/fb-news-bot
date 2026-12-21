@@ -16,11 +16,7 @@
 "lc:intermediar",
 "lc:cont-investitii",
 "lc:ordin-piata",
-"x:bnr:2026-12-10",
-"9866a69cc5cf0a57",
-"t8c6d6cd656cd9680",
-"cat:bvb",
-"post:1796901363",
+"lc:ordin-limita",
 "e255ec98b763b4a5",
 "t57a221f617760bca",
 "cat:fed",
@@ -2015,5 +2011,10 @@
 "t1817879c7f55e00c",
 "86c8e47c4538848d",
 "t1817879c7f55e00c",
-"x:revista-19:2026-12-21"
+"x:revista-19:2026-12-21",
+"x:lectie:2026-12-21",
+"2465c25568b0fac9",
+"t60fdf58b54601fdf",
+"cat:general",
+"post:1797876126"
 ]
