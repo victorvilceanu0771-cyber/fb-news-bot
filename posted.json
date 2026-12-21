@@ -16,11 +16,6 @@
 "lc:intermediar",
 "lc:cont-investitii",
 "lc:ordin-piata",
-"post:1796830859",
-"x:lectie:2026-12-09",
-"48f488b9e046403a",
-"tac70ddb70442e3f4",
-"cat:equity",
 "post:1796832107",
 "x:bvb:2026-12-09",
 "dc:1042739588919164_122131515573119031",
@@ -2015,5 +2010,10 @@
 "t7d66df0096c8ba0e",
 "cat:bvb",
 "post:1797793865",
-"x:zilnic:2026-12-20"
+"x:zilnic:2026-12-20",
+"x:citat:2026-12-21",
+"a8687888c2871fb0",
+"t26690d4f2c7e0f63",
+"cat:macro",
+"post:1797829326"
 ]
