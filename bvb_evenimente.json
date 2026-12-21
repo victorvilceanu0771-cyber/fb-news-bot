@@ -184,6 +184,19 @@
 1797845503.9418666
 ],
 "pending_reminder": true
+},
+"/FinancialInstruments/SelectedData/NewsItem/PBK-Convocare-AGAE-18-01-2027/B82CA": {
+"symbol": "PBK",
+"company": "PATRIA BANK S.A.",
+"desc": "Convocare AGAE 18.01.2027",
+"category": "Adunarea Generala a Actionarilor",
+"date": "16.12.2026",
+"ts": 1797444660.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/PBK-Convocare-AGAE-18-01-2027/B82CA",
+"pdf": "https://m.bvb.ro/infocont/infocont26/PBK_20261216180723_Raport-curent-Convocator-AGEA-18-01-2027.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/PBK-Convocare-AGAE-18-01-2027/B82CA",
+"kind": "aga",
+"status": "expirat"
 }
 }
 }
