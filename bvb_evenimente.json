@@ -155,6 +155,35 @@
 "key": "SIFI|11.12.2026 12:33|Notificare IFB Finwest - rezultate oferta publica de cumpara",
 "kind": "oferta",
 "status": "sarit"
+},
+"/FinancialInstruments/SelectedData/NewsItem/MIB-Aprobare-ASF-Document-oferta-publica-cumparare-actiuni-proprii/20181": {
+"symbol": "MIB",
+"company": "MILLENIUM INSURANCE BROKER (MIB) BROKER DE ASIGURARE - REASIGURARE S.A.",
+"desc": "Aprobare ASF Document oferta publica cumparare actiuni proprii",
+"category": "Altele",
+"date": "21.12.2026",
+"ts": 1797851280.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/MIB-Aprobare-ASF-Document-oferta-publica-cumparare-actiuni-proprii/20181",
+"pdf": "https://m.bvb.ro/info/Raportari/MIB/MIB_20261221110220_Raport-curent-MIB---Aprobare-ASF-OPC-18-12-2026.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/MIB-Aprobare-ASF-Document-oferta-publica-cumparare-actiuni-proprii/20181",
+"kind": "oferta",
+"status": "publicat",
+"details": {
+"tip": "ofertă publică de cumpărare",
+"emitent": "MILLENIUM INSURANCE BROKER (MIB) BROKER DE ASIGURARE-REASIGURARE S.A.",
+"instrument": "acțiuni proprii",
+"pret": "18,50 lei/acțiune",
+"dobanda": "",
+"valoare": "",
+"moneda": "lei",
+"intermediar": "Goldring S.A.",
+"inceput": "2026-12-28",
+"sfarsit": "2027-01-14"
+},
+"posted_at": [
+1797845503.9418666
+],
+"pending_reminder": true
 }
 }
 }
