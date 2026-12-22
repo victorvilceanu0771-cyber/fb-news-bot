@@ -223,6 +223,46 @@
 "key": "/FinancialInstruments/SelectedData/NewsItem/BVB-Completare-Convocare-AGAE-08-11-01-2027/56EC6",
 "kind": "aga",
 "status": "sarit"
+},
+"/FinancialInstruments/SelectedData/NewsItem/BVB-Completare-Convocare-AGAE-08-11-01-2027/3EEEF": {
+"symbol": "BVB",
+"company": "BURSA DE VALORI BUCURESTI SA",
+"desc": "Completare Convocare AGAE 08/11.01.2027",
+"category": "Adunarea Generala a Actionarilor",
+"date": "22.12.2026",
+"ts": 1797965460.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/BVB-Completare-Convocare-AGAE-08-11-01-2027/3EEEF",
+"pdf": "https://m.bvb.ro/infocont/infocont26/BVB_20261222184337_RO-Raport-Convocator-AGEA-08012027-22122026.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/BVB-Completare-Convocare-AGAE-08-11-01-2027/3EEEF",
+"kind": "aga",
+"status": "publicat",
+"details": {
+"tip": "AGEA",
+"data_aga": "2027-01-08",
+"data_referinta": "2026-12-28",
+"puncte": [
+{
+"tip": "majorare_capital",
+"descriere": "Mandatarea Consiliului Bursei pentru a exprima, in numele si pentru Bursa de Valori Bucuresti S.A., in calitate de actionar al societatii CCP.RO Bucharest S.A., votul PENTRU aprobarea majorarii capitalului social al CCP.RO prin aport in numerar, in limita sumei maxime de 32.055.260 lei.",
+"valoare": "32.055.260 lei",
+"data_inregistrare": "28.01.2027",
+"data_ex": "27.01.2027",
+"data_plata": ""
+},
+{
+"tip": "majorare_capital",
+"descriere": "Mandatarea Consiliului Bursei sa aprobe ca Bursa de Valori Bucuresti S.A., in calitate de actionar al CCP.RO, sa participe la majorarea capitalului social al CCP.RO cu aport in numerar care asigura mentinerea cotei de participare a BVB la capitalul social al CCP.RO la nivelul existent la data adoptarii hotararii.",
+"valoare": "",
+"data_inregistrare": "28.01.2027",
+"data_ex": "27.01.2027",
+"data_plata": ""
+}
+]
+},
+"posted_at": [
+1797958960.2783487
+],
+"pending_reminder": true
 }
 }
 }
