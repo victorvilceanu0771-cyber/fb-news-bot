@@ -187,5 +187,14 @@
   "ts": 1797961860.0,
   "pdf": "https://m.bvb.ro/infocont/infocont26/BVB_20261222174808_RO-BVB-Raport-curent-notificare-tranzactii-PDMR-MO-21122026.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/BVB-Tranzactii-management-art-19-Reg-UE-596-2014/0A062"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/IPRO-Tranzactii-management-art-19-Reg-UE-596-2014/0301A": {
+  "symbol": "IPRO",
+  "company": "IPROLAM SA BUCURESTI",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "22.12.2026",
+  "ts": 1797963540.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/IPRO/IPRO_20261222181657_RAPORT-CURENT.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/IPRO-Tranzactii-management-art-19-Reg-UE-596-2014/0301A"
  }
 }
