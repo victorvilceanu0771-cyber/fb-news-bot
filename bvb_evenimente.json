@@ -197,6 +197,19 @@
 "key": "/FinancialInstruments/SelectedData/NewsItem/PBK-Convocare-AGAE-18-01-2027/B82CA",
 "kind": "aga",
 "status": "expirat"
+},
+"/FinancialInstruments/SelectedData/NewsItem/IARV-Convocare-AGAO-01-02-2027/F48F7": {
+"symbol": "IARV",
+"company": "IAR SA Brasov",
+"desc": "Convocare AGAO 01.02.2027",
+"category": "Adunarea Generala a Actionarilor",
+"date": "22.12.2026",
+"ts": 1797953280.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/IARV-Convocare-AGAO-01-02-2027/F48F7",
+"pdf": "https://m.bvb.ro/infocont/infocont26/IARV_20261222152204_0-Raport-curent---Convocator-AGOA-01-02-02-2027.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/IARV-Convocare-AGAO-01-02-2027/F48F7",
+"kind": "aga",
+"status": "sarit"
 }
 }
 }
