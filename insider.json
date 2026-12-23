@@ -214,5 +214,14 @@
   "ts": 1798048800.0,
   "pdf": "https://m.bvb.ro/info/Raportari/FOJE/FOJE_20261223154404_FOJE---Raport-Curent-23-12-2026-Tranzactii-PDMR.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/5C25A"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/5DA0A": {
+  "symbol": "NRF",
+  "company": "NOROFERT",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "23.12.2026",
+  "ts": 1798049760.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261223172259_RO-NRF-Raport-Curent-54-2026.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/5DA0A"
  }
 }
