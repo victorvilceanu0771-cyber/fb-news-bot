@@ -157,7 +157,7 @@ def build(d: dict, today: date) -> str | None:
     for i in range(len(FACTS)):
         fact = FACTS[(start + i) % len(FACTS)](d)
         if fact:
-            return "\n".join([f"💡 Știai că… {fact}", "",
+            return "\n".join([f"💡 Știai că… {fact}", "", "💬 Te-a surprins cifra? Spune-ne în comentarii.", "",
                               "📰 Sursa: Bursa de Valori București – sumarul zilnic de tranzacționare (acțiuni, piața principală)",
                               "", "#BVB #StiaiCa"])
     return None

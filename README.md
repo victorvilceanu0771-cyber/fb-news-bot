@@ -125,3 +125,9 @@ Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `z
 - Limite: cel mult 8 postări de evenimente pe zi, la cel puțin 20 de minute una de alta; rapoartele mai vechi de 72h nu se mai publică; PDF-urile scanate (fără text) sunt sărite.
 - Starea se păstrează în `bvb_evenimente.json` (componența BET-Plus, reîmprospătată săptămânal, și rapoartele văzute).
 - Test manual: Actions → Run workflow cu `dry_run=1` și `extras=evenimente,agenda,stiai`.
+
+## Modificări 23.12.2026 (după testul pragului)
+- **Prag 70 permanent** (testul 9–22.12: +90% interacțiuni/zi, +32% persoane atinse/zi) și **cel mult 12 știri pe zi** (`MAX_NEWS_PER_DAY`), cotă deschisă treptat între 07:00 și 22:00; știrile urgente (scor ≥ 85) trec oricum.
+- **Grafice ca imagini** (`grafice.py`): închiderea BVB (cele mai mari variații ale zilei, aceleași cifre ca în text) și topul săptămânal.
+- **Întrebări pentru comentarii** la lecția zilnică și la „Știai că?”.
+- **Bilanțul anului** pe 31 decembrie (15:00–21:00): indicii BVB de la începutul anului și cursul EUR/RON BNR, cu grafic (`cifre.year_post`).

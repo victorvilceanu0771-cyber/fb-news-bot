@@ -19,7 +19,7 @@ Variabile de mediu:
   GRAPH_VERSION     implicit v24.0
   POSTS_PER_RUN     implicit 1
   MAX_AGE_HOURS     implicit 8
-  MIN_SCORE         pragul minim de relevanță pentru publicare (implicit 60)
+  MIN_SCORE         pragul minim de relevanță pentru publicare (implicit 70, din 23.12.2026)
   MAX_PER_DAY       maximum de postări pe zi (implicit 0 = fără limită; orice știre ≥ prag se publică)
   MIN_GAP_MIN       pauza minimă între două postări, în minute (implicit 10)
   URGENT_SCORE      scorul de la care o știre poate sări peste pauză (implicit 85)
@@ -33,6 +33,7 @@ import hashlib
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import json
+import math
 import os
 import re
 import sys
@@ -51,6 +52,7 @@ import bvbinfo
 import bvbevents
 import stiai
 import citate
+import grafice
 import titluri
 import cifre
 import rapoarte
@@ -151,7 +153,10 @@ GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v24.0")
 POSTS_PER_RUN = int(os.getenv("POSTS_PER_RUN", "1"))
 MAX_AGE_HOURS = float(os.getenv("MAX_AGE_HOURS", "8"))
 import testprag
-MIN_SCORE = int(os.getenv("MIN_SCORE") or testprag.min_score(60))  # prag de publicare (60; 70 în perioada de test)
+# prag de publicare: 70 din 23.12.2026 (testul 9–22.12 a arătat +90% interacțiuni și +32% persoane atinse pe zi)
+MIN_SCORE = int(os.getenv("MIN_SCORE") or testprag.min_score(70))
+# cel mult atâtea știri individuale pe zi, împărțite pe intervalul 07:00–22:00 (știrile urgente trec oricum)
+MAX_NEWS_PER_DAY = int(os.getenv("MAX_NEWS_PER_DAY", "12"))
 MAX_PER_DAY = int(os.getenv("MAX_PER_DAY", "0"))  # 0 = fără limită zilnică
 MIN_GAP_MIN = int(os.getenv("MIN_GAP_MIN", "10"))  # pauză minimă între postări (minute)
 URGENT_SCORE = int(os.getenv("URGENT_SCORE", "85"))
@@ -172,7 +177,7 @@ _SUMMARY_MARKERS = ("Publicat:", "RESPINS", "Sar peste", "EROARE", "Gemini", "[a
                     "[bnr]", "[bvb]", "[weekly]", "[raport", "Surse care nu au răspuns", "Niciun subiect", "Aștept",
                     "Știre urgentă", "[moderare]", "[lecție]", "[orar]", "[top BVB]",
                     "[arhivă BVB]", "[dividende]", "[conducere]", "[titluri]", "[cifre]", "[detalii]", "[test prag]",
-                    "[evenimente BVB]", "[rezultate]", "[AGA]", "[oferte]", "[agenda]", "[stiai]", "[citat]")
+                    "[evenimente BVB]", "[rezultate]", "[AGA]", "[oferte]", "[agenda]", "[stiai]", "[citat]", "[anul]")
 
 
 def log(msg: str) -> None:
@@ -755,6 +760,17 @@ def same_event(a: dict, b: dict, hours_apart: float = 99) -> bool:
     return len(common) >= need
 
 
+def news_quota() -> tuple[int, int]:
+    """(știri publicate azi, câte sunt permise până acum): cota zilnică se deschide treptat între 07:00 și 22:00,
+    ca locurile să nu se consume dimineața și știrile importante de după-amiază să mai aibă loc."""
+    now = ro_dt()
+    today = now.strftime("%Y-%m-%d")
+    done = sum(1 for e in extras.load_log()
+               if e.get("kind") == "news" and ro_dt(e.get("ts", 0)).strftime("%Y-%m-%d") == today)
+    frac = min(1.0, max(0.0, (now.hour + now.minute / 60 - 7) / 15))
+    return done, min(MAX_NEWS_PER_DAY, 2 + math.ceil(frac * (MAX_NEWS_PER_DAY - 2)))
+
+
 def topics_at_cap() -> set[str]:
     """Subiectele macro care au atins azi plafonul de TOPIC_DAILY_CAP postări."""
     today, cnt = ro_today(), {}
@@ -984,7 +1000,7 @@ def lectie_text(posted: list[str]) -> tuple[str, str, int, int] | None:
              f"📌 Pe scurt: {x['scurt']}", "",
              "🧠 Explicat simplu:", x["explicat"], "",
              f"✅ De reținut: {x['retine']}", "",
-             f"🤔 Întrebarea zilei: {x['intrebare']}", "",
+             f"🤔 Întrebarea zilei: {x['intrebare']}", "💬 Scrie răspunsul tău în comentarii.", "",
              f"📚 Sursa: {x['sursa']}", "",
              "#educatiefinanciara #investitii"]
     return x["id"], "\n".join(parts), nr, len(left) - 1
@@ -1106,7 +1122,15 @@ def run_topbvb(posted: list[str], key: str, now: datetime) -> None:
         log(f"[top BVB] DRY RUN:\n{message}")
         return
     try:
-        pid = publish(message, None)
+        image = grafice.bars("Topul săptămânii la BVB", meta.get("period", ""),
+                             [(x["symbol"], x["pct"]) for x in meta["up"]] +
+                             [(x["symbol"], x["pct"]) for x in meta["down"][::-1]],
+                             "Sursa: Bursa de Valori București – sumarul zilnic de tranzacționare")
+    except Exception as exc:
+        log(f"[top BVB] graficul nu a putut fi desenat ({exc}); public doar textul.")
+        image = None
+    try:
+        pid = publish_photo(image, message) if image else publish(message, None)
     except Exception as exc:
         log(f"[top BVB] nu am publicat: {exc}")
         return
@@ -1118,6 +1142,35 @@ def run_topbvb(posted: list[str], key: str, now: datetime) -> None:
 
 def _due(posted: list[str], key: str, cond: bool, force: list[str], name: str) -> bool:
     return (name in force) or (cond and key not in posted)
+
+
+def run_anul(posted: list[str], key: str, now: datetime) -> None:
+    try:
+        got = cifre.year_post(now.date())
+    except Exception as exc:
+        log(f"[anul] datele nu au putut fi citite ({exc}); reîncerc la rularea următoare.")
+        return
+    if not got:
+        log("[anul] datele BVB pentru bilanțul anului nu sunt disponibile; reîncerc.")
+        return
+    text, image = got
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[anul] formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    if DRY_RUN:
+        log(f"[anul] DRY RUN (cu imagine: {bool(image)}):\n{message}")
+        return
+    try:
+        pid = publish_photo(image, message) if image else publish(message, None)
+    except Exception as exc:
+        log(f"[anul] nu am publicat: {exc}")
+        return
+    posted.append(key)
+    extras.append_log({"ts": time.time(), "kind": "anul", "title": text.splitlines()[0], "source": "bvb.ro, bnr.ro",
+                       "text": text, "post_id": pid})
+    log(f"[anul] publicat: {pid}")
 
 
 def run_citat(posted: list[str], key: str) -> None:
@@ -1248,6 +1301,10 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     key = f"x:cifre:{now:%Y-%m}"
     if _due(posted, key, cifre.first_trading_day_of_month(now.date()) and 9 * 60 + 30 <= hm < 12 * 60, force, "cifre"):
         run_cifre(posted, key, now)
+    # bilanțul anului la BVB (indicii, cursul EUR/RON): 31 decembrie, 15:00–21:00
+    key = f"x:anul:{now.year}"
+    if _due(posted, key, now.month == 12 and now.day == 31 and 15 * 60 <= hm < 21 * 60, force, "anul"):
+        run_anul(posted, key, now)
     # citatul zilei (postarea evidențiată primește textul nou): zilnic 07:00–10:00
     key = f"x:citat:{today}"
     if _due(posted, key, 7 * 60 <= hm < 10 * 60, force, "citat"):
@@ -1337,7 +1394,7 @@ def _main() -> int:
     force = [t for t in os.getenv("EXTRAS_FORCE", "").split(",") if t.strip()]
     extras_force = [t for t in force if t not in ("revista", "calendar", "zilnic", "lunar", "lectie", "orar", "topbvb", "dividende",
                                                "ultimazi", "conducere", "cifre", "titluri", "agenda", "stiai",
-                                               "evenimente", "citat")]
+                                               "evenimente", "citat", "anul")]
     now0 = ro_dt()
     try:
         bvbdata.update(now0.date(), now0.hour * 60 + now0.minute, log)
@@ -1353,7 +1410,7 @@ def _main() -> int:
         except Exception as exc:
             log(f"[evenimente BVB] nu am putut citi rapoartele curente ({exc}).")
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
-               DRY_RUN, force=extras_force if force else None)
+               DRY_RUN, force=extras_force if force else None, publish_photo=publish_photo)
     if not DRY_RUN:
         save_state(posted)
 
@@ -1425,6 +1482,7 @@ def _main() -> int:
         return 0
     recent_ents = recent_entities(posted)
     capped = topics_at_cap()
+    news_done, news_allowed = news_quota()
     for p in attempts:
         if published >= len(chosen):
             break
@@ -1433,6 +1491,10 @@ def _main() -> int:
             log(f"Sar peste [{p['score']}] {p['title'][:70]} – sursa are doar titlul.")
             continue
         # același emitent / subiect publicat în ultimele ore: evităm șirurile de postări despre același lucru
+        if news_done >= news_allowed and p["score"] < URGENT_SCORE:
+            log(f"Sar peste [{p['score']}] {p['title'][:70]} – cota de știri e atinsă ({news_done} publicate azi, "
+                f"{news_allowed} permise până acum, maximum {MAX_NEWS_PER_DAY} pe zi).")
+            continue
         full = entities(p) & capped
         if full and p["score"] < URGENT_SCORE:
             log(f"Sar peste [{p['score']}] {p['title'][:70]} – am publicat deja azi {TOPIC_DAILY_CAP} știri despre "

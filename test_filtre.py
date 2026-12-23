@@ -236,6 +236,44 @@ def test_format_postari_evenimente():
     assert "18,50 lei/acțiune" in o and "acțiune lei" not in o
 
 
+def test_cota_zilnica_de_stiri():
+    from datetime import datetime
+    old_dt, old_log = nb.ro_dt, nb.extras.load_log
+    try:
+        for hour, expected in [(7, 2), (12, 6), (22, 12)]:
+            fixed = datetime(2026, 12, 23, hour, 0, tzinfo=nb.ro_dt().tzinfo)
+            nb.ro_dt = lambda ts=None, fixed=fixed: fixed if ts is None else old_dt(ts)
+            nb.extras.load_log = lambda: []
+            assert nb.news_quota() == (0, expected), (hour, nb.news_quota())
+    finally:
+        nb.ro_dt, nb.extras.load_log = old_dt, old_log
+
+
+def test_bilantul_anului():
+    import cifre
+    from datetime import date
+    old = cifre.indices_performance, cifre.eur_series
+    cifre.indices_performance = lambda: {n: {"ytd": v} for n, v in
+                                         [("BET", 18.4), ("BET-TR", 24.1), ("BET-FI", 9.8), ("BET-NG", -3.2)]}
+    cifre.eur_series = lambda y: {"2025-12-31": 5.0950, "2026-12-30": 5.1234}
+    try:
+        text, image = cifre.year_post(date(2026, 12, 31))
+        assert "BET: +18,40%" in text and "BET-NG: -3,20%" in text and "+0,56%" in text and image
+        assert not nb.violates_no_advice(text)
+    finally:
+        cifre.indices_performance, cifre.eur_series = old
+
+
+def test_grafic_variatii():
+    import grafice
+    d = {"days": {"2026-12-23": [["SAFE", 1, 1, 4.6, 200000, 0, 0], ["BRD", 1, 1, -2.9, 900000, 0, 0],
+                                 ["MIC", 1, 1, 9.0, 5000, 0, 0], ["TLV", 1, 1, 0.5, 9e6, 0, 0],
+                                 ["SNP", 1, 1, -0.4, 5e6, 0, 0]]}}
+    mv = grafice.movers(d, "2026-12-23")
+    assert mv == [("SAFE", 4.6), ("TLV", 0.5), ("SNP", -0.4), ("BRD", -2.9)]  # MIC are rulaj prea mic
+    assert grafice.bars("t", "s", mv, "src")[:4] == b"\x89PNG"
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

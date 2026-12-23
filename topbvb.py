@@ -150,5 +150,5 @@ def build(today: date | None = None, fetch=fetch_day) -> tuple[str, dict] | None
               "📰 Sursa: Bursa de Valori București (bvb.ro) – sumarele zilnice de tranzacționare", "",
               "#BVB #bursa #topulsaptamanii"]
     meta = {"week": f"{friday.isocalendar().year}-W{friday.isocalendar().week:02d}", "days": len(tdays),
-            "liquid": len(liquid), "shares": len(res["all"]), "up": up, "down": down}
+            "liquid": len(liquid), "shares": len(res["all"]), "up": up, "down": down, "period": _period(tdays)}
     return "\n".join(parts), meta

@@ -175,3 +175,50 @@ def first_trading_day_of_month(d: date) -> bool:
     while not bvbinfo.is_trading_day(x):
         x += timedelta(days=1)
     return x == d
+
+
+# ---------------------------------------------------------------- bilanțul anului (31 decembrie)
+
+YEAR_INDICES = ["BET", "BET-TR", "BET-FI", "BET-NG", "BET-BK"]
+
+
+def eur_year(year: int) -> dict | None:
+    """Cursul EUR/RON BNR: ultimul curs din anul trecut față de ultimul curs publicat în anul curent."""
+    s = eur_series(year)
+    a = [k for k in s if k.startswith(str(year - 1))]
+    b = [k for k in s if k.startswith(str(year))]
+    if not a or not b:
+        return None
+    ka, kb = max(a), max(b)
+    return {"from_date": ka, "from": s[ka], "to_date": kb, "to": s[kb], "pct": (s[kb] / s[ka] - 1) * 100}
+
+
+def year_post(today: date) -> tuple[str, bytes | None] | None:
+    """Bilanțul anului: evoluția indicilor BVB de la începutul anului (coloana „Anul curent” calculată de BVB)
+    și a cursului EUR/RON BNR. Doar cifre din surse oficiale, fără nimic despre anul următor."""
+    import grafice
+    perf = indices_performance()
+    rows = [(n, perf[n]["ytd"]) for n in YEAR_INDICES if n in perf and perf[n].get("ytd") is not None]
+    if len(rows) < 3:
+        return None
+    eur = eur_year(today.year)
+    y = today.year
+    lines = [f"🎆 Bilanțul anului {y} la Bursa de Valori București", "",
+             f"Evoluția indicilor BVB de la începutul anului {y}, la ultima închidere:", ""]
+    for n, v in rows:
+        lines.append(f"{'▲' if v > 0 else '▼' if v < 0 else '■'} {n}: {_ro(v)}%")
+    if eur:
+        d0 = date.fromisoformat(eur["from_date"]).strftime("%d.%m.%Y")
+        d1 = date.fromisoformat(eur["to_date"]).strftime("%d.%m.%Y")
+        lines += ["", f"💶 Cursul EUR/RON BNR: {_ro(eur['to'], 4, False)} lei ({d1}), față de "
+                      f"{_ro(eur['from'], 4, False)} lei ({d0}) – {_ro(eur['pct'])}%."]
+    lines += ["", "ℹ️ BET-TR include și dividendele reinvestite; BET măsoară doar prețurile.",
+              "", "📰 Sursa: Bursa de Valori București – performanța indicilor (coloana „Anul curent”); "
+              "cursul EUR: Banca Națională a României", "", "💬 Cum a fost anul bursier pentru tine? Spune-ne în comentarii.",
+              "", f"#BVB #bilant{y} #bursa"]
+    try:
+        image = grafice.bars(f"Anul {y} la BVB", "Evoluția indicilor de la începutul anului",
+                             sorted(rows, key=lambda r: -r[1]), "Sursa: Bursa de Valori București – performanța indicilor")
+    except Exception:
+        image = None
+    return "\n".join(lines), image

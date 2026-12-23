@@ -222,6 +222,17 @@ def bvb_signal_lines() -> tuple[list[str], bool]:
             v = f"{x['var']:+.2f}".replace(".", ",")
             m = f"{x['mult']:.1f}".replace(".", ",")
             out.append(f"• {x['symbol']}: {_lei_short(x['value'])}, de {m} ori media; preț {v}%")
+    import grafice
+    mv = grafice.movers(d, day)
+    if len(mv) >= 4:
+        pct = lambda v: f"{v:+.2f}".replace(".", ",") + "%"
+        ups = [f"{s} {pct(v)}" for s, v in mv if v > 0]
+        downs = [f"{s} {pct(v)}" for s, v in mv if v < 0][::-1]
+        out += ["", "📊 Cele mai mari variații ale zilei (acțiuni cu rulaj de cel puțin 100.000 lei):"]
+        if ups:
+            out.append("▲ " + ", ".join(ups))
+        if downs:
+            out.append("▼ " + ", ".join(downs))
     deals = d.get("deals", {}).get(day, [])
     if deals:
         out += ["", "🤝 Tranzacții mari negociate (piața DEALS, peste 1 mil. lei):"]
@@ -475,8 +486,20 @@ def due_tasks(posted: list[str]) -> list[str]:
     return tasks
 
 
+def bvb_image() -> bytes | None:
+    """Graficul celor mai mari variații ale zilei (aceleași cifre ca în textul postării)."""
+    import bvbdata
+    import grafice
+    day = time.strftime("%Y-%m-%d", _ro_now())
+    items = grafice.movers(bvbdata.load(), day)
+    if len(items) < 4:
+        return None
+    return grafice.bars("Închiderea BVB", f"Cele mai mari variații ale zilei · {time.strftime('%d.%m.%Y', _ro_now())}",
+                        items, "Sursa: Bursa de Valori București – sumarul zilnic de tranzacționare")
+
+
 def run(posted: list[str], publish, ask_gemini_text, violates, page_token: str, graph_version: str,
-        log, dry_run: bool, force: list[str] | None = None) -> None:
+        log, dry_run: bool, force: list[str] | None = None, publish_photo=None) -> None:
     """Execută sarcinile scadente. `publish(message, link)` publică pe Pagină și întoarce id-ul postării."""
     if page_token and (force is None or "moderate" in force):
         try:
@@ -507,8 +530,14 @@ def run(posted: list[str], publish, ask_gemini_text, violates, page_token: str, 
             if dry_run:
                 log(f"----- DRY RUN {task} -----\n{message}\n-------------------")
                 continue
-            post_id = publish(message, None)
-            log(f"[{task}] publicat: {post_id}")
+            image = None
+            if task == "bvb" and publish_photo:
+                try:
+                    image = bvb_image()
+                except Exception as exc:
+                    log(f"[bvb] graficul nu a putut fi desenat ({exc}); public doar textul.")
+            post_id = publish_photo(image, message) if image else publish(message, None)
+            log(f"[{task}] publicat: {post_id}{' (cu grafic)' if image else ''}")
             posted.append(f"x:{task}:{today}")
             append_log({"ts": time.time(), "kind": task, "title": text.splitlines()[0], "post_id": post_id})
         except Exception as exc:
