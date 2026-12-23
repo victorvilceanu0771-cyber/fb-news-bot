@@ -263,6 +263,19 @@
 1797958960.2783487
 ],
 "pending_reminder": true
+},
+"/FinancialInstruments/SelectedData/NewsItem/RRC-Solicitare-convocare-AGOA-si-modificare-in-Consiliul-de-Administratie/E5000": {
+"symbol": "RRC",
+"company": "ROMPETROL RAFINARE S.A.",
+"desc": "Solicitare convocare AGOA si modificare in Consiliul de Administratie",
+"category": "Adunarea Generala a Actionarilor",
+"date": "23.12.2026",
+"ts": 1798036740.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/RRC-Solicitare-convocare-AGOA-si-modificare-in-Consiliul-de-Administratie/E5000",
+"pdf": "https://m.bvb.ro/infocont/infocont26/RRC_20261223141710_RO-Raport-Curent-8503-23-12-2026-administrator-interimar.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/RRC-Solicitare-convocare-AGOA-si-modificare-in-Consiliul-de-Administratie/E5000",
+"kind": "aga",
+"status": "sarit"
 }
 }
 }
