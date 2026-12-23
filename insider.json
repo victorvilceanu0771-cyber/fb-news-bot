@@ -205,5 +205,14 @@
   "ts": 1798044480.0,
   "pdf": "https://m.bvb.ro/infocont/infocont26/RMAH_20261223164625_RMAH--Raport-tranzactii-23-12-2026-EC--RO.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/RMAH-Tranzactii-management-art-19-Reg-UE-596-2014/D1B5B"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/5C25A": {
+  "symbol": "FOJE",
+  "company": "FORAJ SONDE SA VIDELE",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "23.12.2026",
+  "ts": 1798048800.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/FOJE/FOJE_20261223154404_FOJE---Raport-Curent-23-12-2026-Tranzactii-PDMR.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/5C25A"
  }
 }
