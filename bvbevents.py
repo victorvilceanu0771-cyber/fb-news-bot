@@ -220,6 +220,24 @@ def _fmt_num(x) -> str:
     return s
 
 
+def _tags(*tags: str) -> str:
+    return " ".join(dict.fromkeys(f"#{t}" for t in tags if t))
+
+
+def _short(s: str, n: int = 140) -> str:
+    """Taie la granița unui cuvânt, cu „…”, nu în mijlocul lui."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if len(s) <= n:
+        return s
+    return s[:n].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+
+
+def _with_unit(value: str, unit: str) -> str:
+    """Adaugă moneda doar dacă nu e deja în text (ex. „18,50 lei/acțiune”)."""
+    v = _fmt_num(value)
+    return v if not unit or re.search(r"\b(lei|ron|euro?|eur|usd|dolari)\b", v, re.I) else f"{v} {unit}"
+
+
 def _var(cur, prev) -> str:
     a, b = _num(cur), _num(prev)
     if a is None or b is None or b == 0:
@@ -287,7 +305,7 @@ def results_post(ev: dict, gemini_json, log=print) -> str | None:
         lines.append(line)
     lines += ["", f"📰 Sursa: raportul publicat la Bursa de Valori București – {ev['pdf']}", "",
               "🤖 Cifrele au fost extrase automat cu ajutorul inteligenței artificiale din raportul oficial și verificate "
-              "în textul documentului.", f"#{ev['symbol']} #BVB #rezultate"]
+              "în textul documentului.", _tags(ev["symbol"], "BVB", "rezultate")]
     return "\n".join(lines)
 
 
@@ -348,13 +366,13 @@ def aga_details(ev: dict, gemini_json, log=print) -> dict | None:
 
 
 def _aga_lines(det: dict) -> list[str]:
-    out = []
+    out, prev_dates = [], None
     for p in det["puncte"]:
         line = f"• {IMPORTANT[p['tip']]}"
         if p.get("valoare"):
             line += f": {_fmt_num(p['valoare'])}" + (" lei/acțiune (brut)" if p["tip"] == "dividend" else "")
         elif p.get("descriere"):
-            line += f": {p['descriere'][:140]}"
+            line += f": {_short(p['descriere'])}"
         dates = []
         if p.get("data_inregistrare"):
             dates.append(f"înregistrare {parse_date(p['data_inregistrare']).strftime('%d.%m.%Y')}")
@@ -364,8 +382,9 @@ def _aga_lines(det: dict) -> list[str]:
             dates.append(f"ultima zi cu drept {bvbinfo.prev_trading_day(ex).strftime('%d.%m.%Y')}")
         if p.get("data_plata"):
             dates.append(f"plata {parse_date(p['data_plata']).strftime('%d.%m.%Y')}")
-        if dates:
+        if dates and dates != prev_dates:  # aceleași date la mai multe puncte: le scriem o singură dată
             line += " (" + ", ".join(dates) + ")"
+        prev_dates = dates or prev_dates
         out.append(line)
     return out
 
@@ -383,7 +402,7 @@ def aga_post(ev: dict, det: dict, reminder: bool = False) -> str:
         lines.append("ℹ️ Propunerile devin valabile doar dacă sunt aprobate de AGA. Decontarea la BVB se face în T+2.")
     lines += ["", f"📰 Sursa: convocatorul publicat la Bursa de Valori București – {ev['pdf'] or ev['url']}", "",
               "🤖 Informațiile au fost extrase automat cu ajutorul inteligenței artificiale din convocator; cifrele "
-              "și datele au fost verificate în textul documentului.", f"#{ev['symbol']} #BVB #AGA"]
+              "și datele au fost verificate în textul documentului.", _tags(ev["symbol"], "BVB", "AGA")]
     return "\n".join(lines)
 
 
@@ -440,19 +459,19 @@ def offer_post(ev: dict, det: dict, reminder: bool = False) -> str:
             else f"📣 {det['tip'][0].upper() + det['tip'][1:]} – {who}")
     lines = [head, ""]
     if det.get("instrument"):
-        lines.append(f"• Instrument: {det['instrument'][:140]}")
+        lines.append(f"• Instrument: {_short(det['instrument'])}")
     if det.get("inceput"):
         lines.append(f"• Perioada: {date.fromisoformat(det['inceput']).strftime('%d.%m.%Y')} – {end.strftime('%d.%m.%Y')}")
     else:
         lines.append(f"• Se încheie pe: {end.strftime('%d.%m.%Y')}")
     if det.get("pret"):
-        lines.append(f"• Preț: {_fmt_num(det['pret'])} {det.get('moneda') or ''}".rstrip())
+        lines.append(f"• Preț: {_with_unit(det['pret'], det.get('moneda') or '')}")
     if det.get("dobanda"):
         lines.append(f"• Dobândă: {_fmt_num(det['dobanda']).rstrip('%')}% pe an")
     if det.get("valoare"):
-        lines.append(f"• Valoarea ofertei: {_fmt_num(det['valoare'])} {det.get('moneda') or ''}".rstrip())
+        lines.append(f"• Valoarea ofertei: {_with_unit(det['valoare'], det.get('moneda') or '')}")
     if det.get("intermediar"):
-        lines.append(f"• Intermediar: {det['intermediar'][:100]}")
+        lines.append(f"• Intermediar: {_short(det['intermediar'], 100)}")
     lines += ["", "ℹ️ Condițiile complete (cine poate subscrie, alocarea, riscurile) sunt în documentul ofertei.", "",
               f"📰 Sursa: anunțul publicat la Bursa de Valori București – {ev['pdf'] or ev['url']}", "",
               "🤖 Informațiile au fost extrase automat cu ajutorul inteligenței artificiale din document; cifrele și "

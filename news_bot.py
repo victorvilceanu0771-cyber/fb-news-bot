@@ -1048,7 +1048,8 @@ def _simple_post(posted: list[str], key: str, tag: str, build, empty_msg: str) -
         log(f"[{tag}] nu am publicat: {exc}")
         return
     posted.append(key)
-    extras.append_log({"ts": time.time(), "kind": tag, "title": text.splitlines()[0], "source": "bvb.ro", "post_id": pid})
+    extras.append_log({"ts": time.time(), "kind": tag, "title": text.splitlines()[0], "source": "bvb.ro", "text": text,
+                       "post_id": pid})
     log(f"[{tag}] publicat: {pid}")
 
 

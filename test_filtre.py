@@ -218,6 +218,24 @@ def test_agenda_emitenti():
         bvbinfo.financial_calendar, bvbinfo.dividends = old
 
 
+def test_format_postari_evenimente():
+    import bvbevents
+    ev = {"symbol": "BVB", "company": "BURSA DE VALORI BUCURESTI", "pdf": "https://x.pdf", "url": ""}
+    det = {"tip": "AGEA", "data_aga": "2027-01-08", "data_referinta": "",
+           "puncte": [{"tip": "majorare_capital", "valoare": "32.055.260 lei", "data_inregistrare": "28.01.2027",
+                       "data_ex": "27.01.2027"},
+                      {"tip": "majorare_capital", "descriere": "Mandatarea Consiliului Bursei sa aprobe ca Bursa de "
+                       "Valori Bucuresti S.A., in calitate de actionar al CCP.RO, sa participe la majorarea capitalului",
+                       "data_inregistrare": "28.01.2027", "data_ex": "27.01.2027"}]}
+    t = bvbevents.aga_post(ev, det)
+    assert t.count("ultima zi cu drept") == 1 and "#BVB #BVB" not in t and "capi\n" not in t and "…" in t
+    o = bvbevents.offer_post({"symbol": "MIB", "company": "MIB", "pdf": "p", "url": ""},
+                             {"tip": "ofertă publică de cumpărare", "emitent": "MIB", "instrument": "acțiuni proprii",
+                              "inceput": "2026-12-28", "sfarsit": "2027-01-14", "pret": "18,50 lei/acțiune",
+                              "moneda": "lei", "valoare": "", "dobanda": "", "intermediar": ""})
+    assert "18,50 lei/acțiune" in o and "acțiune lei" not in o
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
