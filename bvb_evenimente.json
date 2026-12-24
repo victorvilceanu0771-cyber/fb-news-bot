@@ -276,6 +276,19 @@
 "key": "/FinancialInstruments/SelectedData/NewsItem/RRC-Solicitare-convocare-AGOA-si-modificare-in-Consiliul-de-Administratie/E5000",
 "kind": "aga",
 "status": "sarit"
+},
+"NRF31E|24.12.2026 9:39|Documente oferta de vanzare de obligatiuni Norofert SA - Per": {
+"symbol": "NRF31E",
+"company": "NOROFERT",
+"desc": "Documente oferta de vanzare de obligatiuni Norofert SA - Perioada de derulare - 29.12.2026 - 22.01.2027",
+"category": "Oferte Publice",
+"date": "24.12.2026",
+"ts": 1798105140.0,
+"url": "",
+"pdf": "",
+"key": "NRF31E|24.12.2026 9:39|Documente oferta de vanzare de obligatiuni Norofert SA - Per",
+"kind": "oferta",
+"status": "sarit"
 }
 }
 }
