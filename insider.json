@@ -223,5 +223,14 @@
   "ts": 1798049760.0,
   "pdf": "https://m.bvb.ro/info/Raportari/NRF/NRF_20261223172259_RO-NRF-Raport-Curent-54-2026.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/NRF-Tranzactii-management-art-19-Reg-UE-596-2014/5DA0A"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/INFINITY-Tranzactii-management-art-19-Reg-UE-596-2014/F8A2B": {
+  "symbol": "INFINITY",
+  "company": "INFINITY CAPITAL INVESTMENTS S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "28.12.2026",
+  "ts": 1798480800.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/INFINITY_20261228170455_RC-28-12-2026-Notificare-tranzactii-management.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/INFINITY-Tranzactii-management-art-19-Reg-UE-596-2014/F8A2B"
  }
 }
