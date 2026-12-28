@@ -302,6 +302,19 @@
 "key": "/FinancialInstruments/SelectedData/NewsItem/CFH-Convocare-AGEA-pentru-data-de-01-02-02-2027/D00CE",
 "kind": "aga",
 "status": "sarit"
+},
+"/FinancialInstruments/SelectedData/NewsItem/DIGI-Contracte-energie-regenerabila-ale-Grupului-Digi-in-Romania-T4-2026/466C0": {
+"symbol": "DIGI",
+"company": "Digi Communications N.V.",
+"desc": "Contracte energie regenerabila ale Grupului Digi in Romania T4 2026",
+"category": "Altele",
+"date": "28.12.2026",
+"ts": 1798481280.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/DIGI-Contracte-energie-regenerabila-ale-Grupului-Digi-in-Romania-T4-2026/466C0",
+"pdf": "https://m.bvb.ro/infocont/infocont26/DIGI_20261228180454_DIGI-Raport-Curent-Contracte-de-energie-regenerabil-ale-Gru.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/DIGI-Contracte-energie-regenerabila-ale-Grupului-Digi-in-Romania-T4-2026/466C0",
+"kind": "rezultate",
+"status": "sarit"
 }
 }
 }
