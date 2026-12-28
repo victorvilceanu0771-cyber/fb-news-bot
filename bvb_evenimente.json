@@ -289,6 +289,19 @@
 "key": "NRF31E|24.12.2026 9:39|Documente oferta de vanzare de obligatiuni Norofert SA - Per",
 "kind": "oferta",
 "status": "sarit"
+},
+"/FinancialInstruments/SelectedData/NewsItem/CFH-Convocare-AGEA-pentru-data-de-01-02-02-2027/D00CE": {
+"symbol": "CFH",
+"company": "CRIS-TIM FAMILY HOLDING S.A.",
+"desc": "Convocare AGEA pentru data de 01/02.02.2027",
+"category": "Adunarea Generala a Actionarilor",
+"date": "28.12.2026",
+"ts": 1798446840.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/CFH-Convocare-AGEA-pentru-data-de-01-02-02-2027/D00CE",
+"pdf": "https://m.bvb.ro/infocont/infocont26/CFH_20261228082645_CFH-Raport-Curent-40-2026-RO.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/CFH-Convocare-AGEA-pentru-data-de-01-02-02-2027/D00CE",
+"kind": "aga",
+"status": "sarit"
 }
 }
 }
