@@ -232,5 +232,14 @@
   "ts": 1798480800.0,
   "pdf": "https://m.bvb.ro/infocont/infocont26/INFINITY_20261228170455_RC-28-12-2026-Notificare-tranzactii-management.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/INFINITY-Tranzactii-management-art-19-Reg-UE-596-2014/F8A2B"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/JTG-Tranzactii-management-art-19-Reg-UE-596-2014/53F76": {
+  "symbol": "JTG",
+  "company": "J.T. GRUP OIL S.A.",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "29.12.2026",
+  "ts": 1798567500.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/JTG/JTG_20261229164434_RAPORT-CURENT.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/JTG-Tranzactii-management-art-19-Reg-UE-596-2014/53F76"
  }
 }
