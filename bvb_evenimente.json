@@ -315,6 +315,19 @@
 "key": "/FinancialInstruments/SelectedData/NewsItem/DIGI-Contracte-energie-regenerabila-ale-Grupului-Digi-in-Romania-T4-2026/466C0",
 "kind": "rezultate",
 "status": "sarit"
+},
+"/FinancialInstruments/SelectedData/NewsItem/BRK-Convocare-AGAO-18-19-02-2026/B4C62": {
+"symbol": "BRK",
+"company": "SSIF BRK FINANCIAL GROUP SA",
+"desc": "Convocare AGAO 18/19.02.2026",
+"category": "Adunarea Generala a Actionarilor",
+"date": "29.12.2026",
+"ts": 1798566300.0,
+"url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/BRK-Convocare-AGAO-18-19-02-2026/B4C62",
+"pdf": "https://m.bvb.ro/infocont/infocont26/BRK_20261229173052_RC-convocare-ro.pdf",
+"key": "/FinancialInstruments/SelectedData/NewsItem/BRK-Convocare-AGAO-18-19-02-2026/B4C62",
+"kind": "aga",
+"status": "sarit"
 }
 }
 }
