@@ -274,6 +274,15 @@ def test_grafic_variatii():
     assert grafice.bars("t", "s", mv, "src")[:4] == b"\x89PNG"
 
 
+def test_preluat_din_finanalytix():
+    import time
+    now = time.time()
+    sc = lambda t: r.score_item({"title": t, "summary": "Detalii despre eveniment și cifre. " * 6,
+                                 "link": "https://www.profit.ro/x", "source": "Profit.ro", "ts": now})["score"]
+    assert sc("Hidroelectrica a recepționat bateriile cu capacitate de 72 MWh de la Crucea Nord") >= 70
+    assert sc("Polițiștii au descins la un restaurant din Capitală într-un dosar de înșelăciune") == 0
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

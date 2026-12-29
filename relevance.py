@@ -156,6 +156,11 @@ NON_FIN = [
     "restaurant", "gastronomie", "donație", "donatie", "voluntariat", "caritabil", "editorial", "opinie",
     "satiră", "satira", "pamflet", "percheziții", "perchezitii", "poliția", "politia", "arestat",
     "reținut", "retinut", "dosar penal", "furt", "jaf", "omor", "trafic de droguri",
+    # preluate din FinAnalytix Pro (știri penale și sociale fără legătură cu piața)
+    "percheziție", "perchezitie", "poliției", "politiei", "polițiști", "politisti", "înșelăciune", "inselaciune",
+    "escrocherie", "arestați", "arestati", "reținuți", "retinuti", "urmărire penală", "urmarire penala",
+    "tâlhărie", "talharie", "răpire", "rapire", "contrabandă", "contrabanda", "ong", "proiect social",
+    "strângere de fonduri", "strangere de fonduri", "campanie umanitară", "campanie umanitara", "pensiune",
     "football", "celebrity", "horoscope", "recipe", "weather forecast",
 ]
 CORPORATE_EVENT = [
@@ -414,7 +419,10 @@ SPECIFIC_KW = ["hidroelectrica", "romgaz", "omv petrom", "petrom", "banca transi
                "nvidia", "amazon", "alphabet", "google", "meta", "asml", "tsmc", "jpmorgan", "tesla", "aramco",
                "fidelis", "tezaur", "titluri de stat", "fitch", "moody", "moody's", "s&p", "bnr", "fed",
                "federal reserve", "bce", "ecb", "sec", "ministerul finanțelor", "ministerul finantelor", "asf",
-               "anaf", "ins", "bvb", "s&p 500", "nasdaq", "dow jones", "fomc", "opec"]
+               "anaf", "ins", "bvb", "s&p 500", "nasdaq", "dow jones", "fomc", "opec",
+               # preluate din FinAnalytix Pro
+               "moderna", "mrna", "pfizer", "eli lilly", "novo nordisk", "saudi aramco", "indicele bet",
+               "bursa de valori bucurești", "bursa de valori bucuresti"]
 GENERIC_KW = ["buget", "deficit", "profit", "dobândă", "dobanda", "inflație", "inflatie", "inflation", "pib",
               "bursă", "bursa", "oil", "petrol", "stock", "equity", "dividend", "earnings", "yield", "bond",
               "commodity", "crypto", "cpi", "ppi", "gdp", "credite", "credit", "impozit", "fiscal", "tva",
@@ -446,7 +454,9 @@ MATERIAL_STEMS = ["acțiun", "actiun", "cotați", "cotati", "bursă", "bursa", "
                   "finantar", "ebitda", "marj", "afaceri", "share", "stock", "price", "deal", "fine", "lawsuit",
                   "proces", "litig", "rating", "prognoz", "estimar", "bugetul de investiți", "capex",
                   "scump", "ieftin", "preț", "pret", "dividend", "achiziți", "achizit", "fuziun", "contract",
-                  "concedier", "restructur", "emisiun", "obligațiun", "obligatiun"]
+                  "concedier", "restructur", "emisiun", "obligațiun", "obligatiun",
+                  # evenimente operaționale cu efect asupra activității emitentului
+                  "funcțiun", "functiun", "capacit", "stocare", "grev", "răscump", "rascump", "inaugur"]
 # subiecte fără legătură cu piața (cultură, CSR, evenimente)
 NON_MARKET = ["arheolog", "viking", "descoperit sub", "dinozaur", "tezaur viking", "tezaurul viking", "comoară", "comoara",
               "fotbal", "meci", "campionat", "horoscop", "vedet", "muzeu", "muzeul", "expoziți", "expoziti", "festival", "concert", "sponsoriz", "donați", "donati",
