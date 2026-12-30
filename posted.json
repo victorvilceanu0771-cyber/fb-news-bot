@@ -25,7 +25,7 @@
 "lc:capitalizare",
 "lc:free-float",
 "lc:dividend",
-"cat:fed",
+"lc:data-ex",
 "post:1797484562",
 "179fed3672c6b1e9",
 "t66bae92d7068e5cb",
@@ -2024,5 +2024,6 @@
 "627441952aa88806",
 "t73d8b34559e6b8ba",
 "cat:bvb",
-"post:1798650129"
+"post:1798650129",
+"x:lectie:2026-12-30"
 ]
