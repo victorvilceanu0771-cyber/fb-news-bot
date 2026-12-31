@@ -131,3 +131,13 @@ Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `z
 - **Grafice ca imagini** (`grafice.py`): închiderea BVB (cele mai mari variații ale zilei, aceleași cifre ca în text) și topul săptămânal.
 - **Întrebări pentru comentarii** la lecția zilnică și la „Știai că?”.
 - **Bilanțul anului** pe 31 decembrie (15:00–21:00): indicii BVB de la începutul anului și cursul EUR/RON BNR, cu grafic (`cifre.year_post`).
+
+## Notificări Telegram cu filtru (BVB / externe / toate)
+
+Modulul `telegram_bot.py` trimite fiecare știre publicată pe Pagină și abonaților unui bot Telegram,
+după categoria aleasă de fiecare: 🇷🇴 România / BVB, 🌍 Externe sau 📰 Toate.
+
+- Abonatul scrie botului `/start`, apasă un buton; `/setari` schimbă alegerea, `/stop` oprește și șterge datele.
+- Răspunsurile vin la următoarea rulare (cel mult ~5 minute, între 07:00 și 22:00).
+- Se păstrează doar ID-ul conversației și alegerea, criptate în `telegram.json` cu o cheie derivată din token.
+- Activare: secretul `TELEGRAM_BOT_TOKEN` în Settings → Secrets and variables → Actions. Fără el modulul nu face nimic.

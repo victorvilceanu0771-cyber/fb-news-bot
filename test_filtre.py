@@ -283,6 +283,33 @@ def test_preluat_din_finanalytix():
     assert sc("Polițiștii au descins la un restaurant din Capitală într-un dosar de înșelăciune") == 0
 
 
+def test_telegram_abonare_si_filtru(tmp_path, monkeypatch):
+    import telegram_bot as tg
+    monkeypatch.setattr(tg, "TOKEN", "123:test")
+    monkeypatch.setattr(tg, "STATE", tmp_path / "telegram.json")
+    subs = {}
+    priv = {"id": 11, "type": "private"}
+    acts = tg.handle({"message": {"chat": priv, "text": "/start"}}, subs)
+    assert acts[0][0] == "menu" and subs == {}
+    tg.handle({"callback_query": {"id": "c1", "data": "sub:ro", "message": {"chat": priv, "message_id": 5}}}, subs)
+    tg.handle({"callback_query": {"id": "c2", "data": "sub:world",
+                                  "message": {"chat": {"id": 22, "type": "private"}, "message_id": 6}}}, subs)
+    tg.handle({"callback_query": {"id": "c3", "data": "sub:all",
+                                  "message": {"chat": {"id": 33, "type": "private"}, "message_id": 7}}}, subs)
+    # grupurile și datele străine sunt ignorate
+    tg.handle({"message": {"chat": {"id": -5, "type": "group"}, "text": "/start"}}, subs)
+    tg.handle({"callback_query": {"id": "c4", "data": "sub:hack", "message": {"chat": priv, "message_id": 5}}}, subs)
+    assert subs == {"11": "ro", "22": "world", "33": "all"}
+    assert sorted(tg.recipients(subs, "ro")) == ["11", "33"]
+    assert sorted(tg.recipients(subs, "world")) == ["22", "33"]
+    tg.handle({"message": {"chat": priv, "text": "/stop"}}, subs)
+    assert "11" not in subs
+    # starea e salvată criptat: ID-urile nu apar în clar
+    tg.save({"offset": 9, "subs": subs})
+    raw = (tmp_path / "telegram.json").read_text()
+    assert "subs" not in raw and "world" not in raw and tg.load()["subs"] == subs
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

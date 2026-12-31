@@ -3,3 +3,4 @@ requests>=2.31
 tzdata
 pypdf>=4.2
 matplotlib>=3.8
+cryptography>=42

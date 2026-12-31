@@ -53,6 +53,7 @@ import bvbevents
 import stiai
 import citate
 import grafice
+import telegram_bot
 import titluri
 import cifre
 import rapoarte
@@ -1246,6 +1247,10 @@ def run_bvb_events(posted: list[str]) -> None:
     extras.append_log({"ts": time.time(), "kind": f"bvb-{kind}", "title": text.splitlines()[0], "source": "bvb.ro",
                        "text": text, "post_id": pid})
     log(f"[evenimente BVB] publicat ({kind}): {pid}")
+    try:
+        telegram_bot.notify("ro", message, log)
+    except Exception as exc:
+        log(f"[telegram] eroare la trimitere: {exc}")
 
 
 def run_reports(posted: list[str], force: list[str]) -> None:
@@ -1384,6 +1389,11 @@ def _main() -> int:
 
     if PAGE_TOKEN:
         resolve_page_token()
+
+    try:
+        telegram_bot.process_updates(log, DRY_RUN)
+    except Exception as exc:
+        log(f"[telegram] eroare la citirea mesajelor: {exc}")
 
     hour_ro = ro_dt().hour
     if not (ACTIVE_FROM <= hour_ro < ACTIVE_TO) and not DRY_RUN:
@@ -1572,6 +1582,10 @@ def _main() -> int:
                                "category": p["category"], "region": p["region"], "link": p["link"],
                                "detail": max(detail_score(m) for m in p.get("members", [p])),
                                "text": text, "post_id": post_id})
+            try:
+                telegram_bot.notify(p["region"], message, log)
+            except Exception as exc:
+                log(f"[telegram] eroare la trimitere: {exc}")
         except Exception as exc:
             errors += 1
             log(f"EROARE la publicare: {exc}")
