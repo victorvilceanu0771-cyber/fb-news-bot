@@ -43,7 +43,7 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
           EXTRAS_FORCE: ${{ github.event.inputs.extras || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.VILCEANUFINANTEBOT }}
         run: python news_bot.py
 
       - name: Salvează istoricul postărilor
