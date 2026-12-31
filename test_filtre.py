@@ -289,25 +289,56 @@ def test_telegram_abonare_si_filtru(tmp_path, monkeypatch):
     monkeypatch.setattr(tg, "STATE", tmp_path / "telegram.json")
     subs = {}
     priv = {"id": 11, "type": "private"}
+
+    def press(cid, data):
+        return tg.handle({"callback_query": {"id": "c", "data": data,
+                                             "message": {"chat": {"id": cid, "type": "private"}, "message_id": 5}}},
+                         subs)
+
     acts = tg.handle({"message": {"chat": priv, "text": "/start"}}, subs)
     assert acts[0][0] == "menu" and subs == {}
-    tg.handle({"callback_query": {"id": "c1", "data": "sub:ro", "message": {"chat": priv, "message_id": 5}}}, subs)
-    tg.handle({"callback_query": {"id": "c2", "data": "sub:world",
-                                  "message": {"chat": {"id": 22, "type": "private"}, "message_id": 6}}}, subs)
-    tg.handle({"callback_query": {"id": "c3", "data": "sub:all",
-                                  "message": {"chat": {"id": 33, "type": "private"}, "message_id": 7}}}, subs)
+    # bife multiple: România + Educație
+    a1 = press(11, "sub:t:ro")
+    assert ("backfill", 11, ["ro"]) in a1
+    a2 = press(11, "sub:t:edu")
+    assert not any(a[0] == "backfill" for a in a2)  # educația nu are știri de recuperat
+    assert subs["11"] == ["ro", "edu"]
+    press(11, "sub:t:ro")  # debifare
+    assert subs["11"] == ["edu"]
+    press(22, "sub:world")  # buton din meniul vechi
+    press(33, "sub:all")
+    subs["44"] = "ro"  # format vechi salvat
     # grupurile și datele străine sunt ignorate
     tg.handle({"message": {"chat": {"id": -5, "type": "group"}, "text": "/start"}}, subs)
-    tg.handle({"callback_query": {"id": "c4", "data": "sub:hack", "message": {"chat": priv, "message_id": 5}}}, subs)
-    assert subs == {"11": "ro", "22": "world", "33": "all"}
-    assert sorted(tg.recipients(subs, "ro")) == ["11", "33"]
+    press(11, "sub:t:hack")
+    assert subs["11"] == ["edu"] and subs["22"] == ["world"] and subs["33"] == ["ro", "world", "edu"]
+    assert sorted(tg.recipients(subs, "ro")) == ["33", "44"]
     assert sorted(tg.recipients(subs, "world")) == ["22", "33"]
-    tg.handle({"message": {"chat": priv, "text": "/stop"}}, subs)
+    assert sorted(tg.recipients(subs, "edu")) == ["11", "33"]
+    press(11, "sub:t:edu")  # ultima bifă scoasă = dezabonare
     assert "11" not in subs
-    # starea e salvată criptat: ID-urile nu apar în clar
+    tg.handle({"message": {"chat": {"id": 22, "type": "private"}, "text": "/stop"}}, subs)
+    assert "22" not in subs
+    # starea e salvată criptat: alegerile nu apar în clar
     tg.save({"offset": 9, "subs": subs})
     raw = (tmp_path / "telegram.json").read_text()
     assert "subs" not in raw and "world" not in raw and tg.load()["subs"] == subs
+
+
+def test_telegram_ultimele_stiri(monkeypatch):
+    import news_bot as nb
+    log = [
+        {"kind": "news", "post_id": "1", "region": "ro", "text": "Știre RO veche", "source": "ZF", "link": "https://a"},
+        {"kind": "revista", "post_id": "2", "text": "Revista"},
+        {"kind": "news", "post_id": "3", "region": "world", "text": "Știre externă", "message": "MESAJ EXTERN"},
+        {"kind": "news", "post_id": "4", "region": "ro", "text": "Știre RO nouă", "message": "MESAJ RO"},
+        {"kind": "rejected", "region": "ro", "text": "respinsă"},
+    ]
+    monkeypatch.setattr(nb.extras, "load_log", lambda: log)
+    ro = nb.recent_news_messages({"ro"}, 3)
+    assert ro[-1] == "MESAJ RO" and "Știre RO veche" in ro[0] and "📰 Sursa: ZF" in ro[0] and len(ro) == 2
+    assert nb.recent_news_messages({"world"}, 3) == ["MESAJ EXTERN"]
+    assert nb.recent_news_messages({"ro", "world"}, 2) == ["MESAJ EXTERN", "MESAJ RO"]
 
 
 def test_citatul_zilei():

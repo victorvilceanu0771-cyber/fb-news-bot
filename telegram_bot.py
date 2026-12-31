@@ -1,10 +1,10 @@
-"""Notificări Telegram cu filtru ales de abonat: știri din România/BVB, externe sau toate.
+"""Notificări Telegram cu filtru ales de abonat: știri din România/BVB, externe și/sau educație și rezumate.
 
 Cum funcționează (fără server, în aceeași rulare GitHub Actions la 5 minute):
 - la fiecare rulare citim mesajele noi trimise botului (getUpdates) și răspundem la
   /start, /setari, /stop și la apăsarea butoanelor;
-- după fiecare știre publicată pe Pagină, trimitem același text abonaților care au ales
-  categoria ei.
+- după fiecare postare pe Pagină, trimitem același text abonaților care au bifat categoria ei;
+- cine bifează o categorie de știri primește imediat ultimele 3 știri publicate din ea.
 
 Date personale: păstrăm doar ID-ul conversației Telegram și alegerea făcută, criptate în
 telegram.json cu o cheie derivată din TELEGRAM_BOT_TOKEN (secret GitHub). /stop le șterge.
@@ -25,17 +25,20 @@ TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 STATE = Path(__file__).with_name("telegram.json")
 API = "https://api.telegram.org/bot{token}/{method}"
 
-CHOICES = {
+CATS = {
     "ro": "🇷🇴 România / BVB",
     "world": "🌍 Externe",
-    "all": "📰 Toate știrile",
+    "edu": "📚 Educație și rezumate",
 }
-PRIVACY = ("Păstrăm doar ID-ul acestei conversații și alegerea ta, ca să-ți putem trimite știrile. "
+CAT_HELP = ("🇷🇴 știri din România și de la BVB · 🌍 știri externe · 📚 revista presei, lecția zilei, "
+            "calendarul, topurile BVB și alte rezumate")
+PRIVACY = ("Păstrăm doar ID-ul acestei conversații și alegerile tale, ca să-ți putem trimite știrile. "
            "Trimite /stop oricând și le ștergem.")
-WELCOME = ("Bun venit! Aici primești știrile publicate pe Pagina „Victor Vîlceanu finanțe”, "
-           "fiecare cu sursa ei. Nu conțin recomandări de investiții.\n\n"
-           "Alege ce știri vrei să primești:")
+WELCOME = ("Bun venit! Aici primești postările de pe Pagina „Victor Vîlceanu finanțe”, "
+           "fiecare cu sursa ei. Nu conțin recomandări de investiții.")
+ASK = "Apasă pe categorii ca să le bifezi sau să le debifezi (poți alege mai multe):"
 FOOTER = "\n\n⚙️ Schimbă ce primești: /setari · Oprește: /stop"
+BACKFILL_N = 3
 
 
 def enabled() -> bool:
@@ -82,61 +85,89 @@ def _call(method: str, **params) -> dict:
     return data
 
 
-def _keyboard(current: str | None = None) -> dict:
-    rows = [[{"text": ("✅ " if k == current else "") + v, "callback_data": f"sub:{k}"}] for k, v in CHOICES.items()]
+def norm(v) -> list[str]:
+    """Alegerea salvată: listă de categorii (compatibil cu formatul vechi „ro”/„world”/„all”)."""
+    if v == "all":
+        return list(CATS)
+    if isinstance(v, str):
+        return [v] if v in CATS else []
+    return [c for c in CATS if c in (v or [])]
+
+
+def _keyboard(current: list[str]) -> dict:
+    rows = [[{"text": ("✅ " if k in current else "▫️ ") + v, "callback_data": f"sub:t:{k}"}] for k, v in CATS.items()]
+    rows.append([{"text": "📰 Toate", "callback_data": "sub:all"}])
     if current:
         rows.append([{"text": "🔕 Oprește notificările", "callback_data": "sub:stop"}])
     return {"inline_keyboard": rows}
 
 
-def _send_menu(chat_id: int, current: str | None, intro: str) -> None:
-    text = intro + ("" if current else "\n\n" + PRIVACY)
-    if current:
-        text += f"\n\nAcum primești: {CHOICES[current]}."
-    _call("sendMessage", chat_id=chat_id, text=text, reply_markup=_keyboard(current))
+def _status(current: list[str]) -> str:
+    if not current:
+        return "Momentan nu primești nimic."
+    return "Acum primești: " + ", ".join(CATS[c] for c in current) + "."
 
 
-def _set(subs: dict, chat_id: int, choice: str) -> str:
-    if choice == "stop":
-        subs.pop(str(chat_id), None)
-        return "Gata, nu mai primești notificări, iar datele tale au fost șterse. Trimite /start ca să revii."
-    subs[str(chat_id)] = choice
-    return f"Gata! Vei primi: {CHOICES[choice]}." + FOOTER
+def menu_text(current: list[str], intro: str = "") -> str:
+    parts = [intro] if intro else []
+    parts += [ASK, CAT_HELP, _status(current)]
+    if not current:
+        parts.append(PRIVACY)
+    return "\n\n".join(parts)
 
 
 def handle(update: dict, subs: dict) -> list[tuple]:
-    """Întoarce acțiunile de făcut (pentru teste): ('menu', chat, current, intro) / ('text', chat, mesaj)
-    / ('answer', callback_id, chat, message_id, mesaj)."""
-    out = []
+    """Întoarce acțiunile de făcut: ('menu', chat, text, tastatură) / ('text', chat, mesaj)
+    / ('answer', callback_id) / ('edit', chat, message_id, text, tastatură) / ('backfill', chat, categorii)."""
     if "callback_query" in update:
         cq = update["callback_query"]
         msg = cq.get("message") or {}
         chat = msg.get("chat") or {}
         data = cq.get("data", "")
+        out = [("answer", cq.get("id"))]
         if chat.get("type") != "private" or not data.startswith("sub:"):
-            return [("answer", cq.get("id"), None, None, None)]
-        choice = data[4:]
-        if choice not in CHOICES and choice != "stop":
-            return [("answer", cq.get("id"), None, None, None)]
-        out.append(("answer", cq.get("id"), chat["id"], msg.get("message_id"), _set(subs, chat["id"], choice)))
+            return out
+        cid = chat["id"]
+        before = norm(subs.get(str(cid)))
+        cmd = data[4:]
+        if cmd == "stop":
+            subs.pop(str(cid), None)
+            out.append(("edit", cid, msg.get("message_id"),
+                        "Gata, nu mai primești notificări, iar datele tale au fost șterse. Trimite /start ca să revii.",
+                        None))
+            return out
+        if cmd == "all":
+            after = list(CATS)
+        else:
+            cat = cmd[2:] if cmd.startswith("t:") else cmd  # „sub:ro” = butoanele din meniul vechi
+            if cat not in CATS:
+                return out
+            after = [c for c in CATS if (c in before) != (c == cat)]
+        if after:
+            subs[str(cid)] = after
+        else:
+            subs.pop(str(cid), None)
+        out.append(("edit", cid, msg.get("message_id"), menu_text(after) + (FOOTER if after else ""), _keyboard(after)))
+        added = [c for c in after if c not in before and c in ("ro", "world")]
+        if added:
+            out.append(("backfill", cid, added))
         return out
     msg = update.get("message") or {}
     chat = msg.get("chat") or {}
     if chat.get("type") != "private":
-        return out
+        return []
     text = (msg.get("text") or "").strip().lower().split("@")[0]
     cid = chat["id"]
-    current = subs.get(str(cid))
+    current = norm(subs.get(str(cid)))
     if text in ("/stop", "stop"):
-        out.append(("text", cid, _set(subs, cid, "stop")))
-    elif text in ("/setari", "/setări", "/settings"):
-        out.append(("menu", cid, current, "Ce știri vrei să primești?"))
-    else:  # /start sau orice alt mesaj
-        out.append(("menu", cid, current, WELCOME if not current else "Ce știri vrei să primești?"))
-    return out
+        subs.pop(str(cid), None)
+        return [("text", cid, "Gata, nu mai primești notificări, iar datele tale au fost șterse. "
+                              "Trimite /start ca să revii.")]
+    intro = "" if current or text in ("/setari", "/setări", "/settings") else WELCOME
+    return [("menu", cid, menu_text(current, intro), _keyboard(current))]
 
 
-def process_updates(log=print, dry_run: bool = False) -> None:
+def process_updates(log=print, dry_run: bool = False, recent=None) -> None:
     """Citește mesajele noi trimise botului și actualizează abonații."""
     if not TOKEN or dry_run:
         return
@@ -166,32 +197,61 @@ def process_updates(log=print, dry_run: bool = False) -> None:
         for act in handle(upd, data["subs"]):
             n += 1
             if act[0] == "menu":
-                _send_menu(act[1], act[2], act[3])
+                _call("sendMessage", chat_id=act[1], text=act[2], reply_markup=act[3])
             elif act[0] == "text":
                 _call("sendMessage", chat_id=act[1], text=act[2])
             elif act[0] == "answer":
                 _call("answerCallbackQuery", callback_query_id=act[1])
-                if act[2] is not None:
-                    _call("editMessageText", chat_id=act[2], message_id=act[3], text=act[4])
+            elif act[0] == "edit":
+                params = {"chat_id": act[1], "message_id": act[2], "text": act[3]}
+                if act[4]:
+                    params["reply_markup"] = act[4]
+                _call("editMessageText", **params)
+            elif act[0] == "backfill" and recent:
+                try:
+                    msgs = recent(set(act[2]), BACKFILL_N)
+                except Exception as exc:
+                    log(f"[telegram] nu am putut citi ultimele știri: {exc}")
+                    msgs = []
+                if msgs:
+                    _call("sendMessage", chat_id=act[1], text=f"🕘 Ultimele {len(msgs)} știri publicate din categoria aleasă:")
+                for m in msgs:
+                    _call("sendMessage", chat_id=act[1], text=m[:4000])
+                    time.sleep(0.05)
     save(data)
     if n:
         log(f"[telegram] {n} cereri procesate; abonați: {len(data['subs'])}")
 
 
-def recipients(subs: dict, region: str) -> list[str]:
-    want = "ro" if region == "ro" else "world"
-    return [cid for cid, choice in subs.items() if choice in ("all", want)]
+def recipients(subs: dict, cat: str) -> list[str]:
+    return [cid for cid, v in subs.items() if cat in norm(v)]
 
 
-def notify(region: str, message: str, log=print, dry_run: bool = False) -> int:
-    """Trimite știrea abonaților care au ales categoria ei. region: 'ro' sau 'world'."""
+def _send_photo(cid: int, image: bytes, caption: str) -> dict:
+    data = {"chat_id": cid}
+    if len(caption) <= 1024:
+        data["caption"] = caption
+    resp = requests.post(API.format(token=TOKEN, method="sendPhoto"), data=data,
+                         files={"photo": ("grafic.png", image, "image/png")}, timeout=60)
+    try:
+        r = resp.json()
+    except ValueError:
+        r = {"ok": False}
+    r["_status"] = resp.status_code
+    if r.get("ok") and "caption" not in data:
+        r = _call("sendMessage", chat_id=cid, text=caption)
+    return r
+
+
+def notify(cat: str, message: str, log=print, dry_run: bool = False, image: bytes | None = None) -> int:
+    """Trimite postarea abonaților care au ales categoria ei: 'ro', 'world' (știri) sau 'edu'."""
     if not TOKEN or dry_run:
         return 0
     data = load(log)
     sent, gone = 0, []
-    text = message[:4000] + FOOTER
-    for cid in recipients(data["subs"], region):
-        r = _call("sendMessage", chat_id=int(cid), text=text)
+    text = message[:3900] + FOOTER
+    for cid in recipients(data["subs"], cat):
+        r = _send_photo(int(cid), image, text) if image else _call("sendMessage", chat_id=int(cid), text=text)
         if r.get("ok"):
             sent += 1
         elif r.get("_status") == 403:  # abonatul a blocat botul
@@ -204,5 +264,5 @@ def notify(region: str, message: str, log=print, dry_run: bool = False) -> int:
     if gone:
         save(data)
     if sent or gone:
-        log(f"[telegram] trimis la {sent} abonați ({region}); eliminați {len(gone)} care au blocat botul")
+        log(f"[telegram] trimis la {sent} abonați ({cat}); eliminați {len(gone)} care au blocat botul")
     return sent

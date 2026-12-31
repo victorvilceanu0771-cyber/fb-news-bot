@@ -861,7 +861,18 @@ def write_post(p: dict) -> tuple[str, str]:
 
 # ---------- Facebook ----------
 
-def publish(message: str, link: str) -> str:
+def _telegram(cat, message: str, image: bytes | None = None) -> None:
+    """Trimite postarea și abonaților Telegram care au bifat categoria ei (cat=None: nu trimite)."""
+    if not cat:
+        return
+    try:
+        telegram_bot.notify(cat, message, log, image=image)
+    except Exception as exc:
+        log(f"[telegram] eroare la trimitere: {exc}")
+
+
+def publish(message: str, link: str, tg: str | None = "edu") -> str:
+    """Publică pe Pagină. `tg`: categoria Telegram a postării („ro”, „world”, „edu” sau None)."""
     url = f"https://graph.facebook.com/{GRAPH_VERSION}/{PAGE_ID}/feed"
     data = {"message": message, "access_token": PAGE_TOKEN}
     if link:
@@ -870,16 +881,18 @@ def publish(message: str, link: str) -> str:
     data = resp.json()
     if resp.status_code != 200 or "id" not in data:
         raise RuntimeError(f"Graph API {resp.status_code}: {data.get('error', data)}")
+    _telegram(tg, message)
     return data["id"]
 
 
-def publish_photo(image: bytes, caption: str) -> str:
+def publish_photo(image: bytes, caption: str, tg: str | None = "edu") -> str:
     url = f"https://graph.facebook.com/{GRAPH_VERSION}/{PAGE_ID}/photos"
     resp = requests.post(url, data={"caption": caption, "access_token": PAGE_TOKEN},
                          files={"source": ("cifrele-lunii.png", image, "image/png")}, timeout=60)
     data = resp.json()
     if resp.status_code != 200 or not (data.get("post_id") or data.get("id")):
         raise RuntimeError(f"Graph API {resp.status_code}: {data.get('error', data)}")
+    _telegram(tg, caption, image)
     return data.get("post_id") or data["id"]
 
 
@@ -1196,7 +1209,7 @@ def run_citat(posted: list[str], key: str) -> None:
         alerts.raise_alert("CITAT", "Postarea „Citatul zilei” n-a putut fi editată; botul a creat una nouă, "
                                     "care trebuie evidențiată din nou pe Pagină.", log)
     try:
-        pid = publish(text, None)
+        pid = publish(text, None, tg=None)
     except Exception as exc:
         log(f"[citat] nu am publicat: {exc}")
         return
@@ -1238,7 +1251,7 @@ def run_bvb_events(posted: list[str]) -> None:
         log(f"[evenimente BVB] DRY RUN ({kind}):\n{message}")
         return
     try:
-        pid = publish(message, None)
+        pid = publish(message, None, tg="ro")
     except Exception as exc:
         log(f"[evenimente BVB] nu am publicat: {exc}")
         bvbevents.mark(key, kind, False)
@@ -1247,10 +1260,6 @@ def run_bvb_events(posted: list[str]) -> None:
     extras.append_log({"ts": time.time(), "kind": f"bvb-{kind}", "title": text.splitlines()[0], "source": "bvb.ro",
                        "text": text, "post_id": pid})
     log(f"[evenimente BVB] publicat ({kind}): {pid}")
-    try:
-        telegram_bot.notify("ro", message, log)
-    except Exception as exc:
-        log(f"[telegram] eroare la trimitere: {exc}")
 
 
 def run_reports(posted: list[str], force: list[str]) -> None:
@@ -1382,6 +1391,23 @@ def main() -> int:
     return rc
 
 
+def recent_news_messages(cats: set[str], n: int) -> list[str]:
+    """Ultimele `n` știri publicate pe Pagină din categoriile date („ro”/„world”), cu textul integral."""
+    out = []
+    entries = extras.load_log()
+    for e in reversed(entries):
+        if e.get("kind") != "news" or not e.get("post_id") or not e.get("text"):
+            continue
+        if ("ro" if e.get("region") == "ro" else "world") not in cats:
+            continue
+        msg = e.get("message") or (f"{e['text']}\n\n📰 Sursa: {e.get('source', '')}\n🔗 {e.get('link', '')}"
+                                   f"\n\n{AI_NOTE}\n{DISCLAIMER}")
+        out.append(msg)
+        if len(out) >= n:
+            break
+    return out[::-1]
+
+
 def _main() -> int:
     if not DRY_RUN and not PAGE_TOKEN:
         log("Lipsește FB_PAGE_TOKEN (sau rulează cu DRY_RUN=1).")
@@ -1391,7 +1417,7 @@ def _main() -> int:
         resolve_page_token()
 
     try:
-        telegram_bot.process_updates(log, DRY_RUN)
+        telegram_bot.process_updates(log, DRY_RUN, recent=recent_news_messages)
     except Exception as exc:
         log(f"[telegram] eroare la citirea mesajelor: {exc}")
 
@@ -1566,7 +1592,7 @@ def _main() -> int:
             published += 1
             continue
         try:
-            post_id = publish(message, p["link"])
+            post_id = publish(message, p["link"], tg="ro" if p["region"] == "ro" else "world")
             published += 1
             alerts.resolve_alert(alerts.NO_POSTS, log=log)
             alerts.resolve_alert(alerts.PUBLISH_FAIL, log=log)
@@ -1581,11 +1607,7 @@ def _main() -> int:
                                "headline": text.splitlines()[0].strip(), "score": p["score"],
                                "category": p["category"], "region": p["region"], "link": p["link"],
                                "detail": max(detail_score(m) for m in p.get("members", [p])),
-                               "text": text, "post_id": post_id})
-            try:
-                telegram_bot.notify(p["region"], message, log)
-            except Exception as exc:
-                log(f"[telegram] eroare la trimitere: {exc}")
+                               "text": text, "message": message, "post_id": post_id})
         except Exception as exc:
             errors += 1
             log(f"EROARE la publicare: {exc}")

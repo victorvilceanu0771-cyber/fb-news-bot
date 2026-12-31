@@ -132,12 +132,20 @@ Teste manuale: Actions → Run workflow → `extras` = `revista`, `calendar`, `z
 - **Întrebări pentru comentarii** la lecția zilnică și la „Știai că?”.
 - **Bilanțul anului** pe 31 decembrie (15:00–21:00): indicii BVB de la începutul anului și cursul EUR/RON BNR, cu grafic (`cifre.year_post`).
 
-## Notificări Telegram cu filtru (BVB / externe / toate)
+## Notificări Telegram cu filtru (BVB / externe / educație)
 
-Modulul `telegram_bot.py` trimite fiecare știre publicată pe Pagină și abonaților unui bot Telegram,
-după categoria aleasă de fiecare: 🇷🇴 România / BVB, 🌍 Externe sau 📰 Toate.
+Modulul `telegram_bot.py` trimite postările de pe Pagină și abonaților botului @VilceanuFinanteBot,
+după categoriile bifate de fiecare (se pot bifa mai multe):
 
-- Abonatul scrie botului `/start`, apasă un buton; `/setari` schimbă alegerea, `/stop` oprește și șterge datele.
+- 🇷🇴 România / BVB — știrile din România și evenimentele emitenților BVB;
+- 🌍 Externe — știrile internaționale;
+- 📚 Educație și rezumate — revista presei, lecția zilei, calendarul, topurile BVB, „Știai că…”, bilanțuri (cu grafice).
+
+Detalii:
+- Abonatul scrie `/start` și bifează categorii; `/setari` schimbă alegerea, `/stop` oprește și șterge datele.
+- Când bifează o categorie de știri, primește imediat ultimele 3 știri publicate din ea.
 - Răspunsurile vin la următoarea rulare (cel mult ~5 minute, între 07:00 și 22:00).
-- Se păstrează doar ID-ul conversației și alegerea, criptate în `telegram.json` cu o cheie derivată din token.
-- Activare: secretul `TELEGRAM_BOT_TOKEN` în Settings → Secrets and variables → Actions. Fără el modulul nu face nimic.
+- Fiecare postare publicată pe Pagină cu `publish()`/`publish_photo()` ajunge pe Telegram în categoria dată de
+  argumentul `tg` (implicit „edu”; știrile folosesc regiunea, citatul fixat nu se trimite).
+- Se păstrează doar ID-ul conversației și alegerile, criptate în `telegram.json` cu o cheie derivată din token.
+- Activare: secretul `TELEGRAM_BOT_TOKEN` (sau `VILCEANUFINANTEBOT`) în Settings → Secrets and variables → Actions.
