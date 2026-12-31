@@ -153,8 +153,15 @@ def process_updates(log=print, dry_run: bool = False) -> None:
     if not res.get("ok"):
         log(f"[telegram] getUpdates: {res.get('description')}")
         return
+    updates = res.get("result", [])
+    if not data.get("me_logged") or updates:
+        me = _call("getMe").get("result") or {}
+        hook = _call("getWebhookInfo").get("result") or {}
+        log(f"[telegram] bot @{me.get('username')}: {len(updates)} mesaje noi; "
+            f"webhook={'da' if hook.get('url') else 'nu'}, în așteptare={hook.get('pending_update_count')}")
+        data["me_logged"] = 1
     n = 0
-    for upd in res.get("result", []):
+    for upd in updates:
         data["offset"] = upd["update_id"] + 1
         for act in handle(upd, data["subs"]):
             n += 1
