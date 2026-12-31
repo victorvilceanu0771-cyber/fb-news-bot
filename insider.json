@@ -250,5 +250,14 @@
   "ts": 1798653600.0,
   "pdf": "https://m.bvb.ro/info/Raportari/FOJE/FOJE_20261230112225_FOJE---Raport-Curent-30-12-2026-Tranzactii-PDMR.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/FOJE-Tranzactii-management-art-19-Reg-UE-596-2014/31826"
+ },
+ "/FinancialInstruments/SelectedData/NewsItem/RMAH-Tranzactii-management-art-19-Reg-UE-596-2014/1AD6C": {
+  "symbol": "RMAH",
+  "company": "FARMACEUTICA REMEDIA SA",
+  "desc": "Tranzactii management - art. 19 Reg. (UE) 596/2014",
+  "date": "31.12.2026",
+  "ts": 1798721640.0,
+  "pdf": "https://m.bvb.ro/infocont/infocont26/RMAH_20261231125110_RMAH-Raport-tranzactii-31-12-2026-CR---RO.pdf",
+  "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/RMAH-Tranzactii-management-art-19-Reg-UE-596-2014/1AD6C"
  }
 }
