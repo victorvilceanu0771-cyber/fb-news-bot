@@ -207,7 +207,7 @@ def load_state() -> list[str]:
 
 
 def save_state(keys: list[str]) -> None:
-    durable = ("fh:", "tm:", "lc:")  # urmăritori, termeni și lecții deja publicate: nu se taie
+    durable = ("fh:", "tm:", "lc:", "an:")  # urmăritori, termeni, lecții, anunțuri deja publicate: nu se taie
     keep = [k for k in keys if k.startswith(durable)]
     rest = [k for k in keys if not k.startswith(durable)]
     STATE_FILE.write_text(json.dumps(keep + rest[-STATE_KEEP:], ensure_ascii=False, indent=0), encoding="utf-8")
@@ -1262,6 +1262,35 @@ def run_bvb_events(posted: list[str]) -> None:
     log(f"[evenimente BVB] publicat ({kind}): {pid}")
 
 
+def run_anunturi(posted: list[str]) -> None:
+    """Publică o singură dată fiecare anunț din anunturi.json (textul e aprobat în prealabil de administrator)."""
+    try:
+        items = json.loads(Path(__file__).with_name("anunturi.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    for a in items:
+        key = f"an:{a.get('id')}"
+        if not a.get("id") or not a.get("text") or key in posted:
+            continue
+        bad = violates_no_advice(a["text"])
+        if bad:
+            log(f"[anunț] {a['id']}: formulări de tip recomandare ({', '.join(bad)}); nu public.")
+            continue
+        if DRY_RUN:
+            log(f"[anunț] DRY RUN {a['id']}:\n{a['text']}")
+            continue
+        try:
+            pid = publish(a["text"], a.get("link"), tg=None)
+        except Exception as exc:
+            log(f"[anunț] {a['id']} nu a fost publicat: {exc}")
+            continue
+        posted.append(key)
+        extras.append_log({"ts": time.time(), "kind": "anunt", "title": a["text"].splitlines()[0],
+                           "source": "", "text": a["text"], "post_id": pid})
+        log(f"[anunț] publicat {a['id']}: {pid}")
+        return  # cel mult un anunț pe rulare
+
+
 def run_reports(posted: list[str], force: list[str]) -> None:
     now = ro_dt()
     today = now.strftime("%Y-%m-%d")
@@ -1337,6 +1366,8 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     # rezultate financiare, convocări AGA, oferte publice: la publicarea raportului, 08:00–21:00
     if 8 * 60 <= hm < 21 * 60 or "evenimente" in force:
         run_bvb_events(posted)
+    # anunțuri unice aprobate de administrator (anunturi.json): fiecare publicat o singură dată
+    run_anunturi(posted)
     # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
     week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
     key = f"x:topbvb:{week}"

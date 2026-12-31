@@ -341,6 +341,18 @@ def test_telegram_ultimele_stiri(monkeypatch):
     assert nb.recent_news_messages({"ro", "world"}, 2) == ["MESAJ EXTERN", "MESAJ RO"]
 
 
+def test_anunt_o_singura_data(monkeypatch):
+    import news_bot as nb
+    calls = []
+    monkeypatch.setattr(nb, "DRY_RUN", False)
+    monkeypatch.setattr(nb, "publish", lambda text, link, tg="edu": calls.append((link, tg)) or "p1")
+    monkeypatch.setattr(nb.extras, "append_log", lambda e: None)
+    posted = []
+    nb.run_anunturi(posted)
+    nb.run_anunturi(posted)
+    assert calls == [("https://t.me/VilceanuFinanteBot", None)] and "an:telegram-bot-2026-12" in posted
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
