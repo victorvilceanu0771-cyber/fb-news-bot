@@ -259,5 +259,14 @@
   "ts": 1798721640.0,
   "pdf": "https://m.bvb.ro/infocont/infocont26/RMAH_20261231125110_RMAH-Raport-tranzactii-31-12-2026-CR---RO.pdf",
   "url": "https://m.bvb.ro/FinancialInstruments/SelectedData/NewsItem/RMAH-Tranzactii-management-art-19-Reg-UE-596-2014/1AD6C"
+ },
+ "SIEP ROSIEPACNOR3|31.12.2026 15:45|Raport curent 31.12.2026 (Notificare prag detineri/vot; Tranzactii management - art. 19 Reg. (UE) 596/2014)": {
+  "symbol": "SIEP",
+  "company": "SINTER REF SA AZUGA",
+  "desc": "Raport curent 31.12.2026 (Notificare prag detineri/vot; Tranzactii management - art. 19 Reg. (UE) 596/2014)",
+  "date": "31.12.2026",
+  "ts": 1798731900.0,
+  "pdf": "https://m.bvb.ro/info/Raportari/SIEP/SIEP-Raport_curent_31122026_notificare_detineri.pdf",
+  "url": ""
  }
 }
