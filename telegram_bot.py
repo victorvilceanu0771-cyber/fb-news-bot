@@ -38,7 +38,15 @@ PRIVACY = ("Păstrăm doar ID-ul acestei conversații și alegerile tale, ca să
 WELCOME = ("Bun venit! Aici primești postările de pe Pagina „Victor Vîlceanu finanțe”, "
            "fiecare cu sursa ei. Nu conțin recomandări de investiții.")
 ASK = "Apasă pe categorii ca să le bifezi sau să le debifezi (poți alege mai multe):"
-FOOTER = "\n\n⚙️ Schimbă ce primești: /setari · Oprește: /stop"
+FOOTER = "\n\n⚙️ Schimbi ce primești sau renunți din butoanele de jos (sau /setari, /stop)."
+BTN_CHANGE = "⚙️ Schimbă ce primesc"
+BTN_STOP = "🔕 Renunț la abonare"
+# tastatura fixă de sub câmpul de mesaj, vizibilă abonaților tot timpul
+REPLY_KB = {"keyboard": [[{"text": BTN_CHANGE}, {"text": BTN_STOP}]], "resize_keyboard": True, "is_persistent": True}
+REMOVE_KB = {"remove_keyboard": True}
+STOP_TEXT = "Gata, nu mai primești notificări, iar datele tale au fost șterse. Trimite /start ca să revii."
+WELCOME_SUB = ("✅ Te-ai abonat! De acum, butoanele de jos îți permit oricând să schimbi ce primești "
+               "sau să renunți la abonare.")
 BACKFILL_N = 3
 
 
@@ -133,9 +141,12 @@ def handle(update: dict, subs: dict) -> list[tuple]:
         cmd = data[4:]
         if cmd == "stop":
             subs.pop(str(cid), None)
+            out.append(("edit", cid, msg.get("message_id"), "🔕 Abonare anulată.", None))
+            out.append(("text", cid, STOP_TEXT, REMOVE_KB))
+            return out
+        if cmd == "keep":
             out.append(("edit", cid, msg.get("message_id"),
-                        "Gata, nu mai primești notificări, iar datele tale au fost șterse. Trimite /start ca să revii.",
-                        None))
+                        "👍 Rămâi abonat. " + _status(before), None))
             return out
         if cmd == "all":
             after = list(CATS)
@@ -149,6 +160,10 @@ def handle(update: dict, subs: dict) -> list[tuple]:
         else:
             subs.pop(str(cid), None)
         out.append(("edit", cid, msg.get("message_id"), menu_text(after) + (FOOTER if after else ""), _keyboard(after)))
+        if after and not before:
+            out.append(("text", cid, WELCOME_SUB, REPLY_KB))
+        elif before and not after:
+            out.append(("text", cid, STOP_TEXT, REMOVE_KB))
         added = [c for c in after if c not in before and c in ("ro", "world")]
         if added:
             out.append(("backfill", cid, added))
@@ -157,13 +172,21 @@ def handle(update: dict, subs: dict) -> list[tuple]:
     chat = msg.get("chat") or {}
     if chat.get("type") != "private":
         return []
-    text = (msg.get("text") or "").strip().lower().split("@")[0]
+    raw = (msg.get("text") or "").strip()
+    text = raw.lower().split("@")[0]
     cid = chat["id"]
     current = norm(subs.get(str(cid)))
     if text in ("/stop", "stop"):
         subs.pop(str(cid), None)
-        return [("text", cid, "Gata, nu mai primești notificări, iar datele tale au fost șterse. "
-                              "Trimite /start ca să revii.")]
+        return [("text", cid, STOP_TEXT, REMOVE_KB)]
+    if raw == BTN_STOP:
+        if not current:
+            return [("text", cid, "Nu ești abonat. Trimite /start ca să te abonezi.", REMOVE_KB)]
+        return [("menu", cid, "Sigur vrei să renunți la abonare? " + _status(current),
+                 {"inline_keyboard": [[{"text": "Da, renunț", "callback_data": "sub:stop"},
+                                       {"text": "Nu, rămân abonat", "callback_data": "sub:keep"}]]})]
+    if raw == BTN_CHANGE:
+        text = "/setari"
     intro = "" if current or text in ("/setari", "/setări", "/settings") else WELCOME
     return [("menu", cid, menu_text(current, intro), _keyboard(current))]
 
@@ -200,7 +223,10 @@ def process_updates(log=print, dry_run: bool = False, recent=None) -> None:
             if act[0] == "menu":
                 _call("sendMessage", chat_id=act[1], text=act[2], reply_markup=act[3])
             elif act[0] == "text":
-                _call("sendMessage", chat_id=act[1], text=act[2])
+                params = {"chat_id": act[1], "text": act[2]}
+                if len(act) > 3 and act[3]:
+                    params["reply_markup"] = act[3]
+                _call("sendMessage", **params)
             elif act[0] == "answer":
                 _call("answerCallbackQuery", callback_query_id=act[1])
             elif act[0] == "edit":
@@ -217,7 +243,7 @@ def process_updates(log=print, dry_run: bool = False, recent=None) -> None:
                 if msgs:
                     _call("sendMessage", chat_id=act[1], text=f"🕘 Ultimele {len(msgs)} știri publicate din categoria aleasă:")
                 for m in msgs:
-                    _call("sendMessage", chat_id=act[1], text=m[:4000])
+                    _call("sendMessage", chat_id=act[1], text=m[:4000], reply_markup=REPLY_KB)
                     time.sleep(0.05)
     save(data)
     if n:
@@ -229,7 +255,7 @@ def recipients(subs: dict, cat: str) -> list[str]:
 
 
 def _send_photo(cid: int, image: bytes, caption: str) -> dict:
-    data = {"chat_id": cid}
+    data = {"chat_id": cid, "reply_markup": json.dumps(REPLY_KB)}
     if len(caption) <= 1024:
         data["caption"] = caption
     resp = requests.post(API.format(token=TOKEN, method="sendPhoto"), data=data,
@@ -240,7 +266,7 @@ def _send_photo(cid: int, image: bytes, caption: str) -> dict:
         r = {"ok": False}
     r["_status"] = resp.status_code
     if r.get("ok") and "caption" not in data:
-        r = _call("sendMessage", chat_id=cid, text=caption)
+        r = _call("sendMessage", chat_id=cid, text=caption, reply_markup=REPLY_KB)
     return r
 
 
@@ -252,7 +278,8 @@ def notify(cat: str, message: str, log=print, dry_run: bool = False, image: byte
     sent, gone = 0, []
     text = message[:3900] + FOOTER
     for cid in recipients(data["subs"], cat):
-        r = _send_photo(int(cid), image, text) if image else _call("sendMessage", chat_id=int(cid), text=text)
+        r = (_send_photo(int(cid), image, text) if image
+             else _call("sendMessage", chat_id=int(cid), text=text, reply_markup=REPLY_KB))
         if r.get("ok"):
             sent += 1
         elif r.get("_status") == 403:  # abonatul a blocat botul

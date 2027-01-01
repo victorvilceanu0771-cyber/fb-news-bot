@@ -381,6 +381,34 @@ def test_telegram_nota_confidentialitate():
     assert tg.PRIVACY_URL in acts[0][2]
 
 
+def test_telegram_butoane_schimbare_si_renuntare():
+    import telegram_bot as tg
+    subs = {}
+
+    def msg(text):
+        return tg.handle({"message": {"chat": {"id": 9, "type": "private"}, "text": text}}, subs)
+
+    def press(data):
+        return tg.handle({"callback_query": {"id": "c", "data": data,
+                                             "message": {"chat": {"id": 9, "type": "private"}, "message_id": 1}}}, subs)
+
+    a = press("sub:t:world")  # prima abonare: primește tastatura fixă
+    assert ("text", 9, tg.WELCOME_SUB, tg.REPLY_KB) in a and subs["9"] == ["world"]
+    a = msg(tg.BTN_CHANGE)  # butonul „Schimbă ce primesc” deschide meniul cu bife
+    assert a[0][0] == "menu" and "sub:t:ro" in str(a[0][3])
+    a = msg(tg.BTN_STOP)  # butonul „Renunț” cere confirmare, nu dezabonează direct
+    assert a[0][0] == "menu" and "sub:stop" in str(a[0][3]) and subs["9"] == ["world"]
+    a = press("sub:keep")
+    assert subs["9"] == ["world"] and "Rămâi abonat" in a[-1][3]
+    msg(tg.BTN_STOP)
+    a = press("sub:stop")
+    assert "9" not in subs and ("text", 9, tg.STOP_TEXT, tg.REMOVE_KB) in a
+    # debifarea ultimei categorii ascunde și tastatura
+    press("sub:t:edu")
+    a = press("sub:t:edu")
+    assert "9" not in subs and ("text", 9, tg.STOP_TEXT, tg.REMOVE_KB) in a
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
