@@ -409,6 +409,35 @@ def test_telegram_butoane_schimbare_si_renuntare():
     assert "9" not in subs and ("text", 9, tg.STOP_TEXT, tg.REMOVE_KB) in a
 
 
+def test_reclame_doar_marcaje_reale():
+    P = r.is_promo
+    for text in ["NuScale: după ce Nuclearelectrica a renunțat la parteneriatul pentru proiectul de la Doicești",
+                 "Piața de publicitate online a crescut cu 12% în 2026", "Abonamentele la energie se scumpesc",
+                 "Electrica și Enel semnează un parteneriat strategic pentru rețele inteligente"]:
+        assert not P(text), text
+    for text in ["Articol susținut de Banca X: cum economisești", "Material realizat în parteneriat cu Fondul Y",
+                 "(P) Cele mai bune oferte de credit", "Advertorial: investește inteligent", "Conținut sponsorizat",
+                 "Articolul complet este disponibil doar pentru abonați", "Citește mai mult la Profit Insider"]:
+        assert P(text), text
+
+
+def test_video_cu_rezumat_nu_e_penalizat():
+    import time
+    base = {"title": "Stocks Slide as Oil Surges on Fresh War Worries", "source": "Bloomberg Markets",
+            "link": "https://www.bloomberg.com/news/videos/2026-12-31/stocks-slide", "ts": time.time(), "region": "world"}
+    lung = r.score_item(dict(base, summary="US stocks and Treasuries tumbled as crude oil climbed on the last day of "
+                                           "the year, with tensions in the Middle East, doubts over the technology sector and "
+                                           "expectations of Federal Reserve rate hikes. The S&P 500 fell 0.9%."))
+    scurt = r.score_item(dict(base, summary="Markets wrap."))
+    assert not any("Clip video" in x for x in lung["reasons"]) and any("Clip video" in x for x in scurt["reasons"])
+
+
+def test_fereastra_de_dimineata():
+    import news_bot as nb
+    assert nb.max_age_hours(7) == 11 and nb.max_age_hours(8) == 11
+    assert nb.max_age_hours(9) == 8 and nb.max_age_hours(21) == 8
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

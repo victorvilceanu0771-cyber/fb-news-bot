@@ -182,9 +182,17 @@ PRIMARY_FIN = [
 FIN_STEMS = ["acțiun", "actiun", "obligațiun", "obligatiun", "dividend", "dobând", "doband", "inflați",
              "inflati", "randament", "titlur", "bugetar", "fiscal", "bancari", "valutar", "bursier",
              "monetar", "creditar"]
-PROMO = ["profit insider", "abonament", "citește mai mult la", "citeste mai mult la", "dreptul de autor",
-         "legii 8/1996", "abonează-te", "aboneaza-te", "conținut premium", "continut premium",
-         "sponsored", "advertorial", "publicitate", "parteneriat"]
+# marcaje de conținut plătit sau de teaser cu abonament (căutate ca expresii, nu ca bucăți de cuvânt:
+# „parteneriatul pentru centrala de la Doicești” sau „piața de publicitate” sunt știri, nu reclame)
+PROMO_RX = re.compile(
+    r"profit insider|cite[sș]te mai mult la|dreptul de autor|legii 8/1996|aboneaz[aă]-te|con[tț]inut premium"
+    r"|disponibil (doar|numai) (pentru |cu )?abona|doar pentru abona[tț]i|(cu|f[aă]r[aă]) abonament (premium|digital)"
+    r"|\bsponsored\b|\badvertorial\b|\bpaid (post|content|partnership)\b|\bpartner content\b"
+    r"|(articol|material|con[tț]inut|editorial)\w* (sponsorizat|publicitar|pl[aă]tit|comercial)\w*"
+    r"|(articol|material|con[tț]inut)\w* (realizat |sus[tț]inut |oferit )?(de |în |in )?parteneriat (cu|media)"
+    r"|(articol|material|con[tț]inut)\w* sus[tț]inut de|\bp\.?r\.? ?articol|^\s*\(p\)|\(p\)\s*$"
+    r"|\[publicitate\]|\(publicitate\)|^\s*publicitate\s*[:|\-–]",
+    re.I)
 
 
 def is_strictly_financial(text: str, source_tier: str, has_tickers: bool) -> bool:
@@ -280,7 +288,7 @@ PR_NOISE = re.compile(
 
 
 def is_promo(text: str) -> bool:
-    return any(p in text for p in PROMO)
+    return bool(PROMO_RX.search(text or ""))
 
 
 # ---------------------------------------------------------------- 2. clasificare
@@ -554,7 +562,11 @@ def score_item(it: dict, now: float | None = None) -> dict:
     if FIGURES_RE.search(title):
         score += 3
         reasons.append("Cifre concrete în titlu +3")
-    if is_video(it.get("link", "")):
+    # clip video: penalizat doar când nu are un rezumat text verificabil (altfel e tratat ca o știre obișnuită)
+    summ = (it.get("summary") or "").strip()
+    if summ.lower()[:60] == title.lower()[:60]:
+        summ = summ[len(title):]
+    if is_video(it.get("link", "")) and len(summ.strip()) < 150:
         score -= 8
         reasons.append("Clip video, doar rezumat scurt −8")
 

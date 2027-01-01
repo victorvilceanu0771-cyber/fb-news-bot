@@ -153,6 +153,14 @@ def _gemini_call(prompt: str, temperature: float, extra_parts: list | None = Non
 GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v24.0")
 POSTS_PER_RUN = int(os.getenv("POSTS_PER_RUN", "1"))
 MAX_AGE_HOURS = float(os.getenv("MAX_AGE_HOURS", "8"))
+# dimineața (07:00–09:00) recuperăm și știrile apărute cât botul n-a publicat (22:00–07:00):
+# fereastra crește la 11 ore, iar punctele pentru noutate rămân cele reale (o știre veche trece doar dacă e importantă)
+MORNING_MAX_AGE_HOURS = float(os.getenv("MORNING_MAX_AGE_HOURS", "11"))
+
+
+def max_age_hours(hour: int | None = None) -> float:
+    h = ro_dt().hour if hour is None else hour
+    return max(MAX_AGE_HOURS, MORNING_MAX_AGE_HOURS) if 7 <= h < 9 else MAX_AGE_HOURS
 import testprag
 # prag de publicare: 70 din 23.12.2026 (testul 9–22.12 a arătat +90% interacțiuni și +32% persoane atinse pe zi)
 MIN_SCORE = int(os.getenv("MIN_SCORE") or testprag.min_score(70))
@@ -286,7 +294,7 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
                 continue
             ts_struct = e.get("published_parsed") or e.get("updated_parsed")
             ts = min(calendar.timegm(ts_struct), now) if ts_struct else now
-            if now - ts > MAX_AGE_HOURS * 3600:
+            if now - ts > max_age_hours() * 3600:
                 continue
             key = item_key(link, title)
             items.append({
@@ -306,7 +314,7 @@ def fetch_items(feeds: list[dict], seen: set[str]) -> list[dict]:
         (ok if count else empty).append(f"{feed['name']} {count}" if count else feed["name"])
     log(f"Surse cu știri noi ({len(ok)}): " + ", ".join(ok))
     if empty:
-        log(f"Surse fără știri în ultimele {MAX_AGE_HOURS:g}h ({len(empty)}): " + ", ".join(empty))
+        log(f"Surse fără știri în ultimele {max_age_hours():g}h ({len(empty)}): " + ", ".join(empty))
     if failed:
         log(f"Surse care nu au răspuns ({len(failed)}): " + "; ".join(failed))
     FEED_STATS.update(total=len(feeds), failed=failed)
@@ -394,7 +402,8 @@ def pick_candidates(items: list[dict]) -> list[dict]:
         close = [m for m in members if m["score"] >= top["score"] - 15]
         direct = [m for m in close if not m.get("domain")]  # surse citite direct, nu prin Google News
         pool = direct or close
-        best = max(pool, key=lambda m: (detail_score(m), m["score"]))
+        # la egalitate de subiect, linkul postării e un articol text, nu un clip video
+        best = max(pool, key=lambda m: (not relevance.is_video(m.get("link", "")), detail_score(m), m["score"]))
         best = dict(best, score=top["score"], level=top["level"])
         best["members"] = sorted(members, key=lambda m: (m.get("link") != best.get("link"), -detail_score(m)))
         reps.append(best)
