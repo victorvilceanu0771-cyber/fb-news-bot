@@ -32,8 +32,9 @@ CATS = {
 }
 CAT_HELP = ("🇷🇴 știri din România și de la BVB · 🌍 știri externe · 📚 revista presei, lecția zilei, "
             "calendarul, topurile BVB și alte rezumate")
+PRIVACY_URL = "https://github.com/victorvilceanu0771-cyber/fb-news-bot/blob/main/CONFIDENTIALITATE.md"
 PRIVACY = ("Păstrăm doar ID-ul acestei conversații și alegerile tale, ca să-ți putem trimite știrile. "
-           "Trimite /stop oricând și le ștergem.")
+           "Trimite /stop oricând și le ștergem. Detalii: " + PRIVACY_URL)
 WELCOME = ("Bun venit! Aici primești postările de pe Pagina „Victor Vîlceanu finanțe”, "
            "fiecare cu sursa ei. Nu conțin recomandări de investiții.")
 ASK = "Apasă pe categorii ca să le bifezi sau să le debifezi (poți alege mai multe):"

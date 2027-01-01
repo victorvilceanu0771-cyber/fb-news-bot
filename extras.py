@@ -417,6 +417,18 @@ SAFE_LINK_RX = re.compile(r"https?://(?:www\.)?(?:[\w-]+\.)*(?:bvb\.ro|bnr\.ro|a
                           r"mediafax\.ro|reuters\.com|bloomberg\.com|ecb\.europa\.eu|federalreserve\.gov)\S*", re.I)
 
 
+def spam_kind(match: str) -> str:
+    """Categoria tiparului găsit, pentru loguri: nu scriem în loguri fragmente din comentariu (pot fi date personale)."""
+    m = (match or "").lower()
+    if re.search(r"https?://|www\.|wa\.me|t\.me|bit\.ly", m):
+        return "link"
+    if re.search(r"\d", m):
+        return "număr de telefon"
+    if re.search(r"whats|telegram|signal|dm me|inbox|privat|contacteaz", m):
+        return "invitație în privat"
+    return "promisiune de câștig / ofertă suspectă"
+
+
 def is_spam_comment(message: str) -> str | None:
     message = SAFE_LINK_RX.sub(" ", message or "")
     for rx in _SPAM_RX:
@@ -432,7 +444,7 @@ def moderate_comments(page_token: str, graph_version: str, posted: list[str], lo
     me = requests.get(f"{g}/me", params={"fields": "id", "access_token": page_token}, timeout=20).json()
     page_id = me.get("id")
     feed = requests.get(f"{g}/me/feed", params={
-        "fields": "id,comments.filter(stream).limit(200){id,message,from{id,name},is_hidden}",
+        "fields": "id,comments.filter(stream).limit(200){id,message,from{id},is_hidden}",  # fără nume (GDPR)
         "since": int(time.time() - 7 * 86400), "limit": 50, "access_token": page_token}, timeout=30).json()
     if "error" in feed:
         raise RuntimeError(feed["error"].get("message", feed["error"]))
@@ -449,15 +461,15 @@ def moderate_comments(page_token: str, graph_version: str, posted: list[str], lo
             if not reason:
                 continue
             suspects += 1
-            who = (c.get("from") or {}).get("name", "?")
+            # în loguri (publice pe GitHub) nu scriem numele autorului și nici textul comentariului
             if dry_run:
-                log(f"[moderare] (test) aș ascunde comentariul lui {who}: „{c.get('message', '')[:80]}” – motiv: {reason}")
+                log(f"[moderare] (test) aș ascunde comentariul {c['id']} – motiv: {spam_kind(reason)}")
                 continue
             r = requests.post(f"{g}/{c['id']}", data={"is_hidden": "true", "access_token": page_token}, timeout=20).json()
             if r.get("success"):
                 hidden += 1
                 posted.append(f"h:{c['id']}")
-                log(f"[moderare] ascuns comentariul lui {who} – motiv: {reason}")
+                log(f"[moderare] ascuns comentariul {c['id']} – motiv: {spam_kind(reason)}")
             else:
                 log(f"[moderare] nu am putut ascunde {c['id']}: {r.get('error', r)}")
     log(f"[moderare] OK: {len(posts)} postări, {checked} comentarii verificate, {suspects} suspecte, {hidden} ascunse.")

@@ -353,6 +353,34 @@ def test_anunt_o_singura_data(monkeypatch):
     assert calls == [("https://t.me/VilceanuFinanteBot", None)] and "an:telegram-bot-2026-12" in posted
 
 
+def test_moderare_fara_date_personale_in_loguri(monkeypatch):
+    import extras
+    lines = []
+
+    class R:
+        def __init__(self, d): self.d = d
+        def json(self): return self.d
+
+    feed = {"data": [{"id": "p1", "comments": {"data": [
+        {"id": "c1", "message": "Sunați-mă la 0722 123 456 pentru profit", "from": {"id": "u1", "name": "Ion Popescu"}},
+        {"id": "c2", "message": "Bună știre, mulțumesc", "from": {"id": "u2", "name": "Maria"}},
+    ]}}]}
+    monkeypatch.setattr(extras.requests, "get", lambda url, params=None, timeout=0:
+                        R({"id": "page"}) if url.endswith("/me") else R(feed))
+    monkeypatch.setattr(extras.requests, "post", lambda url, data=None, timeout=0: R({"success": True}))
+    posted = []
+    assert extras.moderate_comments("tok", "v21.0", posted, lines.append, False) == 1
+    out = "\n".join(lines)
+    assert "Ion Popescu" not in out and "0722" not in out and "Sunați" not in out
+    assert "c1" in out and "număr de telefon" in out and "h:c1" in posted
+
+
+def test_telegram_nota_confidentialitate():
+    import telegram_bot as tg
+    acts = tg.handle({"message": {"chat": {"id": 5, "type": "private"}, "text": "/start"}}, {})
+    assert tg.PRIVACY_URL in acts[0][2]
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
