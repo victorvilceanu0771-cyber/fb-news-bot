@@ -1,5 +1,4 @@
 [
-"fh:2026-12:28",
 "tm:randament-dividend",
 "lc:actiune",
 "lc:obligatiune",
@@ -28,8 +27,8 @@
 "lc:data-ex",
 "an:telegram-bot-2026-12",
 "lc:randament-dividend",
-"post:1797514290",
-"29d1413b65460519",
+"fh:2026-12:28",
+"fh:2027-01:34",
 "tb2c839ba72c6ad64",
 "29d1413b65460519",
 "t876c29f79d0c586d",
@@ -2027,5 +2026,7 @@
 "cat:bvb",
 "post:1798741901",
 "x:zilnic:2026-12-31",
-"x:citat:2027-01-01"
+"x:citat:2027-01-01",
+"x:div-cum:2027-01-01",
+"x:lunar:2027-01"
 ]
