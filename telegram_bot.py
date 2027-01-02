@@ -445,3 +445,34 @@ def followed_symbols(log=print) -> set[str]:
     if not TOKEN:
         return set()
     return {x for v in load(log)["subs"].values() for x in syms_of(v)}
+
+
+def poll_explanation(q: dict) -> str:
+    """Explicația afișată de Telegram după răspuns (limită: 200 de caractere)."""
+    e = q["e"]
+    if len(e) <= 200:
+        return e
+    first = re.split(r"(?<=[.!?])\s+", e)[0]
+    return first if len(first) <= 200 else first[:197].rsplit(" ", 1)[0] + "…"
+
+
+def send_quiz_poll(q: dict, log=print, dry_run: bool = False) -> int:
+    """Quiz-ul ca sondaj de tip „quiz” Telegram: abonatul bifează o variantă și vede pe loc dacă e corectă,
+    care e varianta bună și explicația. Răspunsurile sunt anonime. Doar abonaților la „Educație și rezumate”."""
+    if not TOKEN or dry_run:
+        return 0
+    data = load(log)
+    sent = 0
+    for cid, v in data["subs"].items():
+        if "edu" not in norm(v):
+            continue
+        r = _call("sendPoll", chat_id=int(cid), question=f"🧠 Quiz-ul săptămânii: {q['q']}"[:300],
+                  options=[{"text": o[:100]} for o in q["o"]], type="quiz", correct_option_id=q["a"],
+                  explanation=poll_explanation(q), is_anonymous=True, reply_markup=REPLY_KB)
+        sent += 1 if r.get("ok") else 0
+        if not r.get("ok"):
+            log(f"[telegram] quiz: {r.get('description')}")
+        time.sleep(0.05)
+    if sent:
+        log(f"[telegram] quiz trimis la {sent} abonați")
+    return sent

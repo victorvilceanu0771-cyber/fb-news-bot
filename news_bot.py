@@ -1473,8 +1473,18 @@ def current_quiz(today=None) -> dict | None:
     return None
 
 
-QUIZ_TG_NOTE = ("\n\n📲 Pe Telegram: trimite aici doar litera (A, B sau C) și primești imediat, doar tu, "
-                "răspunsul corect și explicația.")
+def run_quiz_poll(posted: list[str], now) -> None:
+    """Pe Telegram, întrebarea publicată pe Pagină vine ca sondaj-quiz cu variante de bifat (o dată pe săptămână)."""
+    wid = quiz.week_id(now.date())
+    key = f"tg:quiz-poll:{wid}"
+    if key in posted or f"x:quiz-q:{wid}" not in posted or DRY_RUN:
+        return
+    try:
+        telegram_bot.send_quiz_poll(quiz.pick(now.date()), log)
+    except Exception as exc:
+        log(f"[telegram] quiz: {exc}")
+        return
+    posted.append(key)
 
 
 def run_quiz(posted: list[str], now, force) -> None:
@@ -1500,11 +1510,7 @@ def run_quiz(posted: list[str], now, force) -> None:
         try:
             # pe Telegram, întrebarea vine cu instrucțiunea de răspuns în privat
             pid = publish(text, None, tg=None)
-            if kind == "intrebare":
-                _telegram("edu", text.replace("💬 Scrie în comentarii litera răspunsului tău! "
-                                              "Răspunsul corect și explicația vin mâine.",
-                                              "💬 Scrie în comentarii litera răspunsului tău!") + QUIZ_TG_NOTE)
-            else:
+            if kind == "raspuns":
                 _telegram("edu", text)
         except Exception as exc:
             log(f"[quiz] nu am publicat: {exc}")
@@ -1596,8 +1602,9 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     run_personal_reminders(posted, now)
     # sezonul de raportări: tabelul zilei (19:30–22:00, dacă au raportat cel puțin 2 emitenți)
     run_sezon(posted, now, force)
-    # quiz-ul săptămânii (sâmbătă întrebarea, duminică răspunsul)
+    # quiz-ul săptămânii (sâmbătă întrebarea, duminică răspunsul); pe Telegram, ca sondaj cu variante de bifat
     run_quiz(posted, now, force)
+    run_quiz_poll(posted, now)
     # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
     week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
     key = f"x:topbvb:{week}"

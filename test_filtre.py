@@ -575,6 +575,23 @@ def test_quiz_raspuns_pe_telegram():
     assert msg("Am o întrebare")[0][0] == "menu"  # textul obișnuit nu e luat drept răspuns
 
 
+def test_quiz_sondaj_telegram(tmp_path, monkeypatch):
+    import telegram_bot as tg
+    import quiz
+    for q in quiz.bank():  # limitele Telegram pentru sondaje
+        assert len(tg.poll_explanation(q)) <= 200 and all(len(o) <= 100 for o in q["o"])
+        assert len(f"🧠 Quiz-ul săptămânii: {q['q']}") <= 300
+    monkeypatch.setattr(tg, "TOKEN", "1:x")
+    monkeypatch.setattr(tg, "STATE", tmp_path / "t.json")
+    tg.save({"offset": 0, "subs": {"1": ["edu"], "2": ["ro"], "3": {"c": [], "s": ["TLV"]}}})
+    calls = []
+    monkeypatch.setattr(tg, "_call", lambda m, **k: calls.append((m, k)) or {"ok": True})
+    q = quiz.bank()[0]
+    assert tg.send_quiz_poll(q) == 1
+    m, k = calls[0]
+    assert m == "sendPoll" and k["chat_id"] == 1 and k["type"] == "quiz" and k["correct_option_id"] == q["a"]
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
