@@ -16313,5 +16313,51 @@
 "title": "📊 BVB – topul săptămânii (28–30 decembrie 2026)",
 "source": "Bursa de Valori București (bvb.ro)",
 "post_id": "1042739588919164_122133738273119031"
+},
+{
+"ts": 1798891322.283753,
+"kind": "revista",
+"title": "🗞️ Revista presei economice – 02.01.2027, ora 14:00",
+"post_id": "1042739588919164_122133750453119031",
+"items": [
+{
+"title": "Greenpeace acuză țările bogate că blochează tratatul global privind impozitarea profiturilor din petrol și gaze",
+"source": "Economedia",
+"link": "https://economedia.ro/greenpeace-acuza-tarile-bogate-ca-blocheaza-tratatul-global-privind-impozitarea-profiturilor-din-petrol-si-gaze.html"
+},
+{
+"title": "ANAF va publica “lista rușinii” în această lună. Verificați dacă lucrați la o companie cu datorii",
+"source": "Business Magazin",
+"link": "https://www.businessmagazin.ro/anaf-va-publica-lista-rusinii-in-aceasta-luna-verificati-daca-lucrati-la-o-companie-cu-datorii-23325240"
+},
+{
+"title": "Alertă pentru românii din Emiratele Arabe Unite. Recomandările Consulatului României din Dubai",
+"source": "Economedia",
+"link": "https://economedia.ro/alerta-pentru-romanii-din-emiratele-arabe-unite-recomandarile-consulatului-romaniei-din-dubai.html"
+},
+{
+"title": "Oil Perpetual Futures Soar on Crypto Platform After Iran Strikes",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2027-01-02/oil-perpetual-futures-soar-on-crypto-platform-after-iran-strikes"
+},
+{
+"title": "QatarEnergy suspendă operațiunile portuare pe fondul interceptării atacurilor de către sistemele de apărare aeriană",
+"source": "Financial Intelligence",
+"link": "https://financialintelligence.ro/qatarenergy-suspenda-operatiunile-portuare-pe-fondul-interceptarii-atacurilor-de-catre-sistemele-de-aparare-aeriana/"
+},
+{
+"title": "Pregătirile cerute de Ceaușescu pentru asigurarea producției de energie înainte de ultima sa iarnă în viață. „Cu concepția aceasta nu putem pune ordine în sectorul energetic!”– STENOGRAME",
+"source": "Mediafax",
+"link": "https://www.mediafax.ro/economic/istorie-pregatirile-cerute-de-ceausescu-pentru-asigurarea-productiei-de-energie-inainte-de-ultima-sa-iarna-in-viata-cu-conceptia-aceasta-nu-putem-pune-ordine-in-sectorul-energetic-23867882"
+}
+]
+},
+{
+"ts": 1798891324.8468132,
+"kind": "quiz-intrebare",
+"title": "🧠 Quiz-ul săptămânii",
+"source": "",
+"text": "🧠 Quiz-ul săptămânii\n\nCe înseamnă că o acțiune este „lichidă”?\n\nA) Se poate cumpăra sau vinde ușor, fără să miște mult prețul\nB) Compania are mulți bani în cont\nC) Prețul ei nu se schimbă\n\n💬 Scrie în comentarii litera răspunsului tău! Răspunsul corect și explicația vin mâine.\n\n#QuizulSaptamanii #EducatieFinanciara",
+"post_id": "1042739588919164_122133750489119031"
 }
 ]
