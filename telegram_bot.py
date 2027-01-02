@@ -40,6 +40,10 @@ WELCOME = ("Bun venit! Aici primești postările de pe Pagina „Victor Vîlcean
            "fiecare cu sursa ei. Nu conțin recomandări de investiții.")
 ASK = "Apasă pe categorii ca să le bifezi sau să le debifezi (poți alege mai multe):"
 FOOTER = "\n\n⚙️ Schimbi ce primești sau renunți din butoanele de jos (sau /setari, /stop)."
+SYMS_HELP = ("📌 Emitenții tăi: poți urmări și anumite companii de la BVB. Scrie aici simbolurile lor, separate prin "
+             "spațiu, de exemplu TLV SNP H2O BRD, și trimite (sau /urmaresc TLV). Primești tot ce publicăm despre ele, "
+             "rapoartele lor curente de la BVB și reamintiri înainte de ultima zi cu drept la dividend și de AGA. "
+             "Lista ta: /emitenti · scoți unul cu /renunt TLV. Răspunsul vine în cel mult 5 minute.")
 BTN_CHANGE = "⚙️ Schimbă ce primesc"
 BTN_STOP = "🔕 Renunț la abonare"
 # tastatura fixă de sub câmpul de mesaj, vizibilă abonaților tot timpul
@@ -49,8 +53,8 @@ REPLY_KB = {"keyboard": [[{"text": BTN_CHANGE}, {"text": BTN_SYMS}], [{"text": B
             "resize_keyboard": True, "is_persistent": True}
 REMOVE_KB = {"remove_keyboard": True}
 STOP_TEXT = "Gata, nu mai primești notificări, iar datele tale au fost șterse. Trimite /start ca să revii."
-WELCOME_SUB = ("✅ Te-ai abonat! De acum, butoanele de jos îți permit oricând să schimbi ce primești "
-               "sau să renunți la abonare.")
+WELCOME_SUB = ("✅ Te-ai abonat! De acum, butoanele de jos îți permit oricând să schimbi ce primești, "
+               "să-ți alegi emitenții urmăriți (📌 Emitenții mei) sau să renunți la abonare.")
 BACKFILL_N = 3
 
 
@@ -141,7 +145,7 @@ def _status(current: list[str], syms: list[str] | None = None) -> str:
 
 def menu_text(current: list[str], intro: str = "", syms: list[str] | None = None) -> str:
     parts = [intro] if intro else []
-    parts += [ASK, CAT_HELP, _status(current, syms)]
+    parts += [ASK, CAT_HELP, SYMS_HELP, _status(current, syms)]
     if not current and not syms:
         parts.append(PRIVACY)
     return "\n\n".join(parts)

@@ -531,6 +531,12 @@ def test_quiz_banca_si_reguli():
     assert q["q"] in quiz.question_post(sat) and f"{quiz.LETTERS[q['a']]}) {q['o'][q['a']]}" in quiz.answer_post(sun)
 
 
+def test_telegram_explica_emitentii_mei():
+    import telegram_bot as tg
+    acts = tg.handle({"message": {"chat": {"id": 8, "type": "private"}, "text": "/start"}}, {})
+    assert "TLV SNP" in acts[0][2] and "/emitenti" in acts[0][2]
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
