@@ -159,5 +159,6 @@ Detalii:
   zi), AGA în următoarele 4 zile și rezultatele anunțate în calendarul financiar BVB, doar pentru emitenții urmăriți.
 - **Sezonul de raportări:** 19:30–22:00, dacă azi s-au publicat pe Pagină rezultatele a cel puțin 2 emitenți, un tabel cu
   variațiile veniturilor și ale profitului net (din cifrele verificate în PDF; la pierderi nu se calculează procent) și un grafic.
-- **Quiz-ul săptămânii:** sâmbătă 12:00–15:00 întrebarea, duminică 12:00–15:00 răspunsul explicat; banca de întrebări e
-  `quiz.json` (noțiuni de bază, fără recomandări și fără cifre care se schimbă în timp).
+- **Quiz-ul săptămânii: doar pe Telegram** (pe Facebook răspunsurile nu pot fi anonime). Sâmbătă 12:00–15:00, abonații
+  la „Educație și rezumate” primesc un sondaj-quiz cu 3 variante: după bifare văd imediat varianta corectă și explicația,
+  iar răspunsurile sunt anonime. Merge și răspunsul prin literă (A/B/C) trimisă botului. Banca de întrebări: `quiz.json`.

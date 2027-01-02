@@ -185,7 +185,7 @@ def quiz_feedback(q: dict, letter: str) -> str:
     good = q["a"]
     head = "✅ Corect!" if i == good else f"❌ Nu e corect. Ai ales {QUIZ_LETTERS[i]}) {q['o'][i]}."
     return (f"{head}\n\nÎntrebarea: {q['q']}\nRăspunsul corect: {QUIZ_LETTERS[good]}) {q['o'][good]}\n\n{q['e']}\n\n"
-            "🧠 Un nou quiz vine sâmbătă.")
+            "🧠 Un nou quiz vine sâmbătă, aici pe Telegram.")
 
 
 def handle(update: dict, subs: dict, known: frozenset | set = frozenset(), quiz: dict | None = None) -> list[tuple]:

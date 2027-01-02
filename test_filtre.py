@@ -592,6 +592,21 @@ def test_quiz_sondaj_telegram(tmp_path, monkeypatch):
     assert m == "sendPoll" and k["chat_id"] == 1 and k["type"] == "quiz" and k["correct_option_id"] == q["a"]
 
 
+def test_quiz_doar_pe_telegram(monkeypatch):
+    import news_bot as nb
+    from datetime import datetime
+    fb, tgc = [], []
+    monkeypatch.setattr(nb, "DRY_RUN", False)
+    monkeypatch.setattr(nb, "publish", lambda *a, **k: fb.append(a) or "p")
+    monkeypatch.setattr(nb, "publish_photo", lambda *a, **k: fb.append(a) or "p")
+    monkeypatch.setattr(nb.telegram_bot, "send_quiz_poll", lambda q, log=print: tgc.append(q["q"]) or 1)
+    posted = []
+    nb.run_quiz(posted, datetime(2027, 1, 9, 12, 30), [])   # sâmbătă
+    nb.run_quiz(posted, datetime(2027, 1, 9, 13, 0), [])    # a doua rulare: nu se repetă
+    nb.run_quiz(posted, datetime(2027, 1, 10, 12, 30), [])  # duminică: nimic
+    assert fb == [] and len(tgc) == 1 and "tg:quiz-poll:2027-01" in posted
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

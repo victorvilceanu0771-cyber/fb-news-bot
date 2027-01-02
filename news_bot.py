@@ -1468,57 +1468,35 @@ def current_quiz(today=None) -> dict | None:
     except Exception:
         return None
     for d in (today, today - timedelta(days=7)):
-        if f"x:quiz-q:{quiz.week_id(d)}" in posted:
+        if f"tg:quiz-poll:{quiz.week_id(d)}" in posted or f"x:quiz-q:{quiz.week_id(d)}" in posted:
             return quiz.pick(d)
     return None
 
 
-def run_quiz_poll(posted: list[str], now) -> None:
-    """Pe Telegram, întrebarea publicată pe Pagină vine ca sondaj-quiz cu variante de bifat (o dată pe săptămână)."""
+def run_quiz(posted: list[str], now, force) -> None:
+    """Quiz-ul săptămânii rulează DOAR pe Telegram (decizia administratorului: pe Facebook răspunsurile nu pot fi
+    anonime). Sâmbătă 12:00–15:00 pleacă sondajul-quiz; răspunsul corect se vede imediat după bifare, anonim."""
     wid = quiz.week_id(now.date())
     key = f"tg:quiz-poll:{wid}"
-    if key in posted or f"x:quiz-q:{wid}" not in posted or DRY_RUN:
+    hm = now.hour * 60 + now.minute
+    if not _due(posted, key, now.weekday() == 5 and 12 * 60 <= hm < 15 * 60, force, "quiz"):
+        return
+    q = quiz.pick(now.date())
+    bad = violates_no_advice(q["q"] + " " + " ".join(q["o"]) + " " + q["e"])
+    if bad:
+        log(f"[quiz] formulări de tip recomandare ({', '.join(bad)}); nu trimit.")
+        posted.append(key)
+        return
+    if DRY_RUN:
+        log(f"[quiz] DRY RUN (Telegram): {q['q']}")
         return
     try:
-        telegram_bot.send_quiz_poll(quiz.pick(now.date()), log)
+        n = telegram_bot.send_quiz_poll(q, log)
     except Exception as exc:
-        log(f"[telegram] quiz: {exc}")
+        log(f"[quiz] nu am trimis: {exc}")
         return
     posted.append(key)
-
-
-def run_quiz(posted: list[str], now, force) -> None:
-    """Sâmbătă 12:00–15:00 întrebarea săptămânii, duminică 12:00–15:00 răspunsul explicat."""
-    wid = quiz.week_id(now.date())
-    hm = now.hour * 60 + now.minute
-    window = 12 * 60 <= hm < 15 * 60
-    for kind, day, key, build in (("intrebare", 5, f"x:quiz-q:{wid}", quiz.question_post),
-                                  ("raspuns", 6, f"x:quiz-a:{wid}", quiz.answer_post)):
-        if kind == "raspuns" and f"x:quiz-q:{wid}" not in posted and "quiz" not in force:
-            continue  # fără întrebare publicată, nu publicăm răspunsul
-        if not _due(posted, key, now.weekday() == day and window, force, "quiz"):
-            continue
-        text = build(now.date())
-        bad = violates_no_advice(text)
-        if bad:
-            log(f"[quiz] formulări de tip recomandare ({', '.join(bad)}); nu public.")
-            posted.append(key)
-            continue
-        if DRY_RUN:
-            log(f"[quiz] DRY RUN ({kind}):\n{text}")
-            continue
-        try:
-            # pe Telegram, întrebarea vine cu instrucțiunea de răspuns în privat
-            pid = publish(text, None, tg=None)
-            if kind == "raspuns":
-                _telegram("edu", text)
-        except Exception as exc:
-            log(f"[quiz] nu am publicat: {exc}")
-            continue
-        posted.append(key)
-        extras.append_log({"ts": time.time(), "kind": f"quiz-{kind}", "title": text.splitlines()[0], "source": "",
-                           "text": text, "post_id": pid})
-        log(f"[quiz] publicat ({kind}): {pid}")
+    log(f"[quiz] trimis pe Telegram la {n} abonați")
 
 
 def run_reports(posted: list[str], force: list[str]) -> None:
@@ -1602,9 +1580,8 @@ def run_reports(posted: list[str], force: list[str]) -> None:
     run_personal_reminders(posted, now)
     # sezonul de raportări: tabelul zilei (19:30–22:00, dacă au raportat cel puțin 2 emitenți)
     run_sezon(posted, now, force)
-    # quiz-ul săptămânii (sâmbătă întrebarea, duminică răspunsul); pe Telegram, ca sondaj cu variante de bifat
+    # quiz-ul săptămânii: doar pe Telegram, sâmbătă, ca sondaj cu variante de bifat (anonim, răspuns imediat)
     run_quiz(posted, now, force)
-    run_quiz_poll(posted, now)
     # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
     week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
     key = f"x:topbvb:{week}"
