@@ -556,6 +556,25 @@ def test_anunt_editare_o_singura_data(monkeypatch):
     assert "TLV SNP H2O" in calls[0][1] and "an:telegram-bot-2027-01-emitenti" in posted
 
 
+def test_quiz_raspuns_pe_telegram():
+    import telegram_bot as tg
+    import quiz
+    from datetime import date
+    q = quiz.pick(date(2027, 1, 2))
+    good = "ABC"[q["a"]]
+    bad = "ABC"[(q["a"] + 1) % 3]
+
+    def msg(text, qq=q):
+        return tg.handle({"message": {"chat": {"id": 3, "type": "private"}, "text": text}}, {"3": ["edu"]}, set(), qq)
+
+    assert msg(good.lower())[0][2].startswith("✅ Corect!")
+    a = msg(f"{bad})")[0][2]
+    assert a.startswith("❌") and f"Răspunsul corect: {good})" in a and q["e"] in a
+    assert msg(f"Răspuns: {good}")[0][2].startswith("✅")
+    assert "niciun quiz" in msg("A", None)[0][2]
+    assert msg("Am o întrebare")[0][0] == "menu"  # textul obișnuit nu e luat drept răspuns
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

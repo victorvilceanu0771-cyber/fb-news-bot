@@ -1460,6 +1460,23 @@ def run_sezon(posted: list[str], now, force) -> None:
     log(f"[sezon] publicat: {pid}")
 
 
+def current_quiz(today=None) -> dict | None:
+    """Ultimul quiz publicat (săptămâna aceasta sau cea trecută), pentru răspunsurile trimise pe Telegram."""
+    today = today or ro_dt().date()
+    try:
+        posted = set(load_state())
+    except Exception:
+        return None
+    for d in (today, today - timedelta(days=7)):
+        if f"x:quiz-q:{quiz.week_id(d)}" in posted:
+            return quiz.pick(d)
+    return None
+
+
+QUIZ_TG_NOTE = ("\n\n📲 Pe Telegram: trimite aici doar litera (A, B sau C) și primești imediat, doar tu, "
+                "răspunsul corect și explicația.")
+
+
 def run_quiz(posted: list[str], now, force) -> None:
     """Sâmbătă 12:00–15:00 întrebarea săptămânii, duminică 12:00–15:00 răspunsul explicat."""
     wid = quiz.week_id(now.date())
@@ -1481,7 +1498,14 @@ def run_quiz(posted: list[str], now, force) -> None:
             log(f"[quiz] DRY RUN ({kind}):\n{text}")
             continue
         try:
-            pid = publish(text, None)
+            # pe Telegram, întrebarea vine cu instrucțiunea de răspuns în privat
+            pid = publish(text, None, tg=None)
+            if kind == "intrebare":
+                _telegram("edu", text.replace("💬 Scrie în comentarii litera răspunsului tău! "
+                                              "Răspunsul corect și explicația vin mâine.",
+                                              "💬 Scrie în comentarii litera răspunsului tău!") + QUIZ_TG_NOTE)
+            else:
+                _telegram("edu", text)
         except Exception as exc:
             log(f"[quiz] nu am publicat: {exc}")
             continue
@@ -1654,7 +1678,8 @@ def _main() -> int:
         resolve_page_token()
 
     try:
-        telegram_bot.process_updates(log, DRY_RUN, recent=recent_news_messages, known=known_bvb_symbols())
+        telegram_bot.process_updates(log, DRY_RUN, recent=recent_news_messages, known=known_bvb_symbols(),
+                                     quiz=current_quiz())
     except Exception as exc:
         log(f"[telegram] eroare la citirea mesajelor: {exc}")
 

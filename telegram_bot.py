@@ -176,7 +176,19 @@ def _parse_syms(text: str) -> list[str]:
     return [t for t in re.split(r"[\s,;]+", text.upper()) if t]
 
 
-def handle(update: dict, subs: dict, known: frozenset | set = frozenset()) -> list[tuple]:
+QUIZ_RX = re.compile(r"^\s*(?:r[aă]spuns(?:ul)?\s*[:\-]?\s*)?([abc])\s*[\).]?\s*$", re.I)
+QUIZ_LETTERS = "ABC"
+
+
+def quiz_feedback(q: dict, letter: str) -> str:
+    i = QUIZ_LETTERS.index(letter.upper())
+    good = q["a"]
+    head = "✅ Corect!" if i == good else f"❌ Nu e corect. Ai ales {QUIZ_LETTERS[i]}) {q['o'][i]}."
+    return (f"{head}\n\nÎntrebarea: {q['q']}\nRăspunsul corect: {QUIZ_LETTERS[good]}) {q['o'][good]}\n\n{q['e']}\n\n"
+            "🧠 Un nou quiz vine sâmbătă.")
+
+
+def handle(update: dict, subs: dict, known: frozenset | set = frozenset(), quiz: dict | None = None) -> list[tuple]:
     """Întoarce acțiunile de făcut: ('menu', chat, text, tastatură) / ('text', chat, mesaj[, tastatură])
     / ('answer', callback_id) / ('edit', chat, message_id, text, tastatură) / ('backfill', chat, categorii).
     `known`: simbolurile BVB valide (pentru „Emitenții mei”)."""
@@ -242,6 +254,11 @@ def handle(update: dict, subs: dict, known: frozenset | set = frozenset()) -> li
     if text in ("/stop", "stop"):
         subs.pop(str(cid), None)
         return [("text", cid, STOP_TEXT, REMOVE_KB)]
+    qm = QUIZ_RX.match(raw)
+    if qm:
+        if quiz:
+            return [("text", cid, quiz_feedback(quiz, qm.group(1)), REPLY_KB if active else None)]
+        return [("text", cid, "Momentan nu e niciun quiz deschis. Următorul vine sâmbătă.", REPLY_KB if active else None)]
     if raw == BTN_STOP:
         if not active:
             return [("text", cid, "Nu ești abonat. Trimite /start ca să te abonezi.", REMOVE_KB)]
@@ -292,7 +309,7 @@ def handle(update: dict, subs: dict, known: frozenset | set = frozenset()) -> li
     return [("menu", cid, menu_text(current, intro, syms), _keyboard(current))]
 
 
-def process_updates(log=print, dry_run: bool = False, recent=None, known=frozenset()) -> None:
+def process_updates(log=print, dry_run: bool = False, recent=None, known=frozenset(), quiz=None) -> None:
     """Citește mesajele noi trimise botului și actualizează abonații."""
     if not TOKEN or dry_run:
         return
@@ -322,7 +339,7 @@ def process_updates(log=print, dry_run: bool = False, recent=None, known=frozens
     n = 0
     for upd in updates:
         data["offset"] = upd["update_id"] + 1
-        for act in handle(upd, data["subs"], known):
+        for act in handle(upd, data["subs"], known, quiz):
             n += 1
             if act[0] == "menu":
                 _call("sendMessage", chat_id=act[1], text=act[2], reply_markup=act[3])
