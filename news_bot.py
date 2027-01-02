@@ -1327,6 +1327,20 @@ def run_anunturi(posted: list[str]) -> None:
         if DRY_RUN:
             log(f"[anunț] DRY RUN {a['id']}:\n{a['text']}")
             continue
+        if a.get("edit"):  # actualizarea textului unei postări existente (aprobată de administrator)
+            try:
+                r = requests.post(f"https://graph.facebook.com/{GRAPH_VERSION}/{a['edit']}",
+                                  data={"message": a["text"], "access_token": PAGE_TOKEN}, timeout=30)
+                ok = r.ok and r.json().get("success", False)
+            except Exception as exc:
+                ok = False
+                log(f"[anunț] {a['id']}: editarea a eșuat ({exc})")
+            if not ok:
+                log(f"[anunț] {a['id']}: editarea postării {a['edit']} nu a reușit; reîncerc la rularea următoare.")
+                continue
+            posted.append(key)
+            log(f"[anunț] postarea {a['edit']} a fost actualizată ({a['id']}).")
+            return
         try:
             pid = publish(a["text"], a.get("link"), tg=None)
         except Exception as exc:

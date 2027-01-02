@@ -537,6 +537,25 @@ def test_telegram_explica_emitentii_mei():
     assert "TLV SNP" in acts[0][2] and "/emitenti" in acts[0][2]
 
 
+def test_anunt_editare_o_singura_data(monkeypatch):
+    import news_bot as nb
+    calls = []
+
+    class R:
+        ok = True
+        def json(self): return {"success": True}
+
+    monkeypatch.setattr(nb, "DRY_RUN", False)
+    monkeypatch.setattr(nb, "publish", lambda *a, **k: "p1")
+    monkeypatch.setattr(nb.extras, "append_log", lambda e: None)
+    monkeypatch.setattr(nb.requests, "post", lambda url, data=None, timeout=0: calls.append((url, data["message"])) or R())
+    posted = ["an:telegram-bot-2026-12"]
+    nb.run_anunturi(posted)
+    nb.run_anunturi(posted)
+    assert len(calls) == 1 and calls[0][0].endswith("1042739588919164_122133592785119031")
+    assert "TLV SNP H2O" in calls[0][1] and "an:telegram-bot-2027-01-emitenti" in posted
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta
