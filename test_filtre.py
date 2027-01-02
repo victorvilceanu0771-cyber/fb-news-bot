@@ -438,6 +438,99 @@ def test_fereastra_de_dimineata():
     assert nb.max_age_hours(9) == 8 and nb.max_age_hours(21) == 8
 
 
+def test_telegram_emitentii_mei():
+    import telegram_bot as tg
+    known = {"TLV", "SNP", "H2O", "BRD"}
+    subs = {}
+
+    def msg(text, cid=4):
+        return tg.handle({"message": {"chat": {"id": cid, "type": "private"}, "text": text}}, subs, known)
+
+    a = msg("tlv, SNP")  # doar simboluri = adăugare; abonat nou: primește tastatura și nota de confidențialitate
+    assert subs["4"] == {"c": [], "s": ["TLV", "SNP"]}
+    assert any(x[0] == "text" and tg.PRIVACY_URL in x[2] for x in a)
+    a = msg("/urmaresc XYZ BRD")
+    assert subs["4"]["s"] == ["TLV", "SNP", "BRD"] and "XYZ" in a[0][2]
+    assert msg("Bună ziua") and subs["4"]["s"] == ["TLV", "SNP", "BRD"]  # textul obișnuit nu adaugă nimic
+    a = msg(tg.BTN_SYMS)
+    assert "sym:del:TLV" in str(a[0][3])
+    tg.handle({"callback_query": {"id": "c", "data": "sym:del:TLV",
+                                  "message": {"chat": {"id": 4, "type": "private"}, "message_id": 2}}}, subs, known)
+    msg("/renunt snp")
+    assert subs["4"]["s"] == ["BRD"]
+    subs["5"] = ["ro"]
+    subs["6"] = {"c": ["edu"], "s": ["H2O"]}
+    assert sorted(tg.recipients(subs, None, {"BRD"})) == ["4"]
+    assert sorted(tg.recipients(subs, "ro", {"H2O"})) == ["5", "6"]
+    assert sorted(tg.recipients(subs, "edu", {"BRD", "H2O"})) == ["4", "6"]
+    msg("/renunt BRD")
+    assert "4" not in subs  # fără categorii și fără emitenți = dezabonat
+
+
+def test_simboluri_din_postari():
+    import news_bot as nb
+    nb._KNOWN_SYMS = {"TLV", "SNP", "H2O", "BRD", "BVB", "EL"}
+    try:
+        assert nb.post_symbols("📊 TLV (Banca Transilvania): rezultate\n\n#TLV #BVB #rezultate") == {"TLV"}
+        assert nb.post_symbols("Dividende\n\n• SNP (OMV Petrom): 0,04 lei\n• 05.01 – BRD (BRD): AGA") == {"SNP", "BRD"}
+        assert nb.post_symbols("EL ESTE o știre despre BVB fără simboluri") == set()
+    finally:
+        nb._KNOWN_SYMS = None
+
+
+def test_reamintiri_personale():
+    import news_bot as nb
+    from datetime import date
+    today = date(2027, 3, 1)  # luni
+    divs = [{"symbol": "SNP", "ex": date(2027, 3, 2), "dividend_txt": "0,04"},   # azi e ultima zi cu drept
+            {"symbol": "H2O", "ex": date(2027, 3, 3), "dividend_txt": "5,00"},   # mâine
+            {"symbol": "TLV", "ex": date(2027, 3, 10), "dividend_txt": "1,00"}]  # prea departe
+    agas = [{"symbol": "BRD", "date": date(2027, 3, 3), "event": "AGAO: Dividend"}]
+    cal = [{"symbol": "TLV", "date": date(2027, 3, 2), "event": "Publicare raport anual"}]
+    it = nb.reminder_items(today, divs, agas, cal)
+    assert "azi este ultima zi cu drept" in it["SNP"][0] and "0,04" in it["SNP"][0]
+    assert "următoarea zi de tranzacționare" in it["H2O"][0]
+    assert "BRD" in it and "TLV" in it and len(it["TLV"]) == 1 and "raport" in it["TLV"][0]
+
+
+def test_sezonul_de_raportari(tmp_path, monkeypatch):
+    import bvbevents
+    import time
+    from datetime import date
+    monkeypatch.setattr(bvbevents, "FILE", tmp_path / "ev.json")
+    now = time.time()
+    rez = lambda v, vp, p, pp: {"perioada": "anul 2026 (preliminar)", "unitate": "mil. lei", "nivel": "consolidat",
+                               "randuri": [["Cifra de afaceri", v, vp], ["Profit net", p, pp]]}
+    d = {"indici": {}, "events": {
+        "a": {"symbol": "TLV", "company": "BANCA TRANSILVANIA S.A.", "kind": "rezultate", "status": "publicat",
+              "ts": now, "posted_at": [now], "rez": rez("1.100", "1.000", "500", "400")},
+        "b": {"symbol": "SNP", "company": "OMV PETROM S.A.", "kind": "rezultate", "status": "publicat",
+              "ts": now, "posted_at": [now], "rez": rez("900", "1.000", "-50", "100")},
+        "c": {"symbol": "H2O", "company": "HIDROELECTRICA", "kind": "rezultate", "status": "sarit",
+              "ts": now, "posted_at": [], "rez": rez("1", "1", "1", "1")}}}
+    bvbevents.save(d)
+    text, chart, syms = bvbevents.season_post(date.today())
+    assert syms == ["SNP", "TLV"] and "H2O" not in text
+    assert "profit net +25,0%" in text and "cifra de afaceri +10,0%" in text
+    assert "profit net: -50 față de 100 mil. lei" in text  # la pierdere nu calculăm procent
+    assert chart == [("TLV", 25.0)] and "Sursa" in text
+    assert bvbevents.season_post(date.today(), min_rows=3) is None
+
+
+def test_quiz_banca_si_reguli():
+    import quiz
+    import news_bot as nb
+    from datetime import date
+    items = quiz.bank()
+    assert len(items) >= 20
+    for q in items:
+        assert not nb.violates_no_advice(q["q"] + " " + " ".join(q["o"]) + " " + q["e"]), q["q"]
+    sat, sun = date(2027, 1, 2), date(2027, 1, 3)
+    assert quiz.pick(sat) == quiz.pick(sun)  # sâmbătă întrebarea, duminică răspunsul la aceeași întrebare
+    q = quiz.pick(sat)
+    assert q["q"] in quiz.question_post(sat) and f"{quiz.LETTERS[q['a']]}) {q['o'][q['a']]}" in quiz.answer_post(sun)
+
+
 def test_citatul_zilei():
     import citate
     from datetime import date, timedelta

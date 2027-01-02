@@ -16,6 +16,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -42,7 +43,10 @@ FOOTER = "\n\n⚙️ Schimbi ce primești sau renunți din butoanele de jos (sau
 BTN_CHANGE = "⚙️ Schimbă ce primesc"
 BTN_STOP = "🔕 Renunț la abonare"
 # tastatura fixă de sub câmpul de mesaj, vizibilă abonaților tot timpul
-REPLY_KB = {"keyboard": [[{"text": BTN_CHANGE}, {"text": BTN_STOP}]], "resize_keyboard": True, "is_persistent": True}
+BTN_SYMS = "📌 Emitenții mei"
+MAX_SYMS = 20
+REPLY_KB = {"keyboard": [[{"text": BTN_CHANGE}, {"text": BTN_SYMS}], [{"text": BTN_STOP}]],
+            "resize_keyboard": True, "is_persistent": True}
 REMOVE_KB = {"remove_keyboard": True}
 STOP_TEXT = "Gata, nu mai primești notificări, iar datele tale au fost șterse. Trimite /start ca să revii."
 WELCOME_SUB = ("✅ Te-ai abonat! De acum, butoanele de jos îți permit oricând să schimbi ce primești "
@@ -95,12 +99,27 @@ def _call(method: str, **params) -> dict:
 
 
 def norm(v) -> list[str]:
-    """Alegerea salvată: listă de categorii (compatibil cu formatul vechi „ro”/„world”/„all”)."""
+    """Categoriile alese (compatibil cu formatele vechi: „ro”/„world”/„all”, listă, sau dict cu emitenți)."""
+    if isinstance(v, dict):
+        v = v.get("c", [])
     if v == "all":
         return list(CATS)
     if isinstance(v, str):
         return [v] if v in CATS else []
     return [c for c in CATS if c in (v or [])]
+
+
+def syms_of(v) -> list[str]:
+    """Emitenții BVB urmăriți de abonat."""
+    return list(v.get("s", [])) if isinstance(v, dict) else []
+
+
+def _put(subs: dict, cid, cats: list[str], syms: list[str]) -> None:
+    """Salvează alegerile; fără categorii și fără emitenți, abonatul e șters."""
+    if cats or syms:
+        subs[str(cid)] = {"c": cats, "s": syms} if syms else cats
+    else:
+        subs.pop(str(cid), None)
 
 
 def _keyboard(current: list[str]) -> dict:
@@ -111,33 +130,71 @@ def _keyboard(current: list[str]) -> dict:
     return {"inline_keyboard": rows}
 
 
-def _status(current: list[str]) -> str:
-    if not current:
-        return "Momentan nu primești nimic."
-    return "Acum primești: " + ", ".join(CATS[c] for c in current) + "."
+def _status(current: list[str], syms: list[str] | None = None) -> str:
+    parts = []
+    if current:
+        parts.append("Acum primești: " + ", ".join(CATS[c] for c in current) + ".")
+    if syms:
+        parts.append("Emitenții tăi: " + ", ".join(syms) + ".")
+    return " ".join(parts) or "Momentan nu primești nimic."
 
 
-def menu_text(current: list[str], intro: str = "") -> str:
+def menu_text(current: list[str], intro: str = "", syms: list[str] | None = None) -> str:
     parts = [intro] if intro else []
-    parts += [ASK, CAT_HELP, _status(current)]
-    if not current:
+    parts += [ASK, CAT_HELP, _status(current, syms)]
+    if not current and not syms:
         parts.append(PRIVACY)
     return "\n\n".join(parts)
 
 
-def handle(update: dict, subs: dict) -> list[tuple]:
-    """Întoarce acțiunile de făcut: ('menu', chat, text, tastatură) / ('text', chat, mesaj)
-    / ('answer', callback_id) / ('edit', chat, message_id, text, tastatură) / ('backfill', chat, categorii)."""
+def _syms_text(syms: list[str], note: str = "") -> str:
+    lines = [note] if note else []
+    if syms:
+        lines.append("📌 Urmărești: " + ", ".join(syms) + ".")
+        lines.append("Primești tot ce publicăm despre ei (rezultate, AGA, dividende, tranzacții ale conducerii, "
+                     "știri), rapoartele curente de la BVB și reamintiri înainte de ultima zi cu drept la dividend "
+                     "și de AGA.")
+        lines.append("Ca să scoți un emitent, apasă pe el mai jos.")
+    else:
+        lines.append("📌 Nu urmărești încă niciun emitent.")
+    lines.append(f"Ca să adaugi, scrie simbolurile BVB, de exemplu: TLV SNP H2O (cel mult {MAX_SYMS}).")
+    return "\n\n".join(lines)
+
+
+def _syms_keyboard(syms: list[str]) -> dict | None:
+    if not syms:
+        return None
+    btns = [{"text": f"❌ {x}", "callback_data": f"sym:del:{x}"} for x in syms]
+    return {"inline_keyboard": [btns[i:i + 4] for i in range(0, len(btns), 4)]}
+
+
+def _parse_syms(text: str) -> list[str]:
+    return [t for t in re.split(r"[\s,;]+", text.upper()) if t]
+
+
+def handle(update: dict, subs: dict, known: frozenset | set = frozenset()) -> list[tuple]:
+    """Întoarce acțiunile de făcut: ('menu', chat, text, tastatură) / ('text', chat, mesaj[, tastatură])
+    / ('answer', callback_id) / ('edit', chat, message_id, text, tastatură) / ('backfill', chat, categorii).
+    `known`: simbolurile BVB valide (pentru „Emitenții mei”)."""
     if "callback_query" in update:
         cq = update["callback_query"]
         msg = cq.get("message") or {}
         chat = msg.get("chat") or {}
         data = cq.get("data", "")
         out = [("answer", cq.get("id"))]
-        if chat.get("type") != "private" or not data.startswith("sub:"):
+        if chat.get("type") != "private" or not data.startswith(("sub:", "sym:")):
             return out
         cid = chat["id"]
         before = norm(subs.get(str(cid)))
+        syms = syms_of(subs.get(str(cid)))
+        if data.startswith("sym:del:"):
+            x = data[8:]
+            syms = [y for y in syms if y != x]
+            _put(subs, cid, before, syms)
+            out.append(("edit", cid, msg.get("message_id"), _syms_text(syms, f"Am scos {x}."), _syms_keyboard(syms)))
+            if not before and not syms:
+                out.append(("text", cid, STOP_TEXT, REMOVE_KB))
+            return out
         cmd = data[4:]
         if cmd == "stop":
             subs.pop(str(cid), None)
@@ -146,7 +203,7 @@ def handle(update: dict, subs: dict) -> list[tuple]:
             return out
         if cmd == "keep":
             out.append(("edit", cid, msg.get("message_id"),
-                        "👍 Rămâi abonat. " + _status(before), None))
+                        "👍 Rămâi abonat. " + _status(before, syms), None))
             return out
         if cmd == "all":
             after = list(CATS)
@@ -155,14 +212,14 @@ def handle(update: dict, subs: dict) -> list[tuple]:
             if cat not in CATS:
                 return out
             after = [c for c in CATS if (c in before) != (c == cat)]
-        if after:
-            subs[str(cid)] = after
-        else:
-            subs.pop(str(cid), None)
-        out.append(("edit", cid, msg.get("message_id"), menu_text(after) + (FOOTER if after else ""), _keyboard(after)))
-        if after and not before:
+        _put(subs, cid, after, syms)
+        active = bool(after or syms)
+        out.append(("edit", cid, msg.get("message_id"), menu_text(after, syms=syms) + (FOOTER if active else ""),
+                    _keyboard(after)))
+        was_active = bool(before or syms)
+        if active and not was_active:
             out.append(("text", cid, WELCOME_SUB, REPLY_KB))
-        elif before and not after:
+        elif was_active and not active:
             out.append(("text", cid, STOP_TEXT, REMOVE_KB))
         added = [c for c in after if c not in before and c in ("ro", "world")]
         if added:
@@ -176,33 +233,76 @@ def handle(update: dict, subs: dict) -> list[tuple]:
     text = raw.lower().split("@")[0]
     cid = chat["id"]
     current = norm(subs.get(str(cid)))
+    syms = syms_of(subs.get(str(cid)))
+    active = bool(current or syms)
     if text in ("/stop", "stop"):
         subs.pop(str(cid), None)
         return [("text", cid, STOP_TEXT, REMOVE_KB)]
     if raw == BTN_STOP:
-        if not current:
+        if not active:
             return [("text", cid, "Nu ești abonat. Trimite /start ca să te abonezi.", REMOVE_KB)]
-        return [("menu", cid, "Sigur vrei să renunți la abonare? " + _status(current),
+        return [("menu", cid, "Sigur vrei să renunți la abonare? " + _status(current, syms),
                  {"inline_keyboard": [[{"text": "Da, renunț", "callback_data": "sub:stop"},
                                        {"text": "Nu, rămân abonat", "callback_data": "sub:keep"}]]})]
+    if raw == BTN_SYMS or text.split(" ")[0] in ("/emitenti", "/emitenți", "/emitentii", "/emitenții"):
+        return [("menu", cid, _syms_text(syms), _syms_keyboard(syms))]
+    words = raw.split(None, 1)
+    cmd0 = words[0].lower().split("@")[0] if words else ""
+    if cmd0 in ("/renunt", "/renunț", "/scoate"):
+        drop = set(_parse_syms(words[1] if len(words) > 1 else ""))
+        syms = [y for y in syms if y not in drop]
+        _put(subs, cid, current, syms)
+        out = [("text", cid, _syms_text(syms, "Gata."), _syms_keyboard(syms) or (REPLY_KB if current else REMOVE_KB))]
+        return out
+    # adăugare: „/urmaresc TLV SNP” sau un mesaj format doar din simboluri
+    if cmd0 in ("/urmaresc", "/urmăresc", "/adauga", "/adaugă"):
+        cand = _parse_syms(words[1] if len(words) > 1 else "")
+    elif raw and not raw.startswith("/") and known and all(t in known for t in _parse_syms(raw)) \
+            and len(_parse_syms(raw)) <= MAX_SYMS:
+        cand = _parse_syms(raw)
+    else:
+        cand = None
+    if cand is not None:
+        if not cand:
+            return [("menu", cid, _syms_text(syms), _syms_keyboard(syms))]
+        ok = [t for t in dict.fromkeys(cand) if t in known]
+        bad = [t for t in dict.fromkeys(cand) if t not in known]
+        new = [t for t in ok if t not in syms]
+        room = MAX_SYMS - len(syms)
+        syms = syms + new[:max(room, 0)]
+        _put(subs, cid, current, syms)
+        notes = []
+        if new[:max(room, 0)]:
+            notes.append("✅ Am adăugat: " + ", ".join(new[:max(room, 0)]) + ".")
+        if bad:
+            notes.append("Nu am găsit la BVB simbolul: " + ", ".join(bad) + ". Verifică simbolul pe bvb.ro.")
+        if len(new) > room:
+            notes.append(f"Poți urmări cel mult {MAX_SYMS} emitenți.")
+        acts = [("menu", cid, _syms_text(syms, " ".join(notes)), _syms_keyboard(syms))]
+        if syms and not active:
+            acts.append(("text", cid, WELCOME_SUB + "\n\n" + PRIVACY, REPLY_KB))
+        return acts
     if raw == BTN_CHANGE:
         text = "/setari"
-    intro = "" if current or text in ("/setari", "/setări", "/settings") else WELCOME
-    return [("menu", cid, menu_text(current, intro), _keyboard(current))]
+    intro = "" if active or text in ("/setari", "/setări", "/settings") else WELCOME
+    return [("menu", cid, menu_text(current, intro, syms), _keyboard(current))]
 
 
-def process_updates(log=print, dry_run: bool = False, recent=None) -> None:
+def process_updates(log=print, dry_run: bool = False, recent=None, known=frozenset()) -> None:
     """Citește mesajele noi trimise botului și actualizează abonații."""
     if not TOKEN or dry_run:
         return
     data = load(log)
-    if not data.get("cmds"):
+    if data.get("cmds") != 2:
         _call("setMyCommands", commands=[
             {"command": "start", "description": "Alege ce știri primești"},
-            {"command": "setari", "description": "Schimbă categoria de știri"},
+            {"command": "setari", "description": "Schimbă categoriile de știri"},
+            {"command": "emitenti", "description": "Emitenții BVB pe care îi urmărești"},
+            {"command": "urmaresc", "description": "Urmărește emitenți, ex.: /urmaresc TLV SNP"},
+            {"command": "renunt", "description": "Nu mai urmări un emitent, ex.: /renunt TLV"},
             {"command": "stop", "description": "Oprește notificările și șterge datele"},
         ])
-        data["cmds"] = 1
+        data["cmds"] = 2
     res = _call("getUpdates", offset=data["offset"], timeout=0,
                 allowed_updates=["message", "callback_query"])
     if not res.get("ok"):
@@ -218,7 +318,7 @@ def process_updates(log=print, dry_run: bool = False, recent=None) -> None:
     n = 0
     for upd in updates:
         data["offset"] = upd["update_id"] + 1
-        for act in handle(upd, data["subs"]):
+        for act in handle(upd, data["subs"], known):
             n += 1
             if act[0] == "menu":
                 _call("sendMessage", chat_id=act[1], text=act[2], reply_markup=act[3])
@@ -250,8 +350,10 @@ def process_updates(log=print, dry_run: bool = False, recent=None) -> None:
         log(f"[telegram] {n} cereri procesate; abonați: {len(data['subs'])}")
 
 
-def recipients(subs: dict, cat: str) -> list[str]:
-    return [cid for cid, v in subs.items() if cat in norm(v)]
+def recipients(subs: dict, cat: str | None, symbols=()) -> list[str]:
+    """Abonații care au bifat categoria sau urmăresc unul dintre emitenți (fiecare o singură dată)."""
+    want = set(symbols or ())
+    return [cid for cid, v in subs.items() if (cat and cat in norm(v)) or (want & set(syms_of(v)))]
 
 
 def _send_photo(cid: int, image: bytes, caption: str) -> dict:
@@ -270,14 +372,16 @@ def _send_photo(cid: int, image: bytes, caption: str) -> dict:
     return r
 
 
-def notify(cat: str, message: str, log=print, dry_run: bool = False, image: bytes | None = None) -> int:
-    """Trimite postarea abonaților care au ales categoria ei: 'ro', 'world' (știri) sau 'edu'."""
+def notify(cat: str | None, message: str, log=print, dry_run: bool = False, image: bytes | None = None,
+           symbols=()) -> int:
+    """Trimite postarea abonaților care au ales categoria ei ('ro', 'world', 'edu') sau care urmăresc unul
+    dintre emitenții ei (`symbols`). cat=None: doar celor care urmăresc emitenții."""
     if not TOKEN or dry_run:
         return 0
     data = load(log)
     sent, gone = 0, []
     text = message[:3900] + FOOTER
-    for cid in recipients(data["subs"], cat):
+    for cid in recipients(data["subs"], cat, symbols):
         r = (_send_photo(int(cid), image, text) if image
              else _call("sendMessage", chat_id=int(cid), text=text, reply_markup=REPLY_KB))
         if r.get("ok"):
@@ -294,3 +398,29 @@ def notify(cat: str, message: str, log=print, dry_run: bool = False, image: byte
     if sent or gone:
         log(f"[telegram] trimis la {sent} abonați ({cat}); eliminați {len(gone)} care au blocat botul")
     return sent
+
+
+def send_to_followers(items: dict, header: str, footer: str, log=print, dry_run: bool = False) -> int:
+    """Un mesaj per abonat, cu rândurile (items: simbol -> listă de rânduri) doar pentru emitenții lui."""
+    if not TOKEN or dry_run or not items:
+        return 0
+    data = load(log)
+    sent = 0
+    for cid, v in data["subs"].items():
+        lines = [ln for x in syms_of(v) for ln in items.get(x, [])]
+        if not lines:
+            continue
+        text = "\n".join([header, ""] + lines + ["", footer]) + FOOTER
+        r = _call("sendMessage", chat_id=int(cid), text=text[:4000], reply_markup=REPLY_KB)
+        sent += 1 if r.get("ok") else 0
+        time.sleep(0.05)
+    if sent:
+        log(f"[telegram] {header[:40]}: trimis la {sent} abonați")
+    return sent
+
+
+def followed_symbols(log=print) -> set[str]:
+    """Toți emitenții urmăriți de cel puțin un abonat (ca să nu lucrăm degeaba)."""
+    if not TOKEN:
+        return set()
+    return {x for v in load(log)["subs"].values() for x in syms_of(v)}

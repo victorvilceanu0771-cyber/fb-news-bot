@@ -54,6 +54,7 @@ import stiai
 import citate
 import grafice
 import telegram_bot
+import quiz
 import titluri
 import cifre
 import rapoarte
@@ -870,17 +871,55 @@ def write_post(p: dict) -> tuple[str, str]:
 
 # ---------- Facebook ----------
 
-def _telegram(cat, message: str, image: bytes | None = None) -> None:
-    """Trimite postarea și abonaților Telegram care au bifat categoria ei (cat=None: nu trimite)."""
-    if not cat:
+_KNOWN_SYMS: set[str] | None = None
+
+
+def known_bvb_symbols() -> set[str]:
+    """Simbolurile acțiunilor BVB: lista din filtre + tot ce s-a tranzacționat în ultimele zile + BET-Plus."""
+    global _KNOWN_SYMS
+    if _KNOWN_SYMS is None:
+        syms = set(relevance.BVB_SYMBOLS)
+        try:
+            days = bvbdata.load().get("days", {})
+            for k in sorted(days)[-10:]:
+                syms.update(row[0] for row in days[k] if row and isinstance(row[0], str))
+        except Exception:
+            pass
+        try:
+            syms.update(bvbevents.load().get("indici", {}).get("betplus", []))
+        except Exception:
+            pass
+        _KNOWN_SYMS = {x.upper() for x in syms if x}
+    return _KNOWN_SYMS
+
+
+_SYM_TAG = re.compile(r"#([A-Z][A-Z0-9]{0,7})\b")
+_SYM_BULLET = re.compile(r"(?:^|\n)\s*(?:[•\-–]\s+(?:[^\n]*?–\s+)?)?([A-Z][A-Z0-9]{0,7})\s+\(")
+_SYM_HEAD = re.compile(r"^\W*\s*([A-Z][A-Z0-9]{0,7})\s+\(")
+
+
+def post_symbols(message: str) -> set[str]:
+    """Emitenții BVB dintr-o postare: hashtag-uri (#TLV) și rânduri de forma „• TLV (Banca…)”."""
+    # #BVB e hashtag-ul general al postărilor despre bursă, nu simbolul acțiunii Bursei (BVB)
+    found = (set(_SYM_TAG.findall(message)) - {"BVB"}) | set(_SYM_BULLET.findall(message))
+    m = _SYM_HEAD.search(message.split("\n", 1)[0][4:] if message else "")
+    if m:
+        found.add(m.group(1))
+    return found & known_bvb_symbols()
+
+
+def _telegram(cat, message: str, image: bytes | None = None, syms=None) -> None:
+    """Trimite postarea abonaților Telegram care au bifat categoria ei sau urmăresc emitenții din ea."""
+    symbols = set(syms or ()) | post_symbols(message)
+    if not cat and not symbols:
         return
     try:
-        telegram_bot.notify(cat, message, log, image=image)
+        telegram_bot.notify(cat, message, log, image=image, symbols=symbols)
     except Exception as exc:
         log(f"[telegram] eroare la trimitere: {exc}")
 
 
-def publish(message: str, link: str, tg: str | None = "edu") -> str:
+def publish(message: str, link: str, tg: str | None = "edu", syms=None) -> str:
     """Publică pe Pagină. `tg`: categoria Telegram a postării („ro”, „world”, „edu” sau None)."""
     url = f"https://graph.facebook.com/{GRAPH_VERSION}/{PAGE_ID}/feed"
     data = {"message": message, "access_token": PAGE_TOKEN}
@@ -890,18 +929,18 @@ def publish(message: str, link: str, tg: str | None = "edu") -> str:
     data = resp.json()
     if resp.status_code != 200 or "id" not in data:
         raise RuntimeError(f"Graph API {resp.status_code}: {data.get('error', data)}")
-    _telegram(tg, message)
+    _telegram(tg, message, syms=syms)
     return data["id"]
 
 
-def publish_photo(image: bytes, caption: str, tg: str | None = "edu") -> str:
+def publish_photo(image: bytes, caption: str, tg: str | None = "edu", syms=None) -> str:
     url = f"https://graph.facebook.com/{GRAPH_VERSION}/{PAGE_ID}/photos"
     resp = requests.post(url, data={"caption": caption, "access_token": PAGE_TOKEN},
                          files={"source": ("cifrele-lunii.png", image, "image/png")}, timeout=60)
     data = resp.json()
     if resp.status_code != 200 or not (data.get("post_id") or data.get("id")):
         raise RuntimeError(f"Graph API {resp.status_code}: {data.get('error', data)}")
-    _telegram(tg, caption, image)
+    _telegram(tg, caption, image, syms=syms)
     return data.get("post_id") or data["id"]
 
 
@@ -1300,6 +1339,144 @@ def run_anunturi(posted: list[str]) -> None:
         return  # cel mult un anunț pe rulare
 
 
+def notify_raw_reports() -> None:
+    """Rapoartele curente noi de la BVB (cele care nu devin postare pe Pagină), doar pentru cei care urmăresc emitentul."""
+    raw = list(bvbevents.NEW_RAW)
+    if not raw or DRY_RUN:
+        return
+    followed = telegram_bot.followed_symbols(log)
+    items: dict[str, list[str]] = {}
+    for r in raw:
+        if r["symbol"] not in followed:
+            continue
+        link = r.get("url") or r.get("pdf") or "https://m.bvb.ro/FinancialInstruments/SelectedData/CurrentReports"
+        items.setdefault(r["symbol"], []).append(f"• {r['symbol']} – {r['desc'][:180]} ({r['date']})\n  {link}")
+    if items:
+        telegram_bot.send_to_followers(
+            items, "📄 Rapoarte curente noi la BVB, pentru emitenții tăi",
+            "📰 Sursa: Bursa de Valori București – rapoarte curente. Informație, nu recomandare de investiții.", log)
+
+
+def next_trading_day(d):
+    x = d + timedelta(days=1)
+    while not bvbinfo.is_trading_day(x):
+        x += timedelta(days=1)
+    return x
+
+
+def reminder_items(today, divs=None, agas=None, cal=None) -> dict[str, list[str]]:
+    """Rândurile de reamintire pe emitent: ultima zi cu drept la dividend (azi / următoarea zi de
+    tranzacționare), AGA în următoarele zile și rezultatele anunțate în calendarul financiar BVB."""
+    nxt = next_trading_day(today)
+    items: dict[str, list[str]] = {}
+    for x in (divs if divs is not None else bvbinfo.dividends()):
+        cum = bvbinfo.prev_trading_day(x["ex"])
+        when = "azi" if cum == today else (f"în următoarea zi de tranzacționare, {bvbinfo.fmt_date(cum, True)}"
+                                           if cum == nxt else None)
+        if when:
+            items.setdefault(x["symbol"], []).append(
+                f"• {x['symbol']}: {when} este ultima zi cu drept la dividendul de {x['dividend_txt']} lei brut/acțiune "
+                f"(data ex: {bvbinfo.fmt_date(x['ex'], True)}).")
+    for a in (agas if agas is not None else bvbevents.upcoming(today, days=4)):
+        items.setdefault(a["symbol"], []).append(
+            f"• {a['symbol']}: adunarea acționarilor are loc pe {bvbinfo.fmt_date(a['date'], True)} – {a['event']}.")
+    for e in (cal if cal is not None else bvbinfo.financial_calendar()):
+        if today <= e["date"] <= nxt and re.search(r"rezultat|raport", e["event"], re.I):
+            items.setdefault(e["symbol"], []).append(
+                f"• {e['symbol']}: {bvbinfo.fmt_date(e['date'], True)} – {e['event']} (calendarul financiar BVB).")
+    return items
+
+
+def run_personal_reminders(posted: list[str], now) -> None:
+    key = f"tg:rem:{now.strftime('%Y-%m-%d')}"
+    hm = now.hour * 60 + now.minute
+    if key in posted or not (8 * 60 <= hm < 11 * 60) or not bvbinfo.is_trading_day(now.date()):
+        return
+    followed = telegram_bot.followed_symbols(log)
+    if not followed:
+        return
+    try:
+        items = {k: v for k, v in reminder_items(now.date()).items() if k in followed}
+    except Exception as exc:
+        log(f"[reamintiri] datele BVB nu au putut fi citite ({exc}); reîncerc la rularea următoare.")
+        return
+    if DRY_RUN:
+        log(f"[reamintiri] DRY RUN: {items}")
+        return
+    telegram_bot.send_to_followers(
+        items, "🔔 Reamintiri pentru emitenții tăi",
+        "📰 Sursa: Bursa de Valori București (dividende, rapoarte curente, calendar financiar). "
+        "Informație, nu recomandare de investiții.", log)
+    posted.append(key)
+
+
+def run_sezon(posted: list[str], now, force) -> None:
+    """Tabelul zilei în sezonul de raportări: 19:30–22:00, doar dacă azi au raportat cel puțin 2 emitenți."""
+    today = now.strftime("%Y-%m-%d")
+    key = f"x:sezon:{today}"
+    hm = now.hour * 60 + now.minute
+    if not _due(posted, key, bvbinfo.is_trading_day(now.date()) and 19 * 60 + 30 <= hm < 22 * 60, force, "sezon"):
+        return
+    res = bvbevents.season_post(now.date())
+    if not res:
+        return  # nu marcăm: pot apărea rezultate noi până la 22:00
+    text, chart, syms = res
+    bad = violates_no_advice(text)
+    if bad:
+        log(f"[sezon] formulări de tip recomandare ({', '.join(bad)}); nu public.")
+        posted.append(key)
+        return
+    message = f"{text}\n\n{DISCLAIMER}"
+    if DRY_RUN:
+        log(f"[sezon] DRY RUN:\n{message}")
+        return
+    try:
+        if len(chart) >= 2:
+            img = grafice.bars("Profit net: variație anuală", f"Rezultatele publicate azi la BVB · {now.strftime('%d.%m.%Y')}",
+                               sorted(chart, key=lambda kv: -kv[1])[:12], "Sursa: rapoartele emitenților, BVB")
+            pid = publish_photo(img, message, tg="ro", syms=syms)
+        else:
+            pid = publish(message, None, tg="ro", syms=syms)
+    except Exception as exc:
+        log(f"[sezon] nu am publicat: {exc}")
+        return
+    posted.append(key)
+    extras.append_log({"ts": time.time(), "kind": "sezon", "title": text.splitlines()[0], "source": "BVB",
+                       "text": text, "post_id": pid})
+    log(f"[sezon] publicat: {pid}")
+
+
+def run_quiz(posted: list[str], now, force) -> None:
+    """Sâmbătă 12:00–15:00 întrebarea săptămânii, duminică 12:00–15:00 răspunsul explicat."""
+    wid = quiz.week_id(now.date())
+    hm = now.hour * 60 + now.minute
+    window = 12 * 60 <= hm < 15 * 60
+    for kind, day, key, build in (("intrebare", 5, f"x:quiz-q:{wid}", quiz.question_post),
+                                  ("raspuns", 6, f"x:quiz-a:{wid}", quiz.answer_post)):
+        if kind == "raspuns" and f"x:quiz-q:{wid}" not in posted and "quiz" not in force:
+            continue  # fără întrebare publicată, nu publicăm răspunsul
+        if not _due(posted, key, now.weekday() == day and window, force, "quiz"):
+            continue
+        text = build(now.date())
+        bad = violates_no_advice(text)
+        if bad:
+            log(f"[quiz] formulări de tip recomandare ({', '.join(bad)}); nu public.")
+            posted.append(key)
+            continue
+        if DRY_RUN:
+            log(f"[quiz] DRY RUN ({kind}):\n{text}")
+            continue
+        try:
+            pid = publish(text, None)
+        except Exception as exc:
+            log(f"[quiz] nu am publicat: {exc}")
+            continue
+        posted.append(key)
+        extras.append_log({"ts": time.time(), "kind": f"quiz-{kind}", "title": text.splitlines()[0], "source": "",
+                           "text": text, "post_id": pid})
+        log(f"[quiz] publicat ({kind}): {pid}")
+
+
 def run_reports(posted: list[str], force: list[str]) -> None:
     now = ro_dt()
     today = now.strftime("%Y-%m-%d")
@@ -1377,6 +1554,12 @@ def run_reports(posted: list[str], force: list[str]) -> None:
         run_bvb_events(posted)
     # anunțuri unice aprobate de administrator (anunturi.json): fiecare publicat o singură dată
     run_anunturi(posted)
+    # Telegram: reamintiri personale pentru emitenții urmăriți (zilnic, 08:00–11:00)
+    run_personal_reminders(posted, now)
+    # sezonul de raportări: tabelul zilei (19:30–22:00, dacă au raportat cel puțin 2 emitenți)
+    run_sezon(posted, now, force)
+    # quiz-ul săptămânii (sâmbătă întrebarea, duminică răspunsul)
+    run_quiz(posted, now, force)
     # topul săptămânal BVB (creșteri/scăderi): sâmbătă 10:00–13:00
     week = f"{now.isocalendar().year}-W{now.isocalendar().week:02d}"
     key = f"x:topbvb:{week}"
@@ -1457,7 +1640,7 @@ def _main() -> int:
         resolve_page_token()
 
     try:
-        telegram_bot.process_updates(log, DRY_RUN, recent=recent_news_messages)
+        telegram_bot.process_updates(log, DRY_RUN, recent=recent_news_messages, known=known_bvb_symbols())
     except Exception as exc:
         log(f"[telegram] eroare la citirea mesajelor: {exc}")
 
@@ -1483,6 +1666,7 @@ def _main() -> int:
             log(f"[conducere] nu am putut citi rapoartele curente ({exc}).")
         try:
             bvbevents.collect(log, now0.date())
+            notify_raw_reports()
         except Exception as exc:
             log(f"[evenimente BVB] nu am putut citi rapoartele curente ({exc}).")
     extras.run(posted, publish, gemini_text, violates_no_advice, PAGE_TOKEN, GRAPH_VERSION, log,
@@ -1632,7 +1816,8 @@ def _main() -> int:
             published += 1
             continue
         try:
-            post_id = publish(message, p["link"], tg="ro" if p["region"] == "ro" else "world")
+            post_id = publish(message, p["link"], tg="ro" if p["region"] == "ro" else "world",
+                              syms=set(p.get("tickers") or []) & known_bvb_symbols())
             published += 1
             alerts.resolve_alert(alerts.NO_POSTS, log=log)
             alerts.resolve_alert(alerts.PUBLISH_FAIL, log=log)

@@ -144,20 +144,35 @@ def parse_reports(page: str) -> list[dict]:
     return out
 
 
+NEW_RAW: list[dict] = []  # rapoartele curente apărute la ultima citire, care nu devin postare pe Pagină
+SEEN_MAX = 600
+
+
 def collect(log=print, today: date | None = None) -> int:
     today = today or date.today()
     d = load()
     members = universe(d, today, log)
     page = bvbinfo.get_html("/FinancialInstruments/SelectedData/CurrentReports")
     new = 0
+    NEW_RAW.clear()
+    first = "seen" not in d  # prima citire: doar marcăm rapoartele existente, fără notificări
+    seen = d.setdefault("seen", [])
+    seen_set = set(seen)
     for r in parse_reports(page):
         kind = classify(r["desc"], r["category"])
+        if r["key"] not in seen_set:
+            seen.append(r["key"])
+            seen_set.add(r["key"])
+            public = kind == "oferta" or (kind in ("rezultate", "aga") and r["symbol"] in members)
+            if not first and not public:
+                NEW_RAW.append(r)
         if not kind or r["key"] in d["events"]:
             continue
         if kind in ("rezultate", "aga") and r["symbol"] not in members:
             continue  # doar acțiunile din BET-Plus (obligațiunile și emitenții mici rămân pe dinafară)
         d["events"][r["key"]] = dict(r, kind=kind, status="nou")
         new += 1
+    del seen[:-SEEN_MAX]
     save(d)
     if new:
         log(f"[evenimente BVB] {new} rapoarte noi (rezultate / AGA / oferte publice).")
@@ -294,6 +309,9 @@ def results_post(ev: dict, gemini_json, log=print) -> str | None:
         log(f"[rezultate] {ev['symbol']}: date insuficiente sau neverificabile în raport; nu public.")
         return None
     lvl = " (consolidat)" if res.get("nivel") == "consolidat" else ""
+    # cifrele verificate rămân în stare, pentru tabelul zilnic al sezonului de raportări
+    ev["rez"] = {"perioada": period, "unitate": unit, "nivel": res.get("nivel") or "",
+                 "randuri": [[label, c, p] for label, c, p in rows]}
     lines = [f"📊 {ev['symbol']} ({_company(ev['company'])}): rezultatele financiare – {period}{lvl}", ""]
     for label, c, p in rows:
         val = _fmt_num(c)
@@ -584,3 +602,60 @@ def upcoming(today: date, days: int = 7) -> list[dict]:
                 out.append({"date": x, "symbol": v["symbol"], "company": v["company"],
                             "event": f"{det.get('tip', 'AGA')}: " + ", ".join(IMPORTANT[p["tip"]] for p in det["puncte"])})
     return out
+
+
+# ---------------------------------------------------------------- sezonul de raportări
+
+def _chg(cur, prev) -> float | None:
+    a, b = _num(cur), _num(prev)
+    if a is None or b is None or b <= 0 or a < 0:
+        return None  # la pierderi sau bază zero, procentul ar induce în eroare
+    return (a - b) / b * 100
+
+
+def _pct_ro(v: float) -> str:
+    return f"{v:+.1f}%".replace(".", ",").replace("-", "−")
+
+
+def season_rows(today: date) -> list[dict]:
+    """Rezultatele publicate azi pe Pagină, cu cifrele verificate în PDF."""
+    out = []
+    for v in load()["events"].values():
+        rez = v.get("rez")
+        if v.get("kind") != "rezultate" or v.get("status") != "publicat" or not rez:
+            continue
+        if not any(date.fromtimestamp(t) == today for t in v.get("posted_at", [])):
+            continue
+        out.append({"symbol": v["symbol"], "company": v["company"], "pdf": v.get("pdf", ""), **rez})
+    return sorted(out, key=lambda x: x["symbol"])
+
+
+def season_post(today: date, min_rows: int = 2) -> tuple[str, list[tuple[str, float]], list[str]] | None:
+    """(text, valori pentru grafic, simboluri) sau None dacă azi au raportat prea puțini emitenți."""
+    rows = season_rows(today)
+    if len(rows) < min_rows:
+        return None
+    lines = [f"📊 Sezonul de raportări – rezultatele publicate azi la BVB ({today.strftime('%d.%m.%Y')})", ""]
+    chart = []
+    for r in rows:
+        parts = []
+        for label, c, p in r["randuri"]:
+            if label == "EBITDA":
+                continue
+            name = "profit net" if label == "Profit net" else label.lower()
+            ch = _chg(c, p) if p else None
+            if ch is not None:
+                parts.append(f"{name} {_pct_ro(ch)}")
+            elif p:
+                parts.append(f"{name}: {_fmt_num(c)} față de {_fmt_num(p)} {r['unitate']}")
+            else:
+                parts.append(f"{name}: {_fmt_num(c)} {r['unitate']}")
+            if label == "Profit net" and ch is not None:
+                chart.append((r["symbol"], ch))
+        lines.append(f"• {r['symbol']} ({_company(r['company'])}) – {r['perioada']}: " + "; ".join(parts))
+    lines += ["", "Variațiile sunt față de perioada comparabilă a anului anterior și sunt calculate din cifrele "
+              "din rapoartele oficiale (verificate în textul documentelor). Detaliile și linkurile spre rapoarte "
+              "sunt în postările individuale de azi.", "",
+              "📰 Sursa: rapoartele emitenților publicate la Bursa de Valori București",
+              _tags("BVB", "rezultate", "SezonulDeRaportari")]
+    return "\n".join(lines), chart, [r["symbol"] for r in rows]

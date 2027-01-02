@@ -2,7 +2,7 @@
 
 **Pagina de Facebook „Victor Vîlceanu finanțe” și botul Telegram @VilceanuFinanteBot**
 
-Ultima actualizare: 1 ianuarie 2027
+Ultima actualizare: 2 ianuarie 2027
 
 Această notă explică ce date personale prelucrăm, de ce și ce drepturi aveți, conform Regulamentului (UE) 2016/679 (GDPR).
 
@@ -18,15 +18,18 @@ Pagina și botul sunt proiecte personale, informative. Ele nu reprezintă comuni
 
 **Ce date păstrăm:**
 - identificatorul numeric al conversației dumneavoastră cu botul (ID-ul Telegram al conversației);
-- categoriile de știri pe care le-ați bifat (România / BVB, Externe, Educație și rezumate).
+- categoriile de știri pe care le-ați bifat (România / BVB, Externe, Educație și rezumate);
+- simbolurile emitenților BVB pe care ați ales să-i urmăriți („Emitenții mei”), dacă ați ales vreunul.
 
 **Ce nu păstrăm:** numele, numărul de telefon, numele de utilizator, fotografia de profil sau conținutul mesajelor dumneavoastră.
 
-**De ce:** ca să vă putem trimite postările din categoriile alese.
+**De ce:** ca să vă putem trimite postările din categoriile alese, informațiile despre emitenții urmăriți (postări, rapoarte curente publicate la BVB) și reamintiri înainte de ultima zi cu drept la dividend, de adunările acționarilor și de publicarea rezultatelor acestor emitenți.
+
+Simbolurile urmărite sunt folosite numai pentru a alege ce mesaje vă trimitem. Nu le folosim pentru recomandări, profilare sau publicitate și nu le transmitem altcuiva.
 
 **Temeiul legal:** consimțământul dumneavoastră (art. 6 alin. (1) lit. a) GDPR), dat prin comanda `/start` și prin bifarea unei categorii.
 
-**Cât timp păstrăm datele:** până trimiteți `/stop`, debifați toate categoriile sau blocați botul. În oricare dintre aceste cazuri, datele sunt șterse din lista de abonați.
+**Cât timp păstrăm datele:** până trimiteți `/stop`, scoateți toate categoriile și toți emitenții sau blocați botul. Un emitent îl puteți scoate oricând, separat, cu `/renunt SIMBOL` sau din butonul „📌 Emitenții mei”. În oricare dintre aceste cazuri, datele sunt șterse din lista de abonați.
 
 **Unde sunt stocate:** într-un fișier **criptat**, păstrat într-un depozit de cod pe platforma GitHub (GitHub, Inc., SUA). Fișierul este folosit de programul care trimite știrile. Cheia de criptare este ținută separat, ca secret, și nu este publică. Versiunile mai vechi ale fișierului criptat pot rămâne în istoricul depozitului, dar nu pot fi citite fără cheie.
 

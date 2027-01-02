@@ -149,3 +149,15 @@ Detalii:
   argumentul `tg` (implicit „edu”; știrile folosesc regiunea, citatul fixat nu se trimite).
 - Se păstrează doar ID-ul conversației și alegerile, criptate în `telegram.json` cu o cheie derivată din token.
 - Activare: secretul `TELEGRAM_BOT_TOKEN` (sau `VILCEANUFINANTEBOT`) în Settings → Secrets and variables → Actions.
+
+## Emitenții mei, reamintiri, sezonul de raportări, quiz
+
+- **Emitenții mei (Telegram):** abonatul scrie simboluri (ex. `TLV SNP`) sau `/urmaresc TLV`; `/renunt TLV` sau butonul
+  „📌 Emitenții mei” îi scoate. Primește toate postările Paginii despre acei emitenți (detectate din hashtag-uri și din
+  rândurile „• SIMBOL (Companie)”), plus rapoartele curente de la BVB care nu devin postare pe Pagină.
+- **Reamintiri personale:** zilnic, 08:00–11:00, în zilele de tranzacționare: ultima zi cu drept la dividend (azi / următoarea
+  zi), AGA în următoarele 4 zile și rezultatele anunțate în calendarul financiar BVB, doar pentru emitenții urmăriți.
+- **Sezonul de raportări:** 19:30–22:00, dacă azi s-au publicat pe Pagină rezultatele a cel puțin 2 emitenți, un tabel cu
+  variațiile veniturilor și ale profitului net (din cifrele verificate în PDF; la pierderi nu se calculează procent) și un grafic.
+- **Quiz-ul săptămânii:** sâmbătă 12:00–15:00 întrebarea, duminică 12:00–15:00 răspunsul explicat; banca de întrebări e
+  `quiz.json` (noțiuni de bază, fără recomandări și fără cifre care se schimbă în timp).
